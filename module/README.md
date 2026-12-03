@@ -5,7 +5,7 @@ une image squashfs fusionnée dans `/usr`, **sans Docker compose**, avec une tui
 
 > ⚠️ **Statut : préversion.** Smoke test 21/21 hors ZimaOS, puis **testé sur un vrai ZimaOS 1.8.0
 > (ZimaCube, 2026-12-03)** avec l'accord de Mathieu — voir « Test sur ZimaOS réel » plus bas.
-> Redémarrage (boot) non testé.
+> Redémarrage testé ; **en production sur le ZimaCube depuis le 2026-12-03** (l'app Docker a été retirée).
 
 ## Test sur ZimaOS réel (ZimaCube, ZimaOS v1.8.0, 2026-12-03)
 
@@ -36,6 +36,36 @@ Constats intégrés au module : la gateway ZimaOS écoute sur **:90** (le :80 é
 → `ZIMAOS_API_BASE` est maintenant lu dans `/etc/casaos/gateway.ini` ; l'outil
 `list_docker_containers_zimaos` exigeait un argument `message` inutile (corrigé) ; le watchdog lit le
 port réel dans `/run/zimatools.port` ; la tuile lit le port réel via `/v2/zimatools/health`.
+
+## Production sur le ZimaCube (bascule du 2026-12-03, 15:19 Paris)
+
+Le module remplace l'app Docker ZimaTools (projet CasaOS `compose-631cb449ca3be031`, images
+`bobdivx/zimatools-{mcp,web}:sha-34ff518`).
+
+- Web + `/mcp` + `/api` : `http://10.1.0.58:8484` (public : `https://zimatools.jeser.app`, tunnel
+  `cloudflared` → `http://10.1.0.58:8484`, inchangé). Gateway : `http://10.1.0.58:90/v2/zimatools`.
+- MCP/REST internes sur `127.0.0.1:8765/8766/8767` seulement (l'app Docker ne les publiait pas non plus).
+- Surcharge `/etc/systemd/system/zimatools.service.d/20-production.conf` :
+  `ZIMATOOLS_DATA_DIR=/DATA/AppData/zimatools-module` (`/DATA/AppData/zimatools` contient un ancien
+  checkout git du dépôt, laissé tel quel). Le test `10-test-nas.conf` a été supprimé.
+- Données migrées depuis `/DATA/AppData/zimatools-runtime/data` : `oauth.json` (clients/jetons OAuth du
+  connecteur), `image-watchdog.json` ; même `ZIMATOOLS_ADMIN_PASSWORD` (dans `secrets.env`) ;
+  `PUBLIC_BASE_URL=https://zimatools.jeser.app` dans `zimatools.env`. `ZIMAOS_SSH_PASSWORD` n'est plus utilisé (mode `sock`).
+- Sauvegarde (root, 0700) : `/DATA/AppData/zimatools-docker-backup-20261203/`
+  (`zimatools-docker-app.tgz` = dossier app CasaOS + `zimatools-runtime` + `zimatools-module` d'avant
+  bascule ; `docker-inspect.json` (contient des secrets) ; `images.txt` ; `ps-before.txt` ;
+  `casaos-app-dir-compose-631cb449ca3be031/` = dossier app CasaOS déplacé).
+
+### Retour arrière vers l'app Docker
+
+```sh
+sudo systemctl stop zimatools.service zimatools-watchdog.timer   # libère le port 8484
+sudo /usr/bin/zimatools-watchdog --uninstall-boot && sudo zpkg remove zimatools   # optionnel
+B=/DATA/AppData/zimatools-docker-backup-20261203; P=compose-631cb449ca3be031
+sudo mv $B/casaos-app-dir-$P /var/lib/casaos/apps/$P     # (ou : sudo tar -C / -xzf $B/zimatools-docker-app.tgz)
+cd /var/lib/casaos/apps/$P && sudo docker compose -p $P up -d   # images sha-34ff518 toujours présentes
+curl -s http://10.1.0.58:8484/health
+```
 
 ## Ce que contient l'image
 
