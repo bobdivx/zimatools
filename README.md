@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/dashboard-home.png" alt="ZimaTools dashboard on a ZimaCube" width="860" />
+  <img src="docs/images/demo.gif" alt="ZimaTools demo: GPU dashboard, apps, GPU page and MCP server on a ZimaCube" width="860" />
 </p>
 
 <h1 align="center">ZimaTools</h1>
@@ -26,6 +26,17 @@ A ZimaCube with one NVIDIA card quickly becomes a battlefield: Jellyfin/Popcorn 
 - 📦 **Native ZimaOS module** — a single `zimatools.raw` systemd-sysext image (like ZimaOS-Terminal or ZimaScope). No Docker app, survives reboots, self-healing watchdog.
 
 > Running in production on a ZimaCube (ZimaOS 1.8, NVIDIA RTX A2000) since December 2026.
+
+<p align="center">
+  <img src="docs/images/dashboard-home.png" alt="Home: GPU at a glance" width="420" />
+  <img src="docs/images/dashboard-apps.png" alt="Apps: sorted, with logos" width="420" />
+</p>
+<p align="center">
+  <img src="docs/images/dashboard-home-mobile.png" alt="Mobile home" width="200" />
+  <img src="docs/images/dashboard-apps-mobile.png" alt="Mobile apps" width="200" />
+  <img src="docs/images/dashboard-mcp.png" alt="MCP server page" width="420" />
+</p>
+<sub>Real screenshots from a ZimaCube. The UI is in English by default and switches to French (EN/FR toggle or browser language).</sub>
 
 ## Install on ZimaOS (one command)
 
@@ -99,7 +110,7 @@ File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools us
 
 ## The GPU arbiter in 60 seconds
 
-<p align="center"><img src="docs/screenshots/dashboard-gpu.png" alt="GPU page" width="640" /></p>
+<p align="center"><img src="docs/images/dashboard-gpu.png" alt="GPU page" width="640" /></p>
 
 - A client **acquires a lease**: `client`, optional `vramMiB`, `ttlSeconds`, `exclusive`.
 - Default priorities: `popcorn` (media) **100** › `ollama` **50** › `agents` **25** — change them at runtime with `gpu.set_priority` or `POST /api/gpu/priority`.

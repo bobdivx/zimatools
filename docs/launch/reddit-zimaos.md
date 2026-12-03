@@ -22,4 +22,4 @@ Repo (Apache-2.0): https://github.com/bobdivx/zimatools
 
 It's running in production on my ZimaCube. I'd really like test reports on other hardware (ZimaBoard 2, Intel iGPU, bigger NVIDIA cards) — there's an issue template for that. Feedback welcome, and I'm planning a ZimaOS 2.0 widget + Agent App version once the specs are out.
 
-[screenshot: docs/screenshots/dashboard-home.png]
+[screenshot: docs/images/dashboard-home.png]
