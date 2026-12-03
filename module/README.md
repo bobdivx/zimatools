@@ -3,9 +3,33 @@
 Module **systemd-sysext** (même mécanisme que ZimaOS-Terminal, ZimaScope, Cron, Sync & Backup) :
 une image squashfs fusionnée dans `/usr`, **sans Docker compose**, avec une tuile sur le tableau de bord.
 
-> ⚠️ **Statut : préversion.** Construit et testé sur une machine Linux avec un faux ZimaOS
-> (smoke test 20/20). **Non vérifié sur un vrai ZimaOS.** Ne pas installer sur le NAS de prod
-> avant le test sur une VM ZimaOS et l'OK de Mathieu.
+> ⚠️ **Statut : préversion.** Smoke test 21/21 hors ZimaOS, puis **testé sur un vrai ZimaOS 1.8.0
+> (ZimaCube, 2026-12-03)** avec l'accord de Mathieu — voir « Test sur ZimaOS réel » plus bas.
+> Redémarrage (boot) non testé.
+
+## Test sur ZimaOS réel (ZimaCube, ZimaOS v1.8.0, 2026-12-03)
+
+Installé à côté de l'app Docker ZimaTools (qui garde le port 8484) avec une surcharge systemd
+`/etc/systemd/system/zimatools.service.d/10-test-nas.conf` : `ZIMATOOLS_PORT=8485`,
+`ZIMATOOLS_DATA_DIR=/DATA/AppData/zimatools-module`, ports internes 18765/18766/18767.
+
+| Point | Résultat |
+|---|---|
+| `zpkg install /tmp/.../zimatools.raw` (zpkg 2026-10-12) | OK, fusionné par systemd-sysext, `zpkg list` le montre |
+| Démarrage du service à l'installation | OK (unité « enabled » via le lien `.wants` de l'image) |
+| Node 22 embarqué / glibc 2.42 (Buildroot) | OK |
+| `/health` (runtime `zimaos-module`, `dockerMode=sock`), UI sur :8485 depuis le LAN | OK |
+| MCP `tools/list` (19 outils), conteneurs/infos/logs via docker.sock (lecture seule) | OK |
+| `nvidia-smi` (`/usr/bin/nvidia-smi` → `/var/run/nvidia/bin`) | OK : NVIDIA RTX A2000 6 Go détectée, pas de stub |
+| Route gateway `POST management.url/v1/gateway/routes` | OK (HTTP 201), `http://<nas>:90/v2/zimatools/health` répond |
+| Tuile : fichiers `usr/share/casaos/modules/zimatools.json` + page servie par la gateway | OK ; affichage dans le tableau de bord non vérifié |
+| Jeton ZimaOS invalide refusé par la vraie API utilisateur | OK ; connexion avec un vrai jeton non vérifiée |
+| Unité de boot `/etc/systemd/system/zimatools-boot.service` + timer watchdog | créée/active ; redémarrage du NAS non testé |
+
+Constats intégrés au module : la gateway ZimaOS écoute sur **:90** (le :80 était pris par Traefik)
+→ `ZIMAOS_API_BASE` est maintenant lu dans `/etc/casaos/gateway.ini` ; l'outil
+`list_docker_containers_zimaos` exigeait un argument `message` inutile (corrigé) ; le watchdog lit le
+port réel dans `/run/zimatools.port` ; la tuile lit le port réel via `/v2/zimatools/health`.
 
 ## Ce que contient l'image
 

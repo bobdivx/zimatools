@@ -47,6 +47,7 @@ function healthPayload() {
     service: "zimatools",
     version: MCP_VERSION,
     runtime: process.env.ZIMATOOLS_RUNTIME || "docker",
+    publicPort: process.env.ZIMATOOLS_PORT ? Number(process.env.ZIMATOOLS_PORT) : undefined,
     dockerMode: dockerMode(),
     mcp: {
       transport: "http-stream",

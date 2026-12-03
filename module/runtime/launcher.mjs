@@ -48,7 +48,6 @@ const DEFAULTS = {
   ZIMATOOLS_HOST: "0.0.0.0",
   ZIMATOOLS_GATEWAY_REGISTER: "1",
   ZIMATOOLS_GATEWAY_PATH: "/v2/zimatools",
-  ZIMAOS_API_BASE: "http://127.0.0.1",
   MCP_TRANSPORT: "http",
   MCP_HOST: "127.0.0.1",
   MCP_PORT: "8765",
@@ -61,11 +60,37 @@ const DEFAULTS = {
   DOCKER_SOCK: "/var/run/docker.sock",
 };
 
+/**
+ * URL locale de la gateway ZimaOS. Sur ZimaOS elle n'écoute PAS sur :80 (souvent pris
+ * par un reverse-proxy, ex. Traefik) : on lit le port dans /etc/casaos/gateway.ini
+ * ([gateway] port = 90 sur ZimaOS 1.8). Repli : http://127.0.0.1:80.
+ */
+export function zimaosGatewayBase(iniPath = "/etc/casaos/gateway.ini") {
+  try {
+    const text = fs.readFileSync(iniPath, "utf8");
+    let section = "";
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      const sec = /^\[(.+)\]$/.exec(line);
+      if (sec) {
+        section = sec[1].trim().toLowerCase();
+        continue;
+      }
+      const kv = /^port\s*=\s*(\d{1,5})$/i.exec(line);
+      if (section === "gateway" && kv) return `http://127.0.0.1:${kv[1]}`;
+    }
+  } catch {
+    // pas sur ZimaOS
+  }
+  return "http://127.0.0.1";
+}
+
 function applyEnv() {
   // 1) valeurs par défaut (sans écraser l'environnement systemd)
   for (const [k, v] of Object.entries(DEFAULTS)) {
     if (process.env[k] === undefined || process.env[k] === "") process.env[k] = v;
   }
+  if (!process.env.ZIMAOS_API_BASE) process.env.ZIMAOS_API_BASE = zimaosGatewayBase();
   const dataDir = process.env.ZIMATOOLS_DATA_DIR;
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 
@@ -157,6 +182,16 @@ function startGatewayLoop() {
   setInterval(tick, Number(process.env.ZIMATOOLS_GATEWAY_REFRESH_MS || 120_000)).unref();
 }
 
+/** Port réel pour le watchdog (qui n'a pas l'environnement du service). */
+function writeRuntimeFile() {
+  const file = process.env.ZIMATOOLS_RUNTIME_FILE || "/run/zimatools.port";
+  try {
+    fs.writeFileSync(file, `${process.env.ZIMATOOLS_PORT}\n`);
+  } catch {
+    // hors ZimaOS (pas de /run inscriptible) : sans effet
+  }
+}
+
 async function main() {
   applyEnv();
   log(`runtime=${process.env.ZIMATOOLS_RUNTIME} data=${process.env.ZIMATOOLS_DATA_DIR} docker=${process.env.ZIMATOOLS_DOCKER_MODE}`);
@@ -168,6 +203,7 @@ async function main() {
   await import(pathToFileURL(mcpEntry).href);
   await import(pathToFileURL(webEntry).href);
   startGatewayLoop();
+  writeRuntimeFile();
 
   const stop = (sig) => {
     log(`signal ${sig}, arrêt`);

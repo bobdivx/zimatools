@@ -15,7 +15,7 @@ UNIT_DIR=/etc/systemd/system
 BOOT_UNIT="$UNIT_DIR/zimatools-boot.service"
 STATE=/run/zimatools-watchdog.fails
 NODE=/usr/lib/zimatools/bin/node
-PORT="${ZIMATOOLS_PORT:-8484}"
+PORT="${ZIMATOOLS_PORT:-$(cat /run/zimatools.port 2>/dev/null || echo 8484)}"
 
 install_boot() {
   [ -d "$UNIT_DIR" ] || return 0

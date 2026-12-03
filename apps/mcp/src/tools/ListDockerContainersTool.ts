@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DockerSSH } from "../lib/dockerSSH.js";
 
 interface ListDockerContainersInput {
-  message: string;
+  message?: string;
 }
 
 class ListDockerContainersTool extends MCPTool<ListDockerContainersInput> {
@@ -12,8 +12,8 @@ class ListDockerContainersTool extends MCPTool<ListDockerContainersInput> {
 
   schema = {
     message: {
-      type: z.string(),
-      description: "anything",
+      type: z.string().optional(),
+      description: "Optionnel, ignoré (compatibilité).",
     },
   };
 
