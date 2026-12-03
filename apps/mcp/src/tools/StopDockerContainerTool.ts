@@ -8,6 +8,8 @@ interface StopDockerContainerInput {
 
 class StopDockerContainerTool extends MCPTool<StopDockerContainerInput> {
   name = "stop_docker_container_zimaos";
+  title = "Stop container";
+  annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
   description = "Stop a running Docker container on ZimaOS. This will gracefully shut down the container.";
 
   schema = {

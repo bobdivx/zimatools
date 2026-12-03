@@ -1,0 +1,12 @@
+{
+  "name": "zimatools",
+  "owner": { "name": "Mathieu JESER (bobdivx)" },
+  "metadata": { "description": "ZimaTools: MCP server and GPU arbiter for ZimaOS NAS" },
+  "plugins": [
+    {
+      "name": "zimatools",
+      "source": "plugins/zimatools",
+      "description": "Manage your ZimaOS NAS from your AI agent: files, Docker and GPU (19 MCP tools)."
+    }
+  ]
+}

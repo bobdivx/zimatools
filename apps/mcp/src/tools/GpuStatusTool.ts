@@ -8,8 +8,10 @@ interface GpuStatusInput {
 
 class GpuStatusTool extends MCPTool<GpuStatusInput> {
   name = "gpu.status";
+  title = "GPU status";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description =
-    "Statut GPU ZimaTools: nvidia-smi (ou stub), leases / reservations VRAM, VRAM libre pour la file, file d'attente et priorites (Popcorn exclusif > partages).";
+    "ZimaTools GPU status: nvidia-smi (or stub), VRAM leases / reservations, free VRAM for the queue, wait queue and priorities (exclusive Popcorn > shared).";
 
   schema = {
     dummy: {

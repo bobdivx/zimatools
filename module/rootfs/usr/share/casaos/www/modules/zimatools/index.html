@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZimaTools</title>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0}a{color:#7cc4ff}</style>
+</head>
+<body>
+<p id="msg">Ouverture de ZimaTools…</p>
+<script>
+/* Lanceur de tuile : servi par ZimaOS (même origine que le tableau de bord), il lit le
+   jeton de session ZimaOS (localStorage.access_token) et ouvre l'UI ZimaTools sur son
+   port en passant le jeton dans le fragment (#), qui n'est jamais envoyé au serveur.
+   L'UI l'échange contre un cookie de session (POST /api/session/zimaos). */
+(function () {
+  var token = "";
+  try { token = localStorage.getItem("access_token") || ""; } catch (e) {}
+  function go(port) {
+    var url = location.protocol + "//" + location.hostname + ":" + port + "/";
+    if (token) url += "#zimaos_token=" + encodeURIComponent(token);
+    document.getElementById("msg").innerHTML = 'Ouverture de ZimaTools… <a href="' + url.split("#")[0] + '">lien direct</a>';
+    location.replace(url);
+  }
+  // Port réel lu via la route gateway (même origine) ; 8484 par défaut.
+  var done = false;
+  var timer = setTimeout(function () { if (!done) { done = true; go("8484"); } }, 2500);
+  fetch("/v2/zimatools/health", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (h) {
+      if (done) return; done = true; clearTimeout(timer);
+      var p = h && h.publicPort ? String(h.publicPort) : "8484";
+      go(/^[0-9]{2,5}$/.test(p) ? p : "8484");
+    })
+    .catch(function () { if (!done) { done = true; clearTimeout(timer); go("8484"); } });
+})();
+</script>
+</body>
+</html>

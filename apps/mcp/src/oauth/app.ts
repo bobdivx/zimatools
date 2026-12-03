@@ -521,6 +521,11 @@ async function handleMcp(c: Context, store: OauthStore, config: ConnectorConfig,
   const headers = new Headers(c.req.raw.headers);
   headers.delete("host");
   headers.delete("content-length");
+  // En-têtes hop-by-hop : undici (fetch) refuse transfer-encoding/connection, ce qui
+  // cassait le MCP derrière le proxy web (serve-dist renvoie le corps en chunked).
+  for (const h of ["transfer-encoding", "connection", "keep-alive", "upgrade", "te", "trailer", "proxy-connection"]) {
+    headers.delete(h);
+  }
   const patch = Boolean(body && isInitializeBody(body));
   try {
     const init: RequestInit & { duplex?: "half" } = { method, headers, redirect: "manual" };

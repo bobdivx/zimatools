@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "zimatools": {
+      "url": "${ZIMATOOLS_URL}"
+    }
+  }
+}

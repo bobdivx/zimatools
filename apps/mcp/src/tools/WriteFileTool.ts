@@ -9,6 +9,8 @@ interface WriteFileInput {
 
 class WriteFileTool extends MCPTool<WriteFileInput> {
   name = "write_file_zimaos";
+  title = "Write file";
+  annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
   description = "Write a file in ZimaOS. " +
   "Use with caution as it will overwrite existing files without warning. " +
   "Handles text content with proper encoding. Only works within allowed directories.";

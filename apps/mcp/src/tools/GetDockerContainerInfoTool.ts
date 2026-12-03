@@ -8,6 +8,8 @@ interface GetDockerContainerInfoInput {
 
 class GetDockerContainerInfoTool extends MCPTool<GetDockerContainerInfoInput> {
   name = "get_docker_container_info_zimaos";
+  title = "Get container info";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Get detailed information about a specific Docker container on ZimaOS. Returns comprehensive details including configuration, state, network settings, and resource usage.";
 
   schema = {

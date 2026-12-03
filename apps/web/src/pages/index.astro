@@ -3,6 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import HomeDashboard from "../components/HomeDashboard";
 ---
 
-<Layout title="ZimaTools — Accueil">
-  <HomeDashboard client:load />
+<Layout title="ZimaTools — Home" titleFr="ZimaTools — Accueil" heading="Home" headingFr="Accueil" sub="Your NAS GPU at a glance." subFr="Le GPU de ton NAS en un coup d'œil.">
+  <HomeDashboard client:only="preact" />
 </Layout>

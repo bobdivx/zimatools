@@ -1,5 +1,8 @@
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
+import { t } from "../lib/i18n";
 import { jsonFetch } from "../lib/api";
+import { usePolling } from "../lib/motion";
+import { Chevron, Collapse, CopyButton, Dot, relTime } from "./ui";
 
 type WatchdogResult = {
   name: string;
@@ -35,50 +38,6 @@ const INTERVALS = [
   { value: 1440, label: "24 h" },
 ];
 
-function formatWhen(iso: string | null | undefined) {
-  if (!iso) return "jamais";
-  try {
-    return new Date(iso).toLocaleString("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
-}
-
-function CopyButton({ text, label = "Copier" }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  async function onCopy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* ignore */
-    }
-  }
-  return (
-    <button type="button" class="btn btn-ghost btn-xs" onClick={onCopy}>
-      {copied ? "Copié" : label}
-    </button>
-  );
-}
-
-function FieldRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div class="rounded-xl border border-white/10 bg-black/20 px-3 py-2 min-w-0">
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <span class="text-xs opacity-60">{label}</span>
-        <CopyButton text={value} />
-      </div>
-      <div class="font-mono text-xs break-all select-all">{value}</div>
-    </div>
-  );
-}
-
 export type WatchdogMap = Record<string, WatchdogResult>;
 
 interface Props {
@@ -89,7 +48,7 @@ export default function WatchdogPanel({ onResults }: Props) {
   const [wd, setWd] = useState<WatchdogStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
 
   async function refresh() {
@@ -107,11 +66,7 @@ export default function WatchdogPanel({ onResults }: Props) {
     }
   }
 
-  useEffect(() => {
-    refresh();
-    const id = setInterval(refresh, 12_000);
-    return () => clearInterval(id);
-  }, []);
+  usePolling(refresh, 12_000);
 
   async function patch(partial: {
     enabled?: boolean;
@@ -165,7 +120,7 @@ export default function WatchdogPanel({ onResults }: Props) {
     ? `curl -fsS -X POST "${webhookUrl}" \\
   -H "Authorization: Bearer ${secret}" \\
   -H "Content-Type: application/json" \\
-  -d '{"image":"bobdivx/mon-app:latest"}'`
+  -d '{"image":"bobdivx/my-app:latest"}'`
     : "";
 
   const ghaSnippet = [
@@ -173,68 +128,78 @@ export default function WatchdogPanel({ onResults }: Props) {
     `#    ZIMA_URL              = ${baseUrl}`,
     `#    IMAGE_WEBHOOK_SECRET  = ${secret}`,
     "",
-    "# 2. Après docker push, appeler le webhook :",
+    "# 2. After docker push, call the webhook:",
     "- name: Notify ZimaTools",
     "  run: |",
     '    curl -fsS -X POST "${{ secrets.ZIMA_URL }}/api/apps/webhook" \\',
     '      -H "Authorization: Bearer ${{ secrets.IMAGE_WEBHOOK_SECRET }}" \\',
     '      -H "Content-Type: application/json" \\',
-    "      -d '{\"image\":\"bobdivx/mon-app:latest\"}'",
+    "      -d '{\"image\":\"bobdivx/my-app:latest\"}'",
   ].join("\n");
 
   const updated = wd?.lastRun?.results.filter((r) => r.status === "updated").length ?? 0;
   const errored = wd?.lastRun?.results.filter((r) => r.status === "error").length ?? 0;
 
   return (
-    <div class="zima-card space-y-4">
-      <button
-        type="button"
-        class="flex w-full items-center justify-between gap-3 text-left"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <div>
-          <div class="zima-kicker">Images</div>
-          <div class="font-semibold mt-0.5">Watchdog & webhook</div>
+    <section class="card-z">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5">
+            <Dot tone={wd?.config.enabled ? "ok" : ""} pulse={!!wd?.config.enabled} />
+            <h2 class="text-lg font-semibold">{t("Automatic updates")}</h2>
+          </div>
+          <p class="text-sm muted mt-1">
+            {!wd
+              ? t("Loading…")
+              : wd.config.enabled
+                ? t("Checks images every {every} · last check {when}", { every: INTERVALS.find((i) => i.value === wd.config.intervalMinutes)?.label || `${wd.config.intervalMinutes} min`, when: relTime(wd.lastCheckAt) })
+                : t("Disabled")}
+            {updated ? ` · ${t(updated > 1 ? "{n} updates" : "{n} update", { n: updated })}` : ""}
+            {errored ? ` · ${t(errored > 1 ? "{n} errors" : "{n} error", { n: errored })}` : ""}
+          </p>
         </div>
-        <div class="flex items-center gap-2 text-sm opacity-70">
-          {wd?.config.enabled ? (
-            <span class="zima-pill zima-pill-run">actif · {wd.config.intervalMinutes} min</span>
-          ) : (
-            <span class="zima-pill zima-pill-stop">inactif</span>
-          )}
-          <span class="opacity-50">{open ? "▾" : "▸"}</span>
-        </div>
-      </button>
+        {wd && (
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              class="btn btn-sm btn-ghost"
+              disabled={busy || wd.running}
+              onClick={runNow}
+            >
+              {wd.running || busy ? <span class="loading loading-spinner loading-xs" /> : null}
+              {t("Check now")}
+            </button>
+            <input
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+              aria-label={t("Enable automatic updates")}
+              checked={wd.config.enabled}
+              disabled={busy}
+              onChange={(e) => patch({ enabled: (e.target as HTMLInputElement).checked })}
+            />
+          </div>
+        )}
+      </div>
 
-      {open && (
-        <>
-          {error && <div class="alert alert-warning text-sm py-2">{error}</div>}
-          {!wd && !error && <span class="loading loading-spinner loading-sm" />}
+      {error && <div class="banner mt-4">{error}</div>}
 
-          {wd && (
-            <div class="space-y-5">
-              <div class="grid gap-4 lg:grid-cols-2">
-                <div class="space-y-3">
-                  <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <span class="text-sm font-medium">Activer le watchdog</span>
-                    <input
-                      type="checkbox"
-                      class="toggle toggle-primary"
-                      checked={wd.config.enabled}
-                      disabled={busy}
-                      onChange={(e) => patch({ enabled: (e.target as HTMLInputElement).checked })}
-                    />
-                  </label>
-
-                  <label class="form-control w-full max-w-xs">
-                    <span class="label-text text-sm opacity-70 mb-1">Fréquence</span>
+      {wd && (
+        <div class="mt-4 border-t border-white/[0.06] pt-4">
+          <button type="button" class="disc-trigger text-sm muted" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <span>{t("Frequency, webhook and CI integration")}</span>
+            <Chevron open={open} />
+          </button>
+          <Collapse open={open}>
+            <div class="grid gap-6 pt-5">
+              <div class="grid gap-5 lg:grid-cols-2">
+                <div class="grid gap-3 content-start">
+                  <label class="flex items-center justify-between gap-3">
+                    <span class="text-sm">{t("Frequency")}</span>
                     <select
-                      class="select select-bordered select-sm"
+                      class="select select-bordered select-sm w-32"
                       value={wd.config.intervalMinutes}
                       disabled={busy}
-                      onChange={(e) =>
-                        patch({ intervalMinutes: Number((e.target as HTMLSelectElement).value) })
-                      }
+                      onChange={(e) => patch({ intervalMinutes: Number((e.target as HTMLSelectElement).value) })}
                     >
                       {INTERVALS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -243,71 +208,42 @@ export default function WatchdogPanel({ onResults }: Props) {
                       ))}
                     </select>
                   </label>
-
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-sm"
-                      disabled={busy || wd.running}
-                      onClick={runNow}
-                    >
-                      {wd.running || busy ? (
-                        <span class="loading loading-spinner loading-xs" />
-                      ) : null}
-                      Vérifier maintenant
-                    </button>
-                    <span class="text-xs opacity-50">
-                      Dernière vérif. {formatWhen(wd.lastCheckAt)}
-                      {wd.lastRun ? ` · ${wd.lastRun.trigger}` : ""}
-                      {updated ? ` · ${updated} maj` : ""}
-                      {errored ? ` · ${errored} err` : ""}
-                    </span>
-                  </div>
-
-                  <p class="text-xs opacity-50 leading-relaxed">
-                    Le timer vérifie à intervalle régulier. Le webhook ci-dessous force un pull immédiat
-                    (ex. fin de build GitHub Actions). Exclus :{" "}
-                    {(wd.config.excludeNames || []).join(", ") || "zimatools-* / infra"}.
+                  <p class="text-xs muted leading-relaxed">
+                    {t("The webhook forces an immediate pull (e.g. at the end of a GitHub Actions build). Excluded:")}{" "}
+                    {(wd.config.excludeNames || []).join(", ") || t("zimatools-* / infra")}.
                   </p>
                 </div>
 
-                <div class="space-y-3 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2 text-sm">
-                    <span class="font-medium">Point d’entrée webhook</span>
-                    <span class="zima-pill zima-pill-run">prêt</span>
-                    {wd.webhookSecretSource === "env" ? (
-                      <span class="zima-pill zima-pill-hold">secret via .env</span>
-                    ) : (
-                      <span class="zima-pill zima-pill-gpu">secret auto</span>
-                    )}
-                  </div>
-
-                  <FieldRow label="URL webhook" value={webhookUrl} />
-
-                  <div class="rounded-xl border border-white/10 bg-black/20 px-3 py-2 min-w-0">
+                <div class="grid gap-3 min-w-0">
+                  <div class="field">
                     <div class="flex items-center justify-between gap-2 mb-1">
-                      <span class="text-xs opacity-60">Secret (Bearer / X-Webhook-Secret)</span>
+                      <span class="text-xs muted">{t("Webhook URL")}</span>
+                      <CopyButton text={webhookUrl} class="btn-ghost btn-xs" />
+                    </div>
+                    <div class="font-mono text-xs break-all select-all">{webhookUrl}</div>
+                  </div>
+                  <div class="field">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-xs muted">
+                        {t("Secret")} ({wd.webhookSecretSource === "env" ? t("from .env") : t("auto")})
+                      </span>
                       <div class="flex items-center gap-1">
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-xs"
-                          onClick={() => setShowSecret((v) => !v)}
-                        >
-                          {showSecret ? "Masquer" : "Afficher"}
+                        <button type="button" class="btn btn-ghost btn-xs" onClick={() => setShowSecret((v) => !v)}>
+                          {showSecret ? t("Hide") : t("Show")}
                         </button>
-                        <CopyButton text={secret} />
+                        <CopyButton text={secret} class="btn-ghost btn-xs" />
                         {wd.webhookSecretSource !== "env" && (
                           <button
                             type="button"
                             class="btn btn-ghost btn-xs"
                             disabled={busy}
                             onClick={() => {
-                              if (confirm("Régénérer le secret ? Les workflows GHA devront être mis à jour.")) {
+                              if (confirm(t("Regenerate the secret? GitHub Actions workflows will need to be updated."))) {
                                 void patch({ rotateSecret: true });
                               }
                             }}
                           >
-                            Régénérer
+                            {t("Regenerate")}
                           </button>
                         )}
                       </div>
@@ -319,44 +255,43 @@ export default function WatchdogPanel({ onResults }: Props) {
                 </div>
               </div>
 
-              <div class="space-y-3">
-                <h3 class="text-sm font-semibold">Doc intégration GitHub Actions</h3>
-                <ol class="text-xs opacity-70 list-decimal pl-4 space-y-1 leading-relaxed">
+              <div class="grid gap-4">
+                <ol class="stepper text-sm">
                   <li>
-                    Créer les secrets repo{" "}
-                    <code class="opacity-90">ZIMA_URL</code> ={" "}
-                    <span class="font-mono">{baseUrl}</span> et{" "}
-                    <code class="opacity-90">IMAGE_WEBHOOK_SECRET</code> = le secret ci-dessus.
+                    <span>
+                      {t("Create the repo secrets")} <code>ZIMA_URL</code> = <span class="font-mono">{baseUrl}</span> {t("and")}{" "}
+                      <code>IMAGE_WEBHOOK_SECRET</code> = {t("the secret above.")}
+                    </span>
                   </li>
-                  <li>Après le <code class="opacity-90">docker push</code>, appeler le webhook avec l’image publiée.</li>
                   <li>
-                    Body JSON :{" "}
-                    <code class="opacity-90">{'{"image":"owner/repo:tag"}'}</code> ou{" "}
-                    <code class="opacity-90">{'{"images":["a:tag","b:tag"]}'}</code> — omit pour tout
-                    scanner.
+                    <span>{t("After")} <code>docker push</code>, {t("call the webhook with the published image.")}</span>
+                  </li>
+                  <li>
+                    <span>
+                      {t("JSON body:")} <code>{'{"image":"owner/repo:tag"}'}</code> ou{" "}
+                      <code>{'{"images":["a:tag","b:tag"]}'}</code> — {t("omit to scan everything.")}
+                    </span>
                   </li>
                 </ol>
-
                 <div>
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs opacity-60">curl (valeurs réelles)</span>
-                    <CopyButton text={curlSnippet} />
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs muted">{t("curl (actual values)")}</span>
+                    <CopyButton text={curlSnippet} class="btn-ghost btn-xs" />
                   </div>
-                  <div class="code-block text-[11px]">{curlSnippet}</div>
+                  <pre class="code-block">{curlSnippet}</pre>
                 </div>
-
                 <div>
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs opacity-60">snippet workflow YAML</span>
-                    <CopyButton text={ghaSnippet} />
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs muted">{t("Workflow YAML snippet")}</span>
+                    <CopyButton text={ghaSnippet} class="btn-ghost btn-xs" />
                   </div>
-                  <div class="code-block text-[11px]">{ghaSnippet}</div>
+                  <pre class="code-block">{ghaSnippet}</pre>
                 </div>
               </div>
             </div>
-          )}
-        </>
+          </Collapse>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

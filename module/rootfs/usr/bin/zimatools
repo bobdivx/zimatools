@@ -1,0 +1,8 @@
+#!/bin/sh
+# ZimaTools module natif — point d'entrée du service systemd.
+ROOT="${ZIMATOOLS_ROOT:-/usr/lib/zimatools}"
+if ! "$ROOT/bin/node" --version >/dev/null 2>&1; then
+  echo "[zimatools] runtime Node embarqué inutilisable ($ROOT/bin/node) — glibc trop ancienne ?" >&2
+  exit 1
+fi
+exec "$ROOT/bin/node" "$ROOT/launcher.mjs" "$@"

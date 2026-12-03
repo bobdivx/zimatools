@@ -9,6 +9,8 @@ interface EditFileInput {
 
 class EditFileTool extends MCPTool<EditFileInput> {
   name = "edit_file_zimaos";
+  title = "Edit file";
+  annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
   description = "Edit a file in ZimaOS. " +
   "Use with caution as it will overwrite existing files without warning. " +
   "Handles text content with proper encoding. Only works within allowed directories.";

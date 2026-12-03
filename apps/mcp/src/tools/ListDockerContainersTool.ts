@@ -3,17 +3,19 @@ import { z } from "zod";
 import { DockerSSH } from "../lib/dockerSSH.js";
 
 interface ListDockerContainersInput {
-  message: string;
+  message?: string;
 }
 
 class ListDockerContainersTool extends MCPTool<ListDockerContainersInput> {
   name = "list_docker_containers_zimaos";
+  title = "List Docker containers";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "List all Docker containers deployed on your ZimaOS. Returns information about running and stopped containers including their IDs, names, status, and images.";
 
   schema = {
     message: {
-      type: z.string(),
-      description: "anything",
+      type: z.string().optional(),
+      description: "Optionnel, ignoré (compatibilité).",
     },
   };
 

@@ -1,8 +1,20 @@
+import { t } from "./i18n";
+/** Préfixe de la gateway ZimaOS quand l'UI est ouverte via http://<nas>:90/v2/zimatools (sinon ""). */
+export function pathPrefix() {
+  if (typeof location === "undefined") return "";
+  return location.pathname.match(/^\/v2\/zimatools(?=\/|$)/)?.[0] ?? "";
+}
+
+/** Chemin interne de l'UI (page ou API) avec le préfixe éventuel de la gateway. */
+export function href(path: string) {
+  return pathPrefix() + path;
+}
+
 export function apiBase() {
   const env = import.meta.env.PUBLIC_API_URL;
   if (env) return env.replace(/\/$/, "");
-  // Same-origin: le serveur web proxifie /api et /health vers mcp.
-  return "";
+  // Same-origin: le serveur web proxifie /api et /health vers mcp (préfixe gateway inclus).
+  return pathPrefix();
 }
 
 export async function jsonFetch(path: string, init?: RequestInit) {
@@ -10,7 +22,7 @@ export async function jsonFetch(path: string, init?: RequestInit) {
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
   });
-  if (res.status === 401) throw new Error("session admin requise");
+  if (res.status === 401) throw new Error(t("admin session required"));
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }

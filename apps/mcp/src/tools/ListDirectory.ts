@@ -8,6 +8,8 @@ interface ListDirectoryInput {
 
 class ListDirectoryTool extends MCPTool<ListDirectoryInput> {
   name = "list_directory_zimaos";
+  title = "List directory";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Get a detailed listing of all files and directories in a specified path in Your ZimaOS. " +
           "Results clearly distinguish between files and directories with [FILE] and [DIR] " +
           "prefixes. This tool is essential for understanding directory structure and " +

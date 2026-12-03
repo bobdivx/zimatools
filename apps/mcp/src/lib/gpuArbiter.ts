@@ -2,8 +2,41 @@ import { execFile } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
+import { accessSync, constants as fsConstants } from "node:fs";
 
 const execFileAsync = promisify(execFile);
+
+/**
+ * Emplacements connus de nvidia-smi. Sur ZimaOS le pilote NVIDIA arrive par un
+ * module/sysext : le binaire peut ne pas être dans le PATH du service systemd.
+ * NVIDIA_SMI_PATH force un chemin ; sinon on prend le premier exécutable trouvé,
+ * puis "nvidia-smi" (PATH). Absent => stub, l'arbitre continue de fonctionner.
+ */
+const NVIDIA_SMI_CANDIDATES = [
+  "/usr/bin/nvidia-smi",
+  "/usr/local/bin/nvidia-smi",
+  "/opt/nvidia/bin/nvidia-smi",
+  "/usr/lib/nvidia/bin/nvidia-smi",
+];
+
+let nvidiaSmiPathCache: string | null = null;
+
+export function resolveNvidiaSmi(): string {
+  const forced = process.env.NVIDIA_SMI_PATH?.trim();
+  if (forced) return forced;
+  if (nvidiaSmiPathCache) return nvidiaSmiPathCache;
+  for (const candidate of NVIDIA_SMI_CANDIDATES) {
+    try {
+      accessSync(candidate, fsConstants.X_OK);
+      nvidiaSmiPathCache = candidate;
+      return candidate;
+    } catch {
+      // essayer le suivant
+    }
+  }
+  nvidiaSmiPathCache = "nvidia-smi";
+  return nvidiaSmiPathCache;
+}
 
 /** Capacite virtuelle quand nvidia-smi est absent (tests / stub). */
 const STUB_TOTAL_MIB = 24576;
@@ -104,7 +137,7 @@ function parseNumber(value: string): number | null {
 async function queryNvidiaSmi(): Promise<{ gpus: GpuInfo[]; stub: boolean; error?: string }> {
   try {
     const { stdout } = await execFileAsync(
-      "nvidia-smi",
+      resolveNvidiaSmi(),
       [
         "--query-gpu=index,name,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu",
         "--format=csv,noheader,nounits",

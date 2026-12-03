@@ -11,3 +11,7 @@ __pycache__
 coverage
 package-lock.json
 .data
+
+# module ZimaOS (sorties reconstructibles)
+module/work/
+module/artifacts/

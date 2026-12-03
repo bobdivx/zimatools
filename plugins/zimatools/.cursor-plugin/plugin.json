@@ -1,0 +1,23 @@
+{
+  "name": "zimatools",
+  "description": "Manage your ZimaOS NAS from your AI agent: files, Docker containers and a fair-share GPU arbiter (19 MCP tools).",
+  "version": "0.1.0",
+  "author": { "name": "Mathieu JESER (bobdivx)" },
+  "homepage": "https://github.com/bobdivx/zimatools",
+  "repository": "https://github.com/bobdivx/zimatools",
+  "license": "Apache-2.0",
+  "keywords": ["zimaos", "nas", "gpu", "docker", "mcp", "self-hosted"],
+  "logo": "assets/logo.png",
+  "skills": "skills",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "ZIMATOOLS_URL": {
+        "type": "string",
+        "title": "ZimaTools MCP URL",
+        "description": "HTTPS address of your own ZimaTools instance, ending in /mcp (for example https://zimatools.example.com/mcp). You approve the connection with the ZimaTools admin password."
+      }
+    },
+    "required": ["ZIMATOOLS_URL"]
+  }
+}

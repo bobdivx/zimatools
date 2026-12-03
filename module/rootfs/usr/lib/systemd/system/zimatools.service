@@ -1,0 +1,19 @@
+[Unit]
+Description=ZimaTools (MCP + REST + UI + arbitre GPU) — module ZimaOS
+After=network-online.target docker.service casaos-gateway.service casaos-user-service.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Root : accès direct à /var/run/docker.sock et à nvidia-smi (pratique des modules communautaires).
+User=root
+Environment=NODE_ENV=production
+Environment=ZIMATOOLS_DATA_DIR=/DATA/AppData/zimatools
+ExecStartPre=-/usr/bin/zimatools-watchdog --install-boot
+ExecStart=/usr/bin/zimatools
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

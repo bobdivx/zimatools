@@ -1,4 +1,4 @@
-import { dockerSockAvailable, dockerSockJson } from "./dockerSock.js";
+import { dockerMode, dockerSockAvailable, dockerSockJson } from "./dockerSock.js";
 import { DockerSSH } from "./dockerSSH.js";
 
 const GPU_NAME_RE = /(?:^|[\/_-])(?:ollama|whisper|comfy|stable-diffusion|invoke|ffmpeg|sdnext|automatic1111|musicgpt)(?:[\/_-]|\d|$)|popcornn-server/i;
@@ -267,6 +267,11 @@ export async function listApps(): Promise<{
     sockError = "docker.sock ping failed";
   } catch (error: any) {
     sockError = error?.message || String(error);
+  }
+
+  if (dockerMode() === "sock") {
+    // Module ZimaOS : pas de repli SSH (ZIMATOOLS_DOCKER_MODE=auto|ssh pour le réactiver).
+    return { ok: false, source: "stub", apps: [], error: `sock: ${sockError || "unavailable"}` };
   }
 
   try {

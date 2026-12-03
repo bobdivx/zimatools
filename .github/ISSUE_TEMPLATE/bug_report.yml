@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please remove any password, token or private hostname from logs.
+  - type: input
+    id: version
+    attributes:
+      label: ZimaTools version
+      description: Output of `cat /usr/lib/zimatools/VERSION.json` or `curl -s http://<nas>:8484/health`
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install type
+      options: [Native module (zpkg / install.sh), Docker / CasaOS compose, From source]
+    validations:
+      required: true
+  - type: input
+    id: zimaos
+    attributes:
+      label: ZimaOS version and hardware
+      placeholder: ZimaOS 1.8.1, ZimaCube, NVIDIA RTX A2000
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`journalctl -u zimatools.service -n 100 --no-pager`"
+      render: shell

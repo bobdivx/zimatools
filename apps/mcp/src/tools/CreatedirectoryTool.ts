@@ -8,6 +8,8 @@ interface CreateDirectoryInput {
 
 class CreateDirectoryTool extends MCPTool<CreateDirectoryInput> {
   name = "create_directory_zimaos";
+  title = "Create directory";
+  annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   description = "Create a new directory or ensure a directory exists in Your ZimaOS. Can create multiple " +
   "nested directories in one operation. If the directory already exists, " +
   "this operation will succeed silently. Perfect for setting up directory " +

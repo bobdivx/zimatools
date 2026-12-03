@@ -13,8 +13,10 @@ interface GpuAcquireInput {
 
 class GpuAcquireTool extends MCPTool<GpuAcquireInput> {
   name = "gpu.acquire";
+  title = "Acquire GPU lease";
+  annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
   description =
-    "Demande un lease GPU. exclusive=true ou popcorn (prio >= 100) prend toute la carte. Sinon reservation partagee (vramMiB, defaut 2048 ou le reste libre). Si wait=true the tool blocks until the GPU is granted or timeout; you get queued then granted.";
+    "Request a GPU lease. exclusive=true or popcorn (priority >= 100) takes the whole card; otherwise a shared reservation (vramMiB, default 2048 or whatever is free). With wait=true the tool blocks until the GPU is granted or times out: you are queued, then granted.";
 
   schema = {
     client: {

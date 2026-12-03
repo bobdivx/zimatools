@@ -1,3 +1,4 @@
+import { extractZimaosToken, zimaosAuthEnabled, zimaosTokenValid } from "./lib/zimaosAuth.js";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -5,9 +6,10 @@ import { streamSSE } from "hono/streaming";
 import { DEFAULT_GPU_WAIT_MS, gpuArbiter, type GpuEventName, type GpuEventPayload } from "./lib/gpuArbiter.js";
 import { listApps, listContainersLegacy } from "./lib/zimaApps.js";
 import { DockerSSH } from "./lib/dockerSSH.js";
+import { dockerMode } from "./lib/dockerSock.js";
 import { imageWatchdog, verifyWebhookSecret } from "./lib/imageWatchdog.js";
 import {
-  MCP_CATEGORIES,
+  mcpCategories,
   MCP_VERSION,
   mcpPublicUrl,
   probeMcpHttp,
@@ -44,6 +46,9 @@ function healthPayload() {
     ok: true,
     service: "zimatools",
     version: MCP_VERSION,
+    runtime: process.env.ZIMATOOLS_RUNTIME || "docker",
+    publicPort: process.env.ZIMATOOLS_PORT ? Number(process.env.ZIMATOOLS_PORT) : undefined,
+    dockerMode: dockerMode(),
     mcp: {
       transport: "http-stream",
       endpoint,
@@ -57,6 +62,7 @@ async function mcpStatusPayload(c: { req: { header: (name: string) => string | u
   const endpoint = process.env.MCP_ENDPOINT || "/mcp";
   const apiPort = Number(process.env.API_PORT || 8766);
   const probe = await probeMcpHttp(mcpPort, endpoint);
+  const categories = await mcpCategories();
   const hostname = requestHostname(c);
   const url = mcpPublicUrl(c, endpoint, hostname, mcpPort);
   return {
@@ -108,8 +114,8 @@ async function mcpStatusPayload(c: { req: { header: (name: string) => string | u
         },
       },
     },
-    categories: MCP_CATEGORIES,
-    tools: MCP_CATEGORIES.flatMap((cat) =>
+    categories,
+    tools: categories.flatMap((cat) =>
       cat.tools.map((tool) => ({ ...tool, category: cat.id })),
     ),
   };
@@ -160,6 +166,12 @@ export function createHttpApp() {
   app.use("/api/*", async (c, next) => {
     if (apiRouteIsPublic(c.req.method, c.req.path)) return next();
     if (dashboardAuthorized(c.req.header("authorization"), c.req.header("cookie"))) return next();
+    if (
+      zimaosAuthEnabled() &&
+      (await zimaosTokenValid(extractZimaosToken(c.req.header("authorization"))))
+    ) {
+      return next();
+    }
     c.header("WWW-Authenticate", 'Bearer realm="zimatools"');
     c.header("cache-control", "no-store");
     return c.json(
@@ -175,6 +187,7 @@ export function createHttpApp() {
     return c.json({
       authenticated: adminCookieValid(c.req.header("cookie")),
       passwordConfigured: passwordConfigured(),
+      zimaosAuth: zimaosAuthEnabled(),
     });
   });
 
@@ -186,6 +199,23 @@ export function createHttpApp() {
     if (!adminPasswordMatches(String(body.password || ""))) {
       noteLoginFailure();
       return c.json({ error: "invalid_password" }, 401);
+    }
+    const cookie = sessionCookie(Date.now(), cookieSecure(c.req.header("x-forwarded-proto")));
+    if (cookie) c.header("set-cookie", cookie);
+    return c.json({ ok: true });
+  });
+
+  // Module ZimaOS : échange le jeton de session ZimaOS contre le cookie admin.
+  app.post("/api/session/zimaos", async (c) => {
+    c.header("cache-control", "no-store");
+    if (!zimaosAuthEnabled()) return c.json({ error: "zimaos_auth_disabled" }, 404);
+    if (loginLimited()) return c.json({ error: "too_many_attempts" }, 429);
+    if (!passwordConfigured()) return c.json({ error: "password_not_configured" }, 503);
+    const body = (await c.req.json().catch(() => ({}))) as { token?: string };
+    const token = extractZimaosToken(String(body.token || "")) || extractZimaosToken(c.req.header("authorization"));
+    if (!(await zimaosTokenValid(token))) {
+      noteLoginFailure();
+      return c.json({ error: "invalid_zimaos_token" }, 401);
     }
     const cookie = sessionCookie(Date.now(), cookieSecure(c.req.header("x-forwarded-proto")));
     if (cookie) c.header("set-cookie", cookie);

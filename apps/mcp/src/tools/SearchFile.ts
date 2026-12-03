@@ -9,6 +9,8 @@ interface SearchFileInput {
 
 class SearchFileTool extends MCPTool<SearchFileInput> {
   name = "search_file_zimaos";
+  title = "Search files";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Recursively search for files and directories matching a pattern and file content in Your ZimaOS. " +
   "Searches through all subdirectories from the starting path. The search " +
   "is case-insensitive and matches partial names. Returns full paths to all " +

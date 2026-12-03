@@ -1,389 +1,195 @@
-# ZimaTools
+<p align="center">
+  <img src="docs/images/demo.gif" alt="ZimaTools demo: GPU dashboard, apps, GPU page and MCP server on a ZimaCube" width="860" />
+</p>
 
-Native **ZimaOS** app: MCP server (HTTP), web dashboard, and **exclusive GPU lease** arbiter.
+<h1 align="center">ZimaTools</h1>
 
-Popcorn has priority over Ollama and agents. Only one GPU lease at a time.
+<p align="center"><strong>Turn your ZimaOS NAS into a local AI server.</strong><br/>
+One GPU, shared fairly between your media server, Ollama and your AI agents — plus an MCP server that lets Grok, Cursor or Claude manage your NAS.</p>
 
-Repo: https://github.com/bobdivx/zimatools  
-Based on: [zimaos-cursor-mcp](https://github.com/bobdivx/zimaos-cursor-mcp) v0.0.2 (history preserved).
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0" /></a>
+  <img src="https://img.shields.io/badge/ZimaOS-1.8%2B-0a84ff" alt="ZimaOS 1.8+" />
+  <img src="https://img.shields.io/badge/MCP-19_tools-8b5cf6" alt="19 MCP tools" />
+  <img src="https://img.shields.io/badge/package-native_sysext_module-22c55e" alt="native module" />
+</p>
 
-## Stack
-
-- Monorepo **pnpm workspaces**
-- `apps/mcp` — TypeScript, [mcp-framework](https://www.mcp-framework.com/) `0.2.x`, **HTTP Stream** (`/mcp`) + optional stdio
-- REST bridge **Hono** (`/api/*`) for the UI
-- `apps/web` — **Astro + Preact + Tailwind CSS + DaisyUI**
-- Single public port via Docker Compose (web proxies MCP + API)
-
-## Architecture
-
-```
-zimatools/
-  apps/mcp/     MCP server + REST + GPU arbiter
-  apps/web/     Astro/Preact/DaisyUI UI (+ reverse proxy in Docker)
-  docker/       Dockerfiles
-  docker-compose.yml
-  docker-compose.gpu.yml
-```
-
-| Service | Access | Role |
-|---------|--------|------|
-| Public entry | **8484** → `:8080` | UI + proxy (`/api`, `/health`, `/mcp`) |
-| MCP (localhost) | `127.0.0.1:8765` inside the shared netns | HTTP stream |
-| REST (localhost) | `127.0.0.1:8766` inside the shared netns | Hono API |
+<p align="center">
+  <a href="https://cursor.com/install-mcp?name=zimatools&config=eyJ1cmwiOiJodHRwOi8vemltYW9zLmxvY2FsOjg0ODQvbWNwIn0="><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="28" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=zimatools&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2Fzimaos.local%3A8484%2Fmcp%22%7D"><img src="https://img.shields.io/badge/VS_Code-Install_ZimaTools-0098FF?logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28" /></a>
+  <a href="docs/connectors.md"><img src="https://img.shields.io/badge/Works_with-Grok_·_Claude_·_Codex_·_Cursor-8b5cf6" alt="Works with Grok, Claude, Codex, Cursor" height="28" /></a>
+</p>
 
 ---
 
-## Deploy on ZimaOS / CasaOS
+## Why ZimaTools?
 
-Docker Hub images: `bobdivx/zimatools-mcp` + `bobdivx/zimatools-web`.
+A ZimaCube with one NVIDIA card quickly becomes a battlefield: Jellyfin/Popcorn transcodes, Ollama loads a 7B model, an agent starts an image job — and somebody runs out of VRAM. ZimaTools sits next to ZimaOS and fixes that:
 
-**One public port (`8484`).** `web` uses `network_mode: service:mcp` (sidecar): both share one network namespace, so the proxy reaches API/MCP on `127.0.0.1`. This avoids CasaOS DNS/`bridge` isolation that causes **502 Bad Gateway**.
+- 🎛️ **GPU arbiter** — apps *ask* for the GPU (lease with VRAM, priority and TTL). Media playback wins over LLMs, LLMs win over background agents, and nobody crashes on an out-of-memory error.
+- 🤖 **MCP server (19 tools)** — files, Docker containers and GPU, exposed over Streamable HTTP with OAuth. Plug it into Grok, Cursor, Claude Desktop/Code or any MCP client.
+- 📊 **Dashboard** — live GPU/VRAM gauge and graph, who holds the GPU, who waits, running apps, image-update watchdog. Opens as a tile on the ZimaOS dashboard.
+- 📦 **Native ZimaOS module** — a single `zimatools.raw` systemd-sysext image (like ZimaOS-Terminal or ZimaScope). No Docker app, survives reboots, self-healing watchdog.
 
-Validated on ZimaOS / CasaOS with Docker Hub images `bobdivx/zimatools-mcp:latest` and `bobdivx/zimatools-web:latest`.
+> Running in production on a ZimaCube (ZimaOS 1.8, NVIDIA RTX A2000) since December 2026.
 
-### Steps
+<p align="center">
+  <img src="docs/images/dashboard-home.png" alt="Home: GPU at a glance" width="420" />
+  <img src="docs/images/dashboard-apps.png" alt="Apps: sorted, with logos" width="420" />
+</p>
+<p align="center">
+  <img src="docs/images/dashboard-home-mobile.png" alt="Mobile home" width="200" />
+  <img src="docs/images/dashboard-apps-mobile.png" alt="Mobile apps" width="200" />
+  <img src="docs/images/dashboard-mcp.png" alt="MCP server page" width="420" />
+</p>
+<sub>Real screenshots from a ZimaCube. The UI is in English by default and switches to French (EN/FR toggle or browser language).</sub>
 
-1. Uninstall any previous ZimaTools app (free port `8484`).
-2. CasaOS → **Apps** → install a custom app.
-3. Prefer the **YAML** tab: paste the compose below **as-is**, then install.
-4. Or use the **Form** tab and match this checklist:
+## Install on ZimaOS (one command)
 
-| CasaOS field | `mcp` service | `web` service |
-|--------------|---------------|---------------|
-| Image | `bobdivx/zimatools-mcp:latest` | `bobdivx/zimatools-web:latest` |
-| Network type | `bridge` (OK for mcp) | **`service:mcp`** (required) |
-| Port mapping | **`8484` → `8080` TCP** | *(empty — no ports)* |
-| Main service / Web URL | Main = `mcp`, URL port `8484` | — |
-
-5. Verify:
+SSH into your NAS, then:
 
 ```bash
-curl -s http://127.0.0.1:8484/health
-# {"ok":true,"service":"zimatools",...}
+curl -fsSL https://raw.githubusercontent.com/bobdivx/zimatools/main/install.sh | sudo bash
 ```
 
-Open in a browser: `http://<nas>:8484/` (dashboard) and `http://<nas>:8484/mcp` (setup page with Cursor instructions).
+The script downloads the latest module release, checks its SHA-256, installs it with `zpkg` and starts the service. Then open `http://<your-nas>:8484` (or the **ZimaTools** tile on the ZimaOS dashboard).
 
-### Compose YAML (copy/paste)
+> ⚠️ The first public module release is not out yet. Until then, build the image yourself (see [Build from source](#build-from-source)) and install it with `sudo ./install.sh --file module/artifacts/zimatools.raw`.
 
-```yaml
-services:
-  mcp:
-    image: bobdivx/zimatools-mcp:latest
-    restart: always
-    ports:
-      - "8484:8080"
-    environment:
-      MCP_TRANSPORT: http
-      MCP_HOST: "0.0.0.0"
-      MCP_PORT: "8765"
-      MCP_ENDPOINT: /mcp
-      MCP_CORS_ORIGIN: "*"
-      API_PORT: "8766"
-      API_CORS_ORIGIN: "*"
-      ZIMAOS_API_BASE: http://127.0.0.1
-      ZIMAOS_API_TOKEN: ""
-      ZIMAOS_SSH_PASSWORD: ""
-      # Issuer OAuth public (obligatoire derrière un proxy / Cloudflare)
-      PUBLIC_BASE_URL: https://zimatools.jeser.app
-      # Mot de passe de la page de consentement — pas un jeton MCP
-      ZIMATOOLS_ADMIN_PASSWORD: ""
-      # Optionnel : Bearer statique pour scripts et Cursor
-      ZIMATOOLS_MCP_TOKEN: ""
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-
-  web:
-    image: bobdivx/zimatools-web:latest
-    restart: always
-    network_mode: "service:mcp"
-    depends_on:
-      - mcp
-    environment:
-      HOST: "0.0.0.0"
-      PORT: "8080"
-      API_UPSTREAM: http://127.0.0.1:8766
-      MCP_UPSTREAM: http://127.0.0.1:8765
-
-x-casaos:
-  hostname: ""
-  index: /
-  is_uncontrolled: false
-  main: mcp
-  port_map: "8484"
-  scheme: http
-  title:
-    custom: ZimaTools
-```
-
-### Endpoints after install
-
-| Use | URL |
-|-----|-----|
+| What | Where |
+|---|---|
 | Dashboard | `http://<nas>:8484` |
-| MCP setup page (browser) | `http://<nas>:8484/mcp` — HTML help + copy/paste `mcp.json` |
-| MCP endpoint (Cursor / agents) | `http://<nas>:8484/mcp` — same path, Streamable HTTP |
-| REST health | `http://<nas>:8484/health` |
+| MCP endpoint | `http://<nas>:8484/mcp` |
+| ZimaOS gateway route | `http://<nas>:90/v2/zimatools` (port of your ZimaOS gateway) |
+| Admin password and static MCP token | `/DATA/AppData/zimatools/secrets.env` (generated on first start, root only) |
+| Optional settings | `/DATA/AppData/zimatools/zimatools.env` (e.g. `PUBLIC_BASE_URL=https://zimatools.example.com`) |
+| Uninstall (keeps data) | `curl -fsSL …/install.sh \| sudo bash -s -- --uninstall` |
 
-Browsers get the setup page on `GET /mcp` (`Accept: text/html`). MCP clients (POST / session / SSE) are proxied to the MCP server.
+Prefer Docker / CasaOS? The original compose install still works: see [docs/docker-install.md](docs/docker-install.md).
 
-Optional env on `mcp`: set `ZIMAOS_API_TOKEN` (file tools) and `ZIMAOS_SSH_PASSWORD` (Docker tools).
+## Connect your AI (MCP)
 
-### Port conflicts (“ports already in use”)
+One-click and copy-paste setup for **Grok / Grok Bot, Grok Build, Claude (Code, Desktop, claude.ai), Cursor, VS Code, Codex** and any MCP client: **[docs/connectors.md](docs/connectors.md)**. The badges above install the default LAN address `http://zimaos.local:8484/mcp`; change it in the client if your NAS has another name.
 
-CasaOS often rewrites the YAML on save. Keep these rules:
+ZimaTools speaks MCP over **Streamable HTTP** at `/mcp`. Two ways to authenticate:
 
-| Rule | Why |
-|------|-----|
-| Publish `8484 → 8080` **only on `mcp`** | `web` shares mcp’s network; it must not declare ports |
-| `web` network type must stay **`service:mcp`** | If set to `bridge`, you get **502** |
-| Do not add a second `8484` on `web` | Duplicate publish → “ports already in use” |
-| Do not add extra `networks:` blocks CasaOS invents | Keep the sidecar simple |
+- **OAuth 2.1** (dynamic client registration) — for Grok and other remote connectors. Requires a public HTTPS URL (Cloudflare Tunnel, reverse proxy…) set as `PUBLIC_BASE_URL`.
+- **Static Bearer token** — `ZIMATOOLS_MCP_TOKEN` from `secrets.env`, ideal on your LAN.
 
-Free the port, then reinstall:
-
-```bash
-docker ps --format '{{.Names}}\t{{.Ports}}' | grep -E '8484|8765|8766'
-docker rm -f $(docker ps -aq --filter name=zimatools) 2>/dev/null
-# In CasaOS: fully uninstall the old ZimaTools app
-```
-
-If `8484` is still taken, change **only** `mcp.ports` and `port_map` (e.g. `18484:8080` and `port_map: "18484"`). MCP URL becomes `http://<nas>:18484/mcp`.
-
-### 502 Bad Gateway
-
-The web proxy cannot reach the API. Check the Form tab:
-
-1. `web` → Network type = **`service:mcp`** (not `bridge`)
-2. `web` → no port mappings
-3. `mcp` → `8484 → 8080`
-4. Upstreams on `web`: `http://127.0.0.1:8766` and `http://127.0.0.1:8765`
-
-Then recreate / restart the app.
-
-### Optional NVIDIA GPU
-
-Requires `nvidia-container-toolkit`. Add under the `mcp` service:
-
-```yaml
-    runtime: nvidia
-    environment:
-      NVIDIA_VISIBLE_DEVICES: all
-      NVIDIA_DRIVER_CAPABILITIES: utility,compute
-```
-
----
-
-## Local development
-
-Requirements: Node.js 20+, pnpm 10 (`corepack enable`).
-
-```bash
-git clone https://github.com/bobdivx/zimatools.git
-cd zimatools
-cp .env.example .env
-# fill ZIMAOS_API_BASE / ZIMAOS_API_TOKEN / SSH if needed
-pnpm install
-pnpm --filter @zimatools/mcp build
-```
-
-Two terminals:
-
-```bash
-pnpm dev:mcp    # MCP HTTP :8765 + REST :8766
-pnpm dev:web    # UI :4321 (proxies /api, /health, /mcp)
-```
-
-Stdio (local Cursor only):
-
-```bash
-pnpm --filter @zimatools/mcp dev:stdio
-```
-
-Local Docker build (without Hub pull):
-
-```bash
-docker compose up -d --build
-# GPU: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
-```
-
----
-
-## Connecteur OAuth (Grok)
-
-Le MCP public exige un Bearer. Sans jeton, `POST /mcp` répond **401** avec
-`WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource/mcp"`.
-
-Même forme que Grok Puck et DevForge : OAuth 2.1, PKCE S256 obligatoire, enregistrement dynamique
-`POST /oauth/register`, consentement, jeton 1 h, refresh 90 jours avec rotation, révocation
-`POST /oauth/revoke`. Le client mobile Grok (`client_id` `https://grok.com`) est accepté sans
-enregistrement : la `redirect_uri` doit être sur `https://grok.com`.
-
-Le consentement est un **mot de passe admin** (`ZIMATOOLS_ADMIN_PASSWORD`), pas Pocket ID ni un
-compte ZimaOS. Pocket ID (`https://id.jeser.app`) demanderait un client OIDC pré-créé (id, secret,
-redirect) sur l'IdP : une dépendance de plus pour un NAS auto-hébergé. Le mot de passe reste dans
-l'env du serveur et n'est jamais un jeton d'accès MCP.
-
-Les jetons OAuth ne sont stockés qu'en empreinte SHA-256 (`oauth.json` dans `ZIMATOOLS_DATA_DIR`).
-Liste et révocation : `https://<hôte>/oauth/apps`.
-
-`ZIMATOOLS_MCP_TOKEN`, s'il est défini, est un Bearer de secours pour l'automatisation existante
-(Cursor, scripts) et pour l'API du tableau de bord. Il ne passe pas par le consentement et ne tourne pas.
-
-Le même mot de passe admin ouvre le tableau de bord. `GET/POST /api/session` pose un cookie `HttpOnly`
-(`SameSite=Lax`, 1 h). La déconnexion incrémente un compteur en mémoire et invalide les cookies déjà émis.
-Docker, apps, GPU et watchdog (`/api/docker`, `/api/apps`, `/api/gpu`, y compris le secret webhook renvoyé
-par le statut) répondent **401** sans ce cookie, sans `ZIMATOOLS_MCP_TOKEN`, ou sans jeton d'accès OAuth.
-Le mot de passe n'est pas accepté comme Bearer.
-
-Pas d'exception « réseau local ». Le conteneur web et l'API partagent `127.0.0.1` (`network_mode: service:mcp`),
-et `X-Forwarded-For` derrière cloudflared est falsifiable. `/health`, `GET /api/mcp` et `POST /api/apps/webhook`
-(secret `IMAGE_WEBHOOK_SECRET` uniquement) restent hors de cette session.
+**Cursor** (`~/.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "zimatools": {
-      "url": "https://zimatools.jeser.app/mcp",
+      "url": "http://<nas>:8484/mcp",
       "headers": { "Authorization": "Bearer <ZIMATOOLS_MCP_TOKEN>" }
     }
   }
 }
 ```
 
-Grok Bot : Connecteurs → personnalisé → URL `https://zimatools.jeser.app/mcp` seulement.
-
-## MCP endpoint (HTTP)
-
-Transport: **Streamable HTTP** (`http-stream`), not stdio-only.
-
-- Production URL for agents: `http://<nas>:8484/mcp`
-- Browser setup UI (same path): open `http://<nas>:8484/mcp` in Chrome/Firefox
-- Dev (direct MCP process): `http://localhost:8765/mcp`
-- Methods: `POST` / `GET` / `DELETE` / `OPTIONS`
-- CORS open by default (`MCP_CORS_ORIGIN=*`, `MCP_HOST=0.0.0.0`)
-
-### Cursor / DevForge (`mcp.json`)
-
-Add to `~/.cursor/mcp.json` (or your client MCP settings):
-
-```json
-{
-  "mcpServers": {
-    "zimatools": {
-      "url": "http://zimacube.local:8484/mcp"
-    }
-  }
-}
-```
-
-Then reload MCP / restart Cursor. Tools `gpu.*` and ZimaOS file/Docker tools should appear.
-
-### Local stdio (no NAS)
-
-```json
-{
-  "mcpServers": {
-    "zimatools": {
-      "command": "node",
-      "args": ["<path>/apps/mcp/dist/index.js", "--stdio"],
-      "env": {
-        "ZIMAOS_API_BASE": "http://zimacube.local",
-        "ZIMAOS_API_TOKEN": "..."
-      }
-    }
-  }
-}
-```
-
-### REST (same GPU tools)
-
-Via the public proxy: `http://<nas>:8484/...`
-
-`/health` et `GET /api/mcp` sont publics. Les routes Docker, apps et GPU exigent le cookie admin
-(`POST /api/session`) ou un Bearer (`ZIMATOOLS_MCP_TOKEN` ou jeton d'accès OAuth). Le webhook garde
-son secret dédié.
-
-- `GET /health`
-- `POST /api/session` `{ "password": "<ZIMATOOLS_ADMIN_PASSWORD>" }`
-- `GET /api/gpu/status`
-- `POST /api/gpu/acquire` `{ "client": "popcorn" }`
-- `POST /api/gpu/release` `{ "client": "popcorn" }`
-- `GET /api/gpu/queue`
-- `POST /api/gpu/priority` `{ "client": "ollama", "priority": 50 }`
-- `GET /api/apps` — inventaire conteneurs
-- `GET /api/apps/watchdog` — config + état watchdog images
-- `PATCH /api/apps/watchdog` `{ "enabled": true, "intervalMinutes": 60 }`
-- `POST /api/apps/watchdog/run` — scan manuel (pull + recreate si digest change)
-- `POST /api/apps/webhook` — déclenchement immédiat (header `Authorization: Bearer $IMAGE_WEBHOOK_SECRET` ou `X-Webhook-Secret`) ; body optionnel `{ "image": "repo:tag" }`
-- `GET /api/docker/containers`
-
----
-
-## MCP tools
-
-### ZimaOS files (API)
-
-`read_file_from_zimaos`, list / write / edit / search / mkdir / stats — see `apps/mcp/src/tools/`.
-
-### Docker (SSH or docker.sock)
-
-`list_docker_containers_zimaos`, start / stop / restart / logs / info.
-
-### GPU (in-memory queue + nvidia-smi)
-
-| Tool | Role |
-|------|------|
-| `gpu.status` | nvidia-smi + lease + queue. If `nvidia-smi` missing: **stub**. |
-| `gpu.acquire` | Exclusive lease. Higher priority **preempts**. |
-| `gpu.release` | Release and promote the queue. |
-| `gpu.queue_list` | Current lease + queue. |
-| `gpu.set_priority` | Client priority (default popcorn=100, ollama=50, agents=25). |
-
-Model: **one holder**. Popcorn steals the GPU from Ollama / agents; the previous holder is re-queued.
-
-**v0 limits**
-
-- Queue and priorities are **in-memory** (lost on restart).
-- `nvidia-smi` CSV parse; otherwise fake GPU `stub-gpu`.
-- No real stop/restart of Ollama or GPU containers yet.
-- Docker UI list: SSH if configured, otherwise placeholder.
-
----
-
-## Environment variables
-
-See `.env.example`.
-
-| Variable | Default | Role |
-|----------|---------|------|
-| `MCP_TRANSPORT` | `http` | `http` or `stdio` |
-| `MCP_PORT` | `8765` | Internal MCP Streamable HTTP |
-| `MCP_HOST` | `0.0.0.0` | Bind address |
-| `MCP_ENDPOINT` | `/mcp` | MCP path |
-| `API_PORT` | `8766` | Internal REST (Hono) |
-| `API_UPSTREAM` | `http://mcp:8766` | Web → API proxy target |
-| `MCP_UPSTREAM` | `http://mcp:8765` | Web → MCP proxy target |
-| `PUBLIC_API_URL` | _(empty)_ | Browser API base; empty = same-origin |
-| `PUBLIC_BASE_URL` | _(empty)_ | Issuer OAuth et URL publique (`https://zimatools.jeser.app`). Obligatoire derrière un proxy. |
-| `ZIMATOOLS_ADMIN_PASSWORD` | _(empty)_ | Mot de passe du consentement OAuth et de la session du tableau de bord. Sans lui, aucun connecteur ni le dashboard NAS. |
-| `ZIMATOOLS_MCP_TOKEN` | _(empty)_ | Bearer statique optionnel (automatisation et `/api/*`). Ne remplace pas le consentement. |
-| `MCP_INTERNAL_PORT` | `8767` | MCP mcp-framework, loopback seulement. Le port public est le connecteur. |
-| `ZIMAOS_API_BASE` / `TOKEN` | — | File tools |
-| `ZIMAOS_SSH_*` | — | Docker tools over SSH |
-
----
-
-## Build
+**Claude Code**:
 
 ```bash
-pnpm build
-pnpm --filter @zimatools/web build
+claude mcp add --transport http zimatools http://<nas>:8484/mcp \
+  --header "Authorization: Bearer <ZIMATOOLS_MCP_TOKEN>"
 ```
 
-Legacy Home Assistant integration: `legacy/ha/`.
+**Claude Desktop / any stdio-only client** — bridge with `mcp-remote`:
 
-## License
+```json
+{ "mcpServers": { "zimatools": { "command": "npx", "args": ["-y", "mcp-remote", "http://<nas>:8484/mcp", "--header", "Authorization: Bearer <ZIMATOOLS_MCP_TOKEN>"] } } }
+```
 
-TBD. Issues: https://github.com/bobdivx/zimatools/issues
+**Grok** — add a custom connector with the URL `https://<your-public-host>/mcp`; Grok registers itself through OAuth and you approve it with the ZimaTools admin password.
+
+`GET /mcp` in a browser shows a setup page with copy-paste snippets.
+
+### The 19 tools
+
+| Area | Tools |
+|---|---|
+| GPU | `gpu.status`, `gpu.acquire`, `gpu.release`, `gpu.queue_list`, `gpu.set_priority` |
+| Docker | `list_docker_containers_zimaos`, `get_docker_container_info_zimaos`, `get_docker_container_logs_zimaos`, `start_…`, `stop_…`, `restart_docker_container_zimaos` |
+| Files | `list_allowed_directories_zimaos`, `list_directory_zimaos`, `read_file_from_zimaos`, `write_file_zimaos`, `edit_file_zimaos`, `create_directory_zimaos`, `search_file_zimaos`, `get_file_info_zimaos` |
+
+File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools use the local Docker socket.
+
+## The GPU arbiter in 60 seconds
+
+<p align="center"><img src="docs/images/dashboard-gpu.png" alt="GPU page" width="640" /></p>
+
+- A client **acquires a lease**: `client`, optional `vramMiB`, `ttlSeconds`, `exclusive`.
+- Default priorities: `popcorn` (media) **100** › `ollama` **50** › `agents` **25** — change them at runtime with `gpu.set_priority` or `POST /api/gpu/priority`.
+- Priority ≥ 100 is **exclusive** (whole GPU). Lower priorities share VRAM as long as it fits.
+- A higher-priority request **preempts** lower leases; the others wait in a **queue** (ordered by priority, then arrival).
+- Leases expire (TTL), can be released explicitly, and every change is streamed as Server-Sent Events.
+- No NVIDIA card? The arbiter still works with a virtual capacity, so you can test anywhere.
+
+```bash
+# Ask for 4 GB of VRAM for Ollama, wait up to 2 minutes if the GPU is busy
+curl -s -X POST http://<nas>:8484/api/gpu/acquire \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"client":"ollama","vramMiB":4096,"ttlSeconds":3600,"wait":true}'
+
+curl -s -X POST http://<nas>:8484/api/gpu/release \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"client":"ollama"}'
+
+curl -N http://<nas>:8484/api/gpu/events -H "Authorization: Bearer $TOKEN"   # live events
+```
+
+A full walkthrough (Jellyfin/Popcorn + Ollama + agents on one card) is in the tutorial:
+**[Turn your ZimaCube into a local AI server](docs/tutorial-local-ai-server.md)**.
+
+## Roadmap to ZimaOS 2.0
+
+ZimaOS 2.0 announces open APIs, a public zpkg spec and build system, the Hana local-first assistant, Agent App templates and custom widgets. ZimaTools is built to follow:
+
+- [x] Native sysext module installed with `zpkg`, gateway route, dashboard tile, boot watchdog
+- [x] ZimaOS session login (ZimaOS user token validated against the system API)
+- [x] One-line installer and release pipeline (`module-v*` tags)
+- [ ] Align the manifest/packaging with the official **zpkg spec** as soon as it is published ([readiness notes](docs/zimaos-2.0-readiness.md))
+- [ ] **GPU widget** for the ZimaOS dashboard (custom widgets API)
+- [ ] **Agent App / Hana template**: "GPU-aware local AI" skills on top of the MCP tools ([draft](docs/agent-app.md))
+- [ ] Listing in the ZimaOS **Mod-Store**
+- [ ] ARM64 build
+
+## Build from source
+
+Requirements: Node.js 22, pnpm 10 (`corepack enable`), `squashfs-tools`, `xz-utils`.
+
+```bash
+git clone https://github.com/bobdivx/zimatools.git && cd zimatools
+pnpm install && pnpm -r build
+module/build.sh            # -> module/artifacts/zimatools.raw (+ .sha256)
+module/test/smoke.sh       # end-to-end smoke test without ZimaOS
+pnpm test                  # unit tests
+```
+
+Local development (UI with a mock API): `pnpm dev:mcp` and `pnpm dev:web`. Module internals: [module/README.md](module/README.md).
+
+## Architecture
+
+One Node.js process (Node 22 embedded in the image):
+
+```
+:8484  web UI + reverse proxy ──► /api  → REST (Hono)        127.0.0.1:8766
+                               └─► /mcp  → MCP OAuth gateway  127.0.0.1:8765 → MCP server 127.0.0.1:8767
+GPU arbiter ── nvidia-smi        Docker ── /var/run/docker.sock        Files ── ZimaOS API
+```
+
+```
+apps/mcp/   MCP server, REST API, GPU arbiter, OAuth
+apps/web/   Astro + Preact + Tailwind dashboard
+module/     ZimaOS sysext packaging (build, systemd units, tile, watchdog, smoke test)
+docs/       tutorial, Docker install, ZimaOS 2.0 notes
+```
+
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Tested on your hardware (other GPUs, ZimaBoard, ZimaBlade)? Please open an issue with the result.
+
+## Credits & license
+
+Started from IceWhale's [ZimaOS-MCP](https://github.com/IceWhaleTech/ZimaOS-MCP) prototype (history preserved). Licensed under the [Apache License 2.0](LICENSE) — see [NOTICE](NOTICE).

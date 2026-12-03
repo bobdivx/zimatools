@@ -8,6 +8,8 @@ interface ListAllowedDirectoriesInput {
 
 class ListAllowedDirectoriesTool extends MCPTool<ListAllowedDirectoriesInput> {
   name = "list_allowed_directories_zimaos";
+  title = "List allowed directories";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Returns the list of directories that this server is allowed to access in ZimaOS. " +
   "Use this to understand which directories are available before trying to access files.";
 

@@ -8,6 +8,8 @@ interface GetFileInfoInput {
 
 class GetFileInfoTool extends MCPTool<GetFileInfoInput> {
   name = "get_file_info_zimaos";
+  title = "Get file info";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Retrieve detailed metadata about a file or directory in ZimaOS. Returns comprehensive " +
   "information including size(contains the size of the file or directory), is_dir, file item " +
   "This tool is perfect for understanding file characteristics " +

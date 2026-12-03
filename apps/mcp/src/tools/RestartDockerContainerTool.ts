@@ -8,6 +8,8 @@ interface RestartDockerContainerInput {
 
 class RestartDockerContainerTool extends MCPTool<RestartDockerContainerInput> {
   name = "restart_docker_container_zimaos";
+  title = "Restart container";
+  annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
   description = "Restart a Docker container on ZimaOS. This will stop and then start the container.";
 
   schema = {
