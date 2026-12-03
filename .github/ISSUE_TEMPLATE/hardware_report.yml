@@ -1,0 +1,29 @@
+name: Hardware test report
+description: Tell us ZimaTools works (or not) on your hardware
+labels: [hardware-report]
+body:
+  - type: input
+    id: hw
+    attributes:
+      label: Device and GPU
+      placeholder: ZimaBoard 2 + Intel iGPU / ZimaCube Pro + RTX 4060
+    validations:
+      required: true
+  - type: input
+    id: zimaos
+    attributes:
+      label: ZimaOS version
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: What works?
+      options:
+        - label: Install with install.sh / zpkg
+        - label: Dashboard tile opens
+        - label: GPU detected (gpu.status)
+        - label: MCP client connected
+        - label: Survives a reboot
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

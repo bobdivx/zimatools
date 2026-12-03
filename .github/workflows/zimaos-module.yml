@@ -58,6 +58,7 @@ jobs:
           name: zimatools-${{ steps.v.outputs.version }}
           path: |
             module/artifacts/zimatools.raw
+            module/artifacts/zimatools.raw.sha256
             module/artifacts/SHA256SUMS
 
       - name: Release brouillon (tag uniquement)
@@ -66,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            module/artifacts/zimatools.raw module/artifacts/SHA256SUMS \
+            module/artifacts/zimatools.raw module/artifacts/zimatools.raw.sha256 module/artifacts/SHA256SUMS install.sh \
             --draft --prerelease \
             --title "ZimaTools module ${{ steps.v.outputs.version }}" \
             --notes "Image systemd-sysext pour ZimaOS. Voir module/README.md. Brouillon : à valider sur ZimaOS non-prod avant publication."

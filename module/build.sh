@@ -87,6 +87,6 @@ BROKEN="$(find "$STAGE" -xtype l | grep -v '/systemd/system/.*\.wants/' || true)
 # 7) squashfs (le nom du fichier doit être celui du module : zimatools.raw)
 rm -f "$OUT/$NAME.raw"
 mksquashfs "$STAGE" "$OUT/$NAME.raw" -all-root -noappend -comp xz -quiet
-(cd "$OUT" && sha256sum "$NAME.raw" > SHA256SUMS && cat SHA256SUMS)
+(cd "$OUT" && sha256sum "$NAME.raw" > SHA256SUMS && cp SHA256SUMS "$NAME.raw.sha256" && cat SHA256SUMS)
 ls -lh "$OUT/$NAME.raw"
 echo "==> OK : $OUT/$NAME.raw"
