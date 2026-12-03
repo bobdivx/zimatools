@@ -24,7 +24,13 @@ Installé à côté de l'app Docker ZimaTools (qui garde le port 8484) avec une 
 | Route gateway `POST management.url/v1/gateway/routes` | OK (HTTP 201), `http://<nas>:90/v2/zimatools/health` répond |
 | Tuile : fichiers `usr/share/casaos/modules/zimatools.json` + page servie par la gateway | OK ; affichage dans le tableau de bord non vérifié |
 | Jeton ZimaOS invalide refusé par la vraie API utilisateur | OK ; connexion avec un vrai jeton non vérifiée |
-| Unité de boot `/etc/systemd/system/zimatools-boot.service` + timer watchdog | créée/active ; redémarrage du NAS non testé |
+| Unité de boot `/etc/systemd/system/zimatools-boot.service` + timer watchdog | OK ; **redémarrage du NAS testé** (voir ci-dessous) |
+
+**Redémarrage du ZimaCube (2026-12-03 14:58 Paris)** : le module est revenu seul, sans intervention.
+`/var/lib/extensions/zimatools.raw` a survécu (ZimaOS le rejoue depuis l'overlay), `systemd-sysext status`
+liste `zimatools`, `zimatools.service` démarré à 13:59:17 (unité de boot + lien `.wants`), watchdog actif,
+`/health` :8485 et `/v2/zimatools/health` (gateway :90) OK, route gateway ré-enregistrée (HTTP 201),
+19 outils MCP, GPU RTX A2000 détecté. Les 36 conteneurs d'avant le reboot sont tous revenus Up.
 
 Constats intégrés au module : la gateway ZimaOS écoute sur **:90** (le :80 était pris par Traefik)
 → `ZIMAOS_API_BASE` est maintenant lu dans `/etc/casaos/gateway.ini` ; l'outil
