@@ -9,6 +9,8 @@ interface GpuSetPriorityInput {
 
 class GpuSetPriorityTool extends MCPTool<GpuSetPriorityInput> {
   name = "gpu.set_priority";
+  title = "Set GPU client priority";
+  annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   description =
     "Definit la priorite d'un client GPU (defaut: popcorn=100, ollama=50, agents=25). Une priorite plus haute preempte le lease.";
 

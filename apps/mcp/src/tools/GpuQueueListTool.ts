@@ -8,6 +8,8 @@ interface GpuQueueListInput {
 
 class GpuQueueListTool extends MCPTool<GpuQueueListInput> {
   name = "gpu.queue_list";
+  title = "List GPU queue";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Liste les leases / reservations GPU et la file d'attente (sans requeter nvidia-smi).";
 
   schema = {

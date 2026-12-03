@@ -8,6 +8,8 @@ interface GetfilecontentInput {
 
 class ReadFile extends MCPTool<GetfilecontentInput> {
   name = "read_file_from_zimaos";
+  title = "Read file";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Read the complete contents of a file from ZimaOS. " +
           "Handles various text encodings and provides detailed error messages " +
           "if the file cannot be read. Use this tool when you need to examine " +

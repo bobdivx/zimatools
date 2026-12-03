@@ -9,6 +9,8 @@ interface GetDockerContainerLogsInput {
 
 class GetDockerContainerLogsTool extends MCPTool<GetDockerContainerLogsInput> {
   name = "get_docker_container_logs_zimaos";
+  title = "Get container logs";
+  annotations = { readOnlyHint: true, openWorldHint: false };
   description = "Get logs from a Docker container on ZimaOS. You can optionally specify the number of last lines to retrieve using the tail parameter.";
 
   schema = {

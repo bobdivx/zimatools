@@ -8,6 +8,8 @@ interface StartDockerContainerInput {
 
 class StartDockerContainerTool extends MCPTool<StartDockerContainerInput> {
   name = "start_docker_container_zimaos";
+  title = "Start container";
+  annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   description = "Start a stopped Docker container on ZimaOS. This will bring the container to a running state.";
 
   schema = {
