@@ -1,0 +1,154 @@
+import type { ComponentChildren } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { initials, isIconUrl } from "../lib/api";
+import { useAnimatedNumber } from "../lib/motion";
+
+export function AnimatedNumber({
+  value,
+  decimals = 0,
+  fallback = "—",
+}: {
+  value: number | null | undefined;
+  decimals?: number;
+  fallback?: string;
+}) {
+  const v = useAnimatedNumber(value);
+  if (v == null) return <span class="num">{fallback}</span>;
+  return <span class="num">{v.toFixed(decimals)}</span>;
+}
+
+export function Skeleton({ class: cls = "", style }: { class?: string; style?: Record<string, string> }) {
+  return <div class={`skeleton ${cls}`} style={style} aria-hidden="true" />;
+}
+
+export function Dot({ tone = "", pulse = false }: { tone?: "ok" | "warn" | "bad" | ""; pulse?: boolean }) {
+  return <span class={`dot ${tone} ${pulse ? "pulse" : ""}`} aria-hidden="true" />;
+}
+
+export function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg class={`chev ${open ? "open" : ""}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Zone repliable avec animation de hauteur (progressive disclosure). */
+export function Collapse({ open, children }: { open: boolean; children: ComponentChildren }) {
+  return (
+    <div class={`disclosure-body ${open ? "open" : ""}`} aria-hidden={!open}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+export function Disclosure({
+  title,
+  hint,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  hint?: ComponentChildren;
+  children: ComponentChildren;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div>
+      <button type="button" class="disc-trigger" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span class="font-semibold text-[0.95rem]">{title}</span>
+        <span class="flex items-center gap-2 muted text-sm">
+          {hint}
+          <Chevron open={open} />
+        </span>
+      </button>
+      <Collapse open={open}>
+        <div class="pt-4">{children}</div>
+      </Collapse>
+    </div>
+  );
+}
+
+export function CopyButton({ text, label = "Copier", class: cls = "btn-ghost" }: { text: string; label?: string; class?: string }) {
+  const [copied, setCopied] = useState(false);
+  async function onCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* ignore */
+      }
+      ta.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  }
+  return (
+    <button type="button" class={`btn btn-sm ${cls}`} onClick={onCopy} disabled={!text}>
+      {copied ? "Copié ✓" : label}
+    </button>
+  );
+}
+
+export function AppIcon({ title, icon, small }: { title: string; icon?: string | null; small?: boolean }) {
+  return (
+    <div class={`app-icon ${small ? "sm" : ""}`} title={title}>
+      {isIconUrl(icon) ? <img src={icon!} alt="" loading="lazy" /> : <span>{initials(title)}</span>}
+    </div>
+  );
+}
+
+/* Toasts : petit système sans contexte, un seul conteneur monté par page. */
+type Toast = { id: number; text: string; err?: boolean; out?: boolean };
+let pushToast: ((text: string, err?: boolean) => void) | null = null;
+
+export function toast(text: string, err = false) {
+  pushToast?.(text, err);
+}
+
+export function Toasts() {
+  const [items, setItems] = useState<Toast[]>([]);
+  const seq = useRef(0);
+  useEffect(() => {
+    pushToast = (text, err) => {
+      const id = ++seq.current;
+      setItems((p) => [...p.slice(-2), { id, text, err }]);
+      setTimeout(() => setItems((p) => p.map((t) => (t.id === id ? { ...t, out: true } : t))), 3600);
+      setTimeout(() => setItems((p) => p.filter((t) => t.id !== id)), 3900);
+    };
+    return () => {
+      pushToast = null;
+    };
+  }, []);
+  return (
+    <div class="toasts" role="status" aria-live="polite">
+      {items.map((t) => (
+        <div key={t.id} class={`toast ${t.err ? "err" : ""} ${t.out ? "out" : ""}`}>
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ErrorBanner({ error }: { error: string | null }) {
+  if (!error) return null;
+  return <div class="banner fade-in mb-5">API injoignable ({error}). Nouvelle tentative automatique…</div>;
+}
+
+export function relTime(iso: string | null | undefined): string {
+  if (!iso) return "jamais";
+  const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  if (!Number.isFinite(s)) return "—";
+  if (s < 45) return "à l'instant";
+  if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
+  if (s < 86400) return `il y a ${Math.round(s / 3600)} h`;
+  return `il y a ${Math.round(s / 86400)} j`;
+}

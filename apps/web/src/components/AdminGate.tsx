@@ -101,34 +101,42 @@ export default function AdminGate() {
     location.reload();
   }
 
+  // Quand on n'est pas connecté, la page (qui ne ferait que des 401) est masquée par CSS.
+  useEffect(() => {
+    document.documentElement.dataset.auth = phase;
+  }, [phase]);
+
   if (phase === "loading") return null;
 
   if (phase === "in") {
     return (
-      <div class="flex justify-end mb-4">
-        <button type="button" class="btn btn-ghost btn-sm" onClick={logout}>
-          Déconnexion
-        </button>
-      </div>
+      <button type="button" class="logout-btn fade-in" onClick={logout} title="Se déconnecter">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+        </svg>
+        <span>Déconnexion</span>
+      </button>
     );
   }
 
   return (
-    <form class="zima-card mb-6 max-w-md" onSubmit={submit}>
-      <div class="zima-kicker">Session</div>
-      <h2 class="text-xl font-semibold mt-1">Tableau de bord</h2>
-      <p class="text-sm opacity-70 mt-2">
-        Docker, les apps et le GPU exigent ce mot de passe (le même que le consentement OAuth). Le catalogue MCP
-        reste lisible sans session.
+    <form class="card-z reveal mx-auto mt-10 max-w-md" onSubmit={submit}>
+      <div class="zima-logo-mark mb-4">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3 20 8v8l-8 5-8-5V8l8-5Z" stroke="#fff" stroke-width="1.7" />
+          <circle cx="12" cy="12" r="2.4" fill="#fff" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-semibold">Connexion</h2>
+      <p class="text-sm muted mt-2">
+        Docker, les apps et le GPU demandent le mot de passe admin (le même que pour autoriser un client MCP).
       </p>
       {phase === "unconfigured" && (
-        <div class="alert alert-warning mt-3">
-          ZIMATOOLS_ADMIN_PASSWORD n'est pas défini : le tableau de bord ne peut pas s'ouvrir.
-        </div>
+        <div class="banner mt-4">ZIMATOOLS_ADMIN_PASSWORD n'est pas défini : le tableau de bord ne peut pas s'ouvrir.</div>
       )}
       {phase === "out" && (
-        <label class="form-control mt-4">
-          <span class="text-sm opacity-70 mb-1">Mot de passe admin</span>
+        <label class="block mt-5">
+          <span class="text-sm muted mb-1.5 block">Mot de passe admin</span>
           <input
             class="input input-bordered w-full"
             type="password"
@@ -142,8 +150,8 @@ export default function AdminGate() {
       )}
       {error && <p class="text-error text-sm mt-3">{error}</p>}
       {phase === "out" && (
-        <button class="btn btn-primary btn-sm mt-4" type="submit" disabled={busy}>
-          {busy ? "Connexion…" : "Se connecter"}
+        <button class="btn btn-primary w-full mt-5" type="submit" disabled={busy}>
+          {busy ? <span class="loading loading-spinner loading-sm" /> : "Se connecter"}
         </button>
       )}
     </form>

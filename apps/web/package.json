@@ -7,7 +7,9 @@
     "dev": "astro dev --host 0.0.0.0 --port 4321",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 8080",
-    "start": "node serve-dist.mjs"
+    "start": "node serve-dist.mjs",
+    "mock": "node scripts/mock-api.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/preact": "^4.1.1",

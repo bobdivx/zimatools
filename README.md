@@ -195,6 +195,14 @@ pnpm dev:mcp    # MCP HTTP :8765 + REST :8766
 pnpm dev:web    # UI :4321 (proxies /api, /health, /mcp)
 ```
 
+UI only, without a NAS: a mock API with animated GPU data (REST on :8766) replaces `dev:mcp`.
+
+```bash
+pnpm --filter @zimatools/web mock   # MOCK_SCENARIO=idle|busy, MOCK_AUTH=out, MOCK_DELAY=ms
+pnpm dev:web
+pnpm --filter @zimatools/web typecheck
+```
+
 Stdio (local Cursor only):
 
 ```bash

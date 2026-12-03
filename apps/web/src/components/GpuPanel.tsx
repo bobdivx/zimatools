@@ -1,97 +1,41 @@
-import { useEffect, useState } from "preact/hooks";
-import { apiBase, jsonFetch } from "../lib/api";
-import AppTile, { type AppInfo } from "./AppTile";
-import GpuWidget from "./GpuWidget";
-import GpuCharts, { type GpuSample } from "./GpuCharts";
+import { useState } from "preact/hooks";
+import { jsonFetch } from "../lib/api";
+import { appForClient, appHoldsLease, useGpu, type Lease } from "../lib/gpu";
+import type { AppInfo } from "./AppTile";
+import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
+import LiveChart, { type Series } from "./LiveChart";
+import { AppIcon, Disclosure, ErrorBanner, Skeleton, Toasts, toast } from "./ui";
 
-const MAX_SAMPLES = 30;
-
-function appHoldsLease(app: AppInfo, clients: string[]) {
-  return clients.some((client) => app.gpuClient === client || app.name === client);
-}
+const TEMP_SERIES: Series[] = [{ label: "Température", color: "#f5b042", fill: true, get: (s) => s.temp }];
+const MEM_SERIES: Series[] = [
+  { label: "Utilisée", color: "#4da3ff", fill: true, get: (s) => s.used },
+  { label: "Réservée", color: "#f5b042", dashed: true, get: (s) => s.reserved },
+];
 
 export default function GpuPanel() {
-  const [data, setData] = useState<any>(null);
-  const [apps, setApps] = useState<AppInfo[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [samples, setSamples] = useState<GpuSample[]>([]);
+  const { status, apps, samples, error, refresh } = useGpu();
+  const [busy, setBusy] = useState<string | null>(null);
   const [prioClient, setPrioClient] = useState("popcorn");
   const [prio, setPrio] = useState(100);
-  const [message, setMessage] = useState<string | null>(null);
-  const [queueHint, setQueueHint] = useState<string | null>(null);
-  const [stream, setStream] = useState(false);
 
-  async function refresh() {
+  async function run<T>(key: string, fn: () => Promise<T>) {
+    setBusy(key);
     try {
-      setError(null);
-      const [status, listed] = await Promise.all([
-        jsonFetch("/api/gpu/status"),
-        jsonFetch("/api/apps").catch(() => ({ apps: [] })),
-      ]);
-      setData(status);
-      setApps(listed.apps || []);
-      setStream(true);
-      const gpu = status?.gpus?.[0];
-      if (gpu) {
-        const point: GpuSample = {
-          t: Date.now(),
-          used: gpu.memoryUsedMiB || 0,
-          reserved: status?.reservedMiB || 0,
-          total: gpu.memoryTotalMiB || 0,
-          util: gpu.utilizationPercent,
-          temp: gpu.temperatureC,
-        };
-        setSamples((prev) => [...prev, point].slice(-MAX_SAMPLES));
-      }
+      return await fn();
     } catch (e: any) {
-      setError(e.message || String(e));
+      toast(e.message || String(e), true);
+    } finally {
+      setBusy(null);
     }
   }
 
-  useEffect(() => {
-    refresh();
-    const id = setInterval(refresh, 5000);
-    return () => clearInterval(id);
-  }, []);
+  const leases: Lease[] = status?.leases || (status?.lease ? [status.lease] : []);
+  const queue: any[] = status?.queue || [];
+  const clients = leases.map((l) => String(l.client));
+  const picker = apps.filter((a) => a.gpu);
 
-  useEffect(() => {
-    if (!stream) return;
-    const es = new EventSource(`${apiBase()}/api/gpu/events`);
-    const onQueued = (ev: MessageEvent) => {
-      try {
-        const payload = JSON.parse(ev.data);
-        if (payload.position) setQueueHint(`en file #${payload.position} (${payload.client})`);
-      } catch {
-        /* ignore */
-      }
-      void refresh();
-    };
-    const onGranted = (ev: MessageEvent) => {
-      try {
-        const payload = JSON.parse(ev.data);
-        setQueueHint(null);
-        setMessage(`GPU accorde a ${payload.client}`);
-      } catch {
-        setQueueHint(null);
-      }
-      void refresh();
-    };
-    const onRefresh = () => {
-      void refresh();
-    };
-    es.addEventListener("queued", onQueued);
-    es.addEventListener("granted", onGranted);
-    es.addEventListener("released", onRefresh);
-    es.addEventListener("preempted", onRefresh);
-    es.addEventListener("position", onQueued);
-    return () => es.close();
-  }, [stream]);
-
-  async function acquireApp(app: AppInfo) {
-    setBusy(true);
-    setMessage(null);
-    try {
+  const acquire = (app: AppInfo) =>
+    run(`acq:${app.id}`, async () => {
       const client = app.gpuClient || app.name;
       if (client !== "popcorn" && client !== "ollama" && client !== "agents") {
         await jsonFetch("/api/gpu/priority", {
@@ -99,200 +43,206 @@ export default function GpuPanel() {
           body: JSON.stringify({ client, priority: app.gpuPriority || 25 }),
         });
       }
-      const res = await jsonFetch("/api/gpu/acquire", {
-        method: "POST",
-        body: JSON.stringify({ client }),
-      });
-      setMessage(
+      const res = await jsonFetch("/api/gpu/acquire", { method: "POST", body: JSON.stringify({ client }) });
+      toast(
         res.granted
-          ? `Lease accorde a ${client} (${res.reason})`
-          : `En file #${res.position || "?"} pour ${client} (${res.reason})`,
+          ? `GPU accordé à ${app.title || client}`
+          : `${app.title || client} est en file d'attente (#${res.position ?? "?"})`,
       );
-      if (!res.granted && res.position) setQueueHint(`en file #${res.position} (${client})`);
       await refresh();
-    } catch (e: any) {
-      setError(e.message || String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
-  async function release(client?: string) {
-    setBusy(true);
-    setMessage(null);
-    try {
-      await jsonFetch("/api/gpu/release", {
-        method: "POST",
-        body: JSON.stringify(client ? { client } : {}),
-      });
-      setMessage(client ? `Lease libere (${client})` : "Leases liberes");
-      setQueueHint(null);
+  const release = (client?: string) =>
+    run(`rel:${client || "all"}`, async () => {
+      await jsonFetch("/api/gpu/release", { method: "POST", body: JSON.stringify(client ? { client } : {}) });
+      toast(client ? `GPU libéré (${appForClient(apps, client)?.title || client})` : "GPU libéré");
       await refresh();
-    } catch (e: any) {
-      setError(e.message || String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
-  async function savePriority() {
-    setBusy(true);
-    try {
+  const savePriority = () =>
+    run("prio", async () => {
       await jsonFetch("/api/gpu/priority", {
         method: "POST",
         body: JSON.stringify({ client: prioClient, priority: prio }),
       });
+      toast("Priorité enregistrée");
       await refresh();
-    } catch (e: any) {
-      setError(e.message || String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const gpus = data?.gpus || [];
-  const gpu = gpus[0];
-  const lease = data?.lease;
-  const leases = data?.leases || (lease ? [lease] : []);
-  const queue = data?.queue || [];
-  const reservations = data?.reservations || [];
-  const clients = leases.map((l: any) => String(l.client));
-  const holderApp = apps.find((a) => appHoldsLease(a, clients));
-  const picker = apps.filter((a) => a.gpu);
+    });
 
   return (
-    <div class="space-y-5">
-      {error && (
-        <div class="alert alert-warning">
-          <span>API injoignable ({error}).</span>
-        </div>
-      )}
-      {message && (
-        <div class="alert alert-info text-sm">
-          <span>{message}</span>
-        </div>
-      )}
-      {queueHint && (
-        <div class="alert alert-info text-sm">
-          <span>{queueHint}</span>
-        </div>
-      )}
+    <div class="grid gap-5">
+      <Toasts />
+      <ErrorBanner error={error} />
 
-      {gpu && (
-        <GpuWidget
-          gpu={gpu}
-          stub={data?.stub}
-          reservedMiB={data?.reservedMiB || 0}
-          freeForQueueMiB={data?.freeForQueueMiB}
-        />
-      )}
-
-      {samples.length > 0 && <GpuCharts samples={samples} />}
-
-      <div class="grid gap-4 min-w-0 lg:grid-cols-[1.4fr_1fr]">
-        <div class="zima-card">
-          <div class="zima-kicker">{leases.some((l: any) => l.exclusive) ? "Lease exclusif" : "Reservations"}</div>
-          <h2 class="text-xl font-semibold mt-1">Detenteur(s) actuel(s)</h2>
-          {leases.length > 0 ? (
-            <ul class="mt-3 space-y-2">
-              {leases.map((item: any) => (
-                <li key={item.id} class="text-sm">
-                  <p class="text-lg font-semibold">{item.client === lease?.client ? holderApp?.title || item.client : item.client}</p>
-                  <p class="opacity-60">
-                    {item.exclusive ? "exclusif" : `${item.vramMiB} MiB`} · prio {item.priority}
-                    {item.preemptedFrom ? ` · a preempté ${item.preemptedFrom}` : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="mt-3 opacity-60">Aucun lease — le GPU est libre.</p>
-          )}
-          {reservations.length > 0 && (
-            <p class="mt-3 text-xs opacity-50">
-              Reserve {data?.reservedMiB || 0} MiB · libre file {data?.freeForQueueMiB ?? "—"} MiB
-            </p>
-          )}
-          <div class="mt-4 flex flex-wrap gap-2">
-            <button class="btn btn-primary btn-sm" onClick={() => release()} disabled={busy || leases.length === 0}>
-              Liberer
-            </button>
-            <button class="btn btn-ghost btn-sm" onClick={refresh} disabled={busy}>
-              Rafraichir
-            </button>
-          </div>
-        </div>
-
-        <div class="zima-card">
-          <div class="zima-kicker">File d'attente</div>
-          <h2 class="text-xl font-semibold mt-1">Queue</h2>
-          {queue.length === 0 ? (
-            <p class="mt-3 opacity-60">File vide.</p>
-          ) : (
-            <ul class="mt-3 space-y-2">
-              {queue.map((item: any, idx: number) => (
-                <li class="flex justify-between text-sm" key={item.id}>
-                  <span>
-                    #{idx + 1} {item.client}
-                    {item.exclusive ? " · exclusif" : item.vramMiB ? ` · ${item.vramMiB} MiB` : ""}
-                  </span>
-                  <span class="opacity-60">prio {item.priority}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <div class="reveal" style={{ "--i": "0" } as any}>
+        {status ? <GpuHero status={status} apps={apps} samples={samples} /> : <GpuHeroSkeleton />}
       </div>
 
-      <section>
-        <div class="mb-3">
-          <div class="zima-kicker">Apps GPU</div>
-          <h2 class="text-xl font-semibold mt-1">Apps GPU</h2>
-          <p class="text-sm opacity-60 mt-1">
-            Cliquez une tuile GPU presente sur le NAS. popcorn* → client popcorn (100, exclusif), ollama → 50, le reste → nom
-            du conteneur (25, partage 2048 MiB).
-          </p>
+      <section class="card-z reveal" style={{ "--i": "1" } as any}>
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-semibold">Réservations et file</h2>
+          <button
+            type="button"
+            class="btn btn-sm btn-ghost"
+            disabled={!!busy || leases.length === 0}
+            onClick={() => release()}
+          >
+            Tout libérer
+          </button>
         </div>
-        {picker.length === 0 ? (
-          <div class="zima-card opacity-70">Aucune app GPU renvoyee par /api/apps.</div>
+        {!status ? (
+          <Skeleton class="mt-4 h-24 w-full" />
         ) : (
-          <div class="app-grid">
-            {picker.map((app) => (
-              <AppTile
-                key={app.id}
-                app={app}
-                selectable
-                holder={appHoldsLease(app, clients)}
-                onSelect={busy ? undefined : acquireApp}
-              />
-            ))}
+          <div class="mt-4 grid gap-6 md:grid-cols-2">
+            <div>
+              <div class="kicker mb-3">Détenteurs</div>
+              {leases.length === 0 ? (
+                <p class="text-sm muted">Le GPU est libre.</p>
+              ) : (
+                leases.map((l) => {
+                  const app = appForClient(apps, l.client);
+                  return (
+                    <div class="row" key={l.id}>
+                      <AppIcon title={app?.title || l.client} icon={app?.icon} small />
+                      <div class="min-w-0 flex-1">
+                        <div class="font-medium truncate">{app?.title || l.client}</div>
+                        <div class="text-xs muted num">
+                          {l.exclusive ? "exclusif" : `${l.vramMiB ?? 0} MiB`} · priorité {l.priority ?? "—"}
+                          {l.preemptedFrom ? ` · a pris la place de ${l.preemptedFrom}` : ""}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-xs btn-ghost"
+                        disabled={!!busy}
+                        onClick={() => release(l.client)}
+                      >
+                        Libérer
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            <div>
+              <div class="kicker mb-3">File d'attente</div>
+              {queue.length === 0 ? (
+                <p class="text-sm muted">Personne n'attend.</p>
+              ) : (
+                queue.map((q, i) => (
+                  <div class="row" key={q.id}>
+                    <span class="num muted w-6 text-sm">#{i + 1}</span>
+                    <div class="min-w-0 flex-1 font-medium truncate">{appForClient(apps, q.client)?.title || q.client}</div>
+                    <span class="text-xs muted num">
+                      {q.exclusive ? "exclusif" : q.vramMiB ? `${q.vramMiB} MiB` : ""} · prio {q.priority}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         )}
       </section>
 
-      <details class="zima-card">
-        <summary class="cursor-pointer font-semibold">Avance — priorites de l'arbitre</summary>
-        <p class="text-sm opacity-60 mt-2 mb-3">
-          Popcorn (100) preempte Ollama (50) et agents (25). Modifier uniquement si vous savez ce que vous faites.
-        </p>
-        <div class="flex flex-wrap gap-2 items-end">
-          <input
-            class="input input-bordered input-sm w-full sm:w-auto"
-            value={prioClient}
-            onInput={(e) => setPrioClient(e.currentTarget.value)}
-            placeholder="client"
-          />
-          <input
-            class="input input-bordered input-sm w-full sm:w-24"
-            type="number"
-            value={prio}
-            onInput={(e) => setPrio(Number(e.currentTarget.value))}
-          />
-          <button class="btn btn-sm btn-secondary" onClick={savePriority} disabled={busy}>
-            Enregistrer
-          </button>
-        </div>
-      </details>
+      <section class="card-z reveal" style={{ "--i": "2" } as any}>
+        <h2 class="text-lg font-semibold">Donner le GPU à une app</h2>
+        <p class="text-sm muted mt-1">Réserve la VRAM pour l'app choisie, ou la met en file si le GPU est pris.</p>
+        {!status ? (
+          <Skeleton class="mt-4 h-20 w-full" />
+        ) : picker.length === 0 ? (
+          <p class="text-sm muted mt-4">Aucune app GPU détectée sur le NAS.</p>
+        ) : (
+          <div class="mt-4">
+            {picker.map((app) => {
+              const holds = appHoldsLease(app, clients);
+              return (
+                <div class="row" key={app.id}>
+                  <AppIcon title={app.title || app.name} icon={app.icon} small />
+                  <div class="min-w-0 flex-1">
+                    <div class="font-medium truncate">{app.title || app.name}</div>
+                    <div class="text-xs muted flex items-center gap-1.5">
+                      <span class={`dot ${app.running ? "ok" : ""}`} />
+                      {app.running ? "en cours" : "arrêtée"}
+                    </div>
+                  </div>
+                  {holds ? (
+                    <span class="chip warn">Détient le GPU</span>
+                  ) : (
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      disabled={!!busy}
+                      onClick={() => acquire(app)}
+                    >
+                      {busy === `acq:${app.id}` ? <span class="loading loading-spinner loading-xs" /> : "Demander"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section class="card-z reveal" style={{ "--i": "3" } as any}>
+        <Disclosure title="Historique détaillé" hint="mémoire · température">
+          {samples.length > 1 ? (
+            <div class="grid gap-6 md:grid-cols-2">
+              <div>
+                <div class="legend mb-2">
+                  <span>
+                    <i style={{ background: "#4da3ff" }} />
+                    Utilisée
+                  </span>
+                  <span>
+                    <i style={{ background: "#f5b042" }} />
+                    Réservée
+                  </span>
+                </div>
+                <LiveChart samples={samples} series={MEM_SERIES} height={150} unit=" MiB" />
+              </div>
+              <div>
+                <div class="legend mb-2">
+                  <span>
+                    <i style={{ background: "#f5b042" }} />
+                    Température
+                  </span>
+                </div>
+                <LiveChart samples={samples} series={TEMP_SERIES} height={150} unit="°C" />
+              </div>
+            </div>
+          ) : (
+            <p class="text-sm muted">En attente des premiers échantillons…</p>
+          )}
+        </Disclosure>
+      </section>
+
+      <section class="card-z reveal" style={{ "--i": "4" } as any}>
+        <Disclosure title="Avancé" hint="priorités de l'arbitre">
+          <p class="text-sm muted mb-3">
+            Popcorn (100) prend la place d'Ollama (50) et des agents (25). Ne modifier que si nécessaire.
+          </p>
+          <div class="flex flex-wrap items-end gap-2">
+            <input
+              class="input input-bordered input-sm w-full sm:w-48"
+              value={prioClient}
+              onInput={(e) => setPrioClient(e.currentTarget.value)}
+              placeholder="client"
+              aria-label="Client"
+            />
+            <input
+              class="input input-bordered input-sm w-full sm:w-24"
+              type="number"
+              value={prio}
+              onInput={(e) => setPrio(Number(e.currentTarget.value))}
+              aria-label="Priorité"
+            />
+            <button type="button" class="btn btn-sm btn-secondary" onClick={savePriority} disabled={!!busy}>
+              Enregistrer
+            </button>
+          </div>
+        </Disclosure>
+      </section>
     </div>
   );
 }
