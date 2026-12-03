@@ -1,0 +1,6 @@
+[Unit]
+Description=ZimaTools watchdog (relance si arrêté ou /health KO)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zimatools-watchdog --check

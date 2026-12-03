@@ -1,0 +1,75 @@
+#!/bin/sh
+# ZimaTools — watchdog + contournement du démarrage au boot.
+#
+# Les unités livrées dans une image systemd-sysext ne sont pas "enabled" (pas de
+# lien dans /etc), donc le service ne démarre pas tout seul au boot.
+#   --install-boot   : écrit /etc/systemd/system/zimatools-boot.service (persistant,
+#                      hors image) et l'active ; lancé en ExecStartPre du service.
+#   --uninstall-boot : retire cette unité.
+#   --check          : (timer, chaque minute) démarre le service s'il est arrêté et
+#                      le redémarre après 3 échecs consécutifs de /health.
+# À AJUSTER QUAND L'ALPHA 2.0 SORT : si zpkg gère l'activation des services, ce
+# contournement devient inutile.
+set -u
+UNIT_DIR=/etc/systemd/system
+BOOT_UNIT="$UNIT_DIR/zimatools-boot.service"
+STATE=/run/zimatools-watchdog.fails
+NODE=/usr/lib/zimatools/bin/node
+PORT="${ZIMATOOLS_PORT:-8484}"
+
+install_boot() {
+  [ -d "$UNIT_DIR" ] || return 0
+  if [ ! -f "$BOOT_UNIT" ] || ! grep -q "zimatools-boot v1" "$BOOT_UNIT" 2>/dev/null; then
+    cat > "$BOOT_UNIT" <<'UNIT'
+# zimatools-boot v1 — généré par zimatools-watchdog (module ZimaTools)
+[Unit]
+Description=ZimaTools boot starter (contournement sysext)
+After=systemd-sysext.service docker.service casaos-gateway.service
+Wants=systemd-sysext.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'i=0; while [ ! -x /usr/bin/zimatools ] && [ $i -lt 60 ]; do sleep 2; i=$((i+1)); done; [ -x /usr/bin/zimatools ] || exit 0; systemctl cat zimatools.service >/dev/null 2>&1 || systemctl daemon-reload; systemctl start --no-block zimatools.service zimatools-watchdog.timer'
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload 2>/dev/null || true
+  fi
+  systemctl enable zimatools-boot.service >/dev/null 2>&1 || true
+  systemctl start --no-block zimatools-watchdog.timer >/dev/null 2>&1 || true
+}
+
+uninstall_boot() {
+  systemctl disable zimatools-boot.service >/dev/null 2>&1 || true
+  rm -f "$BOOT_UNIT"
+  systemctl daemon-reload 2>/dev/null || true
+}
+
+check() {
+  if ! systemctl is-active --quiet zimatools.service; then
+    systemctl start zimatools.service
+    echo 0 > "$STATE"
+    return 0
+  fi
+  if "$NODE" -e "fetch('http://127.0.0.1:$PORT/health',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then
+    echo 0 > "$STATE"
+    return 0
+  fi
+  fails=$(cat "$STATE" 2>/dev/null || echo 0)
+  fails=$((fails + 1))
+  echo "$fails" > "$STATE"
+  if [ "$fails" -ge 3 ]; then
+    echo "[zimatools-watchdog] /health KO x$fails -> restart"
+    systemctl restart zimatools.service
+    echo 0 > "$STATE"
+  fi
+}
+
+case "${1:---check}" in
+  --install-boot) install_boot ;;
+  --uninstall-boot) uninstall_boot ;;
+  --check) check ;;
+  *) echo "usage: $0 [--check|--install-boot|--uninstall-boot]" >&2; exit 2 ;;
+esac

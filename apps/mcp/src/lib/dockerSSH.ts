@@ -1,12 +1,19 @@
 import { executeSSHCommand, getSSHConfig } from "./sshClient.js";
-import { dockerSockAvailable, dockerSockRequest } from "./dockerSock.js";
+import {
+  dockerMode,
+  dockerSockRequest,
+  sockContainerLogs,
+  sockInspectContainer,
+  sockListContainers,
+  useSock,
+} from "./dockerSock.js";
 
 async function viaSock(
   method: string,
   apiPath: string,
   timeoutMs = 60_000,
 ): Promise<boolean> {
-  if (!(await dockerSockAvailable())) return false;
+  if (!(await useSock())) return false;
   const { status, body } = await dockerSockRequest(method, apiPath, timeoutMs);
   // 204/304 = ok for start/stop; 304 = already started
   if (status >= 400) {
@@ -28,13 +35,23 @@ async function removeViaSock(containerId: string, force = true): Promise<void> {
 }
 
 /**
- * API Docker : préfère docker.sock (monté sur ZimaOS), fallback SSH si besoin.
+ * API Docker : docker.sock local (module ZimaOS, ZIMATOOLS_DOCKER_MODE=sock),
+ * fallback SSH optionnel (ZIMATOOLS_DOCKER_MODE=auto|ssh + ZIMAOS_SSH_PASSWORD).
  */
 export const DockerSSH = {
   /**
    * Liste tous les conteneurs Docker (running et stopped)
    */
   async listContainers(): Promise<any[]> {
+    if (await useSock()) {
+      try {
+        return await sockListContainers();
+      } catch (error: any) {
+        if (dockerMode() === "sock") {
+          throw new Error(`Failed to list Docker containers: ${error.message}`);
+        }
+      }
+    }
     const config = getSSHConfig();
     // Utiliser docker ps -a avec format tab séparé pour plus de fiabilité
     // Format: ID|Names|Image|Status|State|CreatedAt|Ports
@@ -94,6 +111,15 @@ export const DockerSSH = {
    * Obtient les informations détaillées d'un conteneur
    */
   async getContainerInfo(containerId: string): Promise<any> {
+    if (await useSock()) {
+      try {
+        return await sockInspectContainer(containerId);
+      } catch (error: any) {
+        if (dockerMode() === "sock" || /not found/.test(String(error?.message))) {
+          throw new Error(`Failed to get container info: ${error.message}`);
+        }
+      }
+    }
     const config = getSSHConfig();
     const command = `docker inspect ${containerId}`;
     
@@ -132,6 +158,7 @@ export const DockerSSH = {
       // 304 = already started
       if (String(e?.message || e).includes("Docker API 304")) return;
       // Fall through to SSH if sock path failed for other reasons when SSH is configured
+      if (dockerMode() === "sock") throw e;
       try {
         getSSHConfig();
       } catch {
@@ -168,6 +195,7 @@ export const DockerSSH = {
       }
     } catch (e: any) {
       if (String(e?.message || e).includes("Docker API 304")) return;
+      if (dockerMode() === "sock") throw e;
       try {
         getSSHConfig();
       } catch {
@@ -203,6 +231,7 @@ export const DockerSSH = {
         return;
       }
     } catch (e: any) {
+      if (dockerMode() === "sock") throw e;
       try {
         getSSHConfig();
       } catch {
@@ -234,11 +263,12 @@ export const DockerSSH = {
    */
   async removeContainer(containerId: string, force = true): Promise<void> {
     try {
-      if (await dockerSockAvailable()) {
+      if (await useSock()) {
         await removeViaSock(containerId, force);
         return;
       }
     } catch (e: any) {
+      if (dockerMode() === "sock") throw e;
       try {
         getSSHConfig();
       } catch {
@@ -280,6 +310,15 @@ export const DockerSSH = {
     containerId: string,
     options?: { tail?: number; follow?: boolean }
   ): Promise<string> {
+    if (await useSock()) {
+      try {
+        return await sockContainerLogs(containerId, options?.tail);
+      } catch (error: any) {
+        if (dockerMode() === "sock" || /not found/.test(String(error?.message))) {
+          throw new Error(`Failed to get container logs: ${error.message}`);
+        }
+      }
+    }
     const config = getSSHConfig();
     let command = `docker logs ${containerId}`;
     

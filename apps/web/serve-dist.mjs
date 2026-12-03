@@ -9,6 +9,19 @@ const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || 8080);
 const API_UPSTREAM = (process.env.API_UPSTREAM || "http://mcp:8766").replace(/\/$/, "");
 const MCP_UPSTREAM = (process.env.MCP_UPSTREAM || "http://mcp:8765").replace(/\/$/, "");
+// Module ZimaOS : la gateway ZimaOS peut router un préfixe (ex. /v2/zimatools) vers ce
+// serveur en gardant le chemin complet. On retire ce préfixe avant le routage.
+const PATH_PREFIX = (process.env.ZIMATOOLS_PATH_PREFIX || "").replace(/\/$/, "");
+
+function stripPrefix(rawUrl) {
+  if (!PATH_PREFIX || !rawUrl) return rawUrl;
+  if (rawUrl === PATH_PREFIX) return "/";
+  if (rawUrl.startsWith(PATH_PREFIX + "/") || rawUrl.startsWith(PATH_PREFIX + "?")) {
+    const rest = rawUrl.slice(PATH_PREFIX.length);
+    return rest.startsWith("/") ? rest : "/" + rest;
+  }
+  return rawUrl;
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -134,7 +147,11 @@ function proxyRequest(req, res, upstreamBase) {
     headers["x-forwarded-proto"] = req.socket?.encrypted ? "https" : "http";
   }
   headers.host = upstream.host;
-  delete headers["content-length"];
+  // Hop-by-hop : ne pas les relayer (le corps est re-streamé par http.request).
+  for (const h of ["connection", "keep-alive", "transfer-encoding", "upgrade", "te", "trailer", "proxy-connection"]) {
+    delete headers[h];
+  }
+  if (!headers["content-length"]) delete headers["content-length"];
 
   const proxyReq = http.request(
     {
@@ -160,7 +177,8 @@ function proxyRequest(req, res, upstreamBase) {
   req.pipe(proxyReq);
 }
 
-const server = http.createServer((req, res) => {
+export const server = http.createServer((req, res) => {
+  req.url = stripPrefix(req.url);
   const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
   const upstream = proxyTarget(url.pathname, req);
 

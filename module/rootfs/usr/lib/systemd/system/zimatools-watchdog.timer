@@ -1,0 +1,10 @@
+[Unit]
+Description=ZimaTools watchdog timer
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=60s
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

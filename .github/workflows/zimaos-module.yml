@@ -1,0 +1,72 @@
+name: ZimaOS module (zimatools.raw)
+
+# Construit l'image systemd-sysext du module ZimaOS.
+# - sur tag "module-v*"  : build + smoke test + release GitHub en BROUILLON (draft, prerelease)
+# - à la main            : build + smoke test, .raw en artefact (pas de release)
+on:
+  push:
+    tags:
+      - "module-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Dépendances système
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends squashfs-tools xz-utils
+
+      - name: Version du module
+        id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/module-v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/module-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(node -p "require('./package.json').version")-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tests
+        run: pnpm install --frozen-lockfile && pnpm test
+
+      - name: Build zimatools.raw
+        env:
+          MODULE_VERSION: ${{ steps.v.outputs.version }}
+        run: module/build.sh
+
+      - name: Structure de l'image
+        run: unsquashfs -l module/artifacts/zimatools.raw | grep -v node_modules
+
+      - name: Smoke test (sans ZimaOS)
+        run: module/test/smoke.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zimatools-${{ steps.v.outputs.version }}
+          path: |
+            module/artifacts/zimatools.raw
+            module/artifacts/SHA256SUMS
+
+      - name: Release brouillon (tag uniquement)
+        if: startsWith(github.ref, 'refs/tags/module-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            module/artifacts/zimatools.raw module/artifacts/SHA256SUMS \
+            --draft --prerelease \
+            --title "ZimaTools module ${{ steps.v.outputs.version }}" \
+            --notes "Image systemd-sysext pour ZimaOS. Voir module/README.md. Brouillon : à valider sur ZimaOS non-prod avant publication."

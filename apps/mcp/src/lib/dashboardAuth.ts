@@ -113,7 +113,12 @@ export function apiRouteIsPublic(method: string, path: string): boolean {
   const verb = method.toUpperCase();
   if (verb === "OPTIONS") return true;
   if (verb === "GET" && PUBLIC_GET.has(path)) return true;
-  if (verb === "POST" && (path === "/api/session" || path === "/api/session/logout")) return true;
+  if (
+    verb === "POST" &&
+    (path === "/api/session" || path === "/api/session/logout" || path === "/api/session/zimaos")
+  ) {
+    return true;
+  }
   if (verb === "POST" && path === "/api/apps/webhook") return true;
   return false;
 }

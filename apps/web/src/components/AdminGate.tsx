@@ -2,6 +2,33 @@ import { useEffect, useState } from "preact/hooks";
 
 type Phase = "loading" | "in" | "out" | "unconfigured";
 
+/** Clés utilisées par l'UI ZimaOS/CasaOS (à ajuster quand l'Alpha 2.0 sort). */
+const ZIMAOS_TOKEN_KEYS = ["access_token", "casaos_token", "zimaos_token"];
+
+function readZimaosToken(): string | null {
+  // Lanceur de tuile ZimaOS (/modules/zimatools/index.html) : le jeton arrive dans
+  // le fragment (#zimaos_token=...), jamais envoyé au serveur ni journalisé.
+  try {
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const fromHash = hash.get("zimaos_token");
+    if (fromHash) {
+      history.replaceState(null, "", location.pathname + location.search);
+      return fromHash;
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    for (const key of ZIMAOS_TOKEN_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (raw && raw.trim()) return raw.trim().replace(/^"|"$/g, "");
+    }
+  } catch {
+    // localStorage indisponible
+  }
+  return null;
+}
+
 export default function AdminGate() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [password, setPassword] = useState("");
@@ -15,7 +42,21 @@ export default function AdminGate() {
         if (!res.ok) return { authenticated: false, passwordConfigured: true };
         return res.json();
       })
-      .then((data) => {
+      .then(async (data) => {
+        if (cancelled) return;
+        // Module ZimaOS : si l'UI est servie via la gateway ZimaOS (même origine),
+        // le jeton de session ZimaOS est dans localStorage -> échange contre le cookie.
+        if (!data.authenticated && data.zimaosAuth) {
+          const zimaToken = readZimaosToken();
+          if (zimaToken) {
+            const res = await fetch("/api/session/zimaos", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: zimaToken }),
+            }).catch(() => null);
+            if (res?.ok) data.authenticated = true;
+          }
+        }
         if (cancelled) return;
         if (data.authenticated) setPhase("in");
         else if (data.passwordConfigured === false) setPhase("unconfigured");

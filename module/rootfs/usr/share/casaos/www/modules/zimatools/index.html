@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZimaTools</title>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0}a{color:#7cc4ff}</style>
+</head>
+<body>
+<p id="msg">Ouverture de ZimaTools…</p>
+<script>
+/* Lanceur de tuile : servi par ZimaOS (même origine que le tableau de bord), il lit le
+   jeton de session ZimaOS (localStorage.access_token) et ouvre l'UI ZimaTools sur son
+   port en passant le jeton dans le fragment (#), qui n'est jamais envoyé au serveur.
+   L'UI l'échange contre un cookie de session (POST /api/session/zimaos). */
+(function () {
+  var port = "8484";
+  var token = "";
+  try { token = localStorage.getItem("access_token") || ""; } catch (e) {}
+  var url = location.protocol + "//" + location.hostname + ":" + port + "/";
+  if (token) url += "#zimaos_token=" + encodeURIComponent(token);
+  document.getElementById("msg").innerHTML = 'Ouverture de ZimaTools… <a href="' + url.split("#")[0] + '">lien direct</a>';
+  location.replace(url);
+})();
+</script>
+</body>
+</html>

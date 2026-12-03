@@ -387,3 +387,10 @@ Legacy Home Assistant integration: `legacy/ha/`.
 ## License
 
 TBD. Issues: https://github.com/bobdivx/zimatools/issues
+
+## Module natif ZimaOS (préversion)
+
+Une version **module ZimaOS** (systemd-sysext, sans Docker, tuile sur le tableau de bord, login par
+session ZimaOS, Docker via `docker.sock` local) est dans [`module/`](module/README.md) :
+`module/build.sh` produit `zimatools.raw`. Non vérifiée sur un vrai ZimaOS ; publication décrite dans
+[`module/PUBLISHING.md`](module/PUBLISHING.md) (rien n'est publié).
