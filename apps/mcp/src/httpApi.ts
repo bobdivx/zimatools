@@ -9,7 +9,7 @@ import { DockerSSH } from "./lib/dockerSSH.js";
 import { dockerMode } from "./lib/dockerSock.js";
 import { imageWatchdog, verifyWebhookSecret } from "./lib/imageWatchdog.js";
 import {
-  MCP_CATEGORIES,
+  mcpCategories,
   MCP_VERSION,
   mcpPublicUrl,
   probeMcpHttp,
@@ -62,6 +62,7 @@ async function mcpStatusPayload(c: { req: { header: (name: string) => string | u
   const endpoint = process.env.MCP_ENDPOINT || "/mcp";
   const apiPort = Number(process.env.API_PORT || 8766);
   const probe = await probeMcpHttp(mcpPort, endpoint);
+  const categories = await mcpCategories();
   const hostname = requestHostname(c);
   const url = mcpPublicUrl(c, endpoint, hostname, mcpPort);
   return {
@@ -113,8 +114,8 @@ async function mcpStatusPayload(c: { req: { header: (name: string) => string | u
         },
       },
     },
-    categories: MCP_CATEGORIES,
-    tools: MCP_CATEGORIES.flatMap((cat) =>
+    categories,
+    tools: categories.flatMap((cat) =>
       cat.tools.map((tool) => ({ ...tool, category: cat.id })),
     ),
   };

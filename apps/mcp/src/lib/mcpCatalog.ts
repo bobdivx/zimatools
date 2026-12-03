@@ -1,4 +1,5 @@
 import { isLoopbackHost } from "../oauth/policy.js";
+import { loadRealTools, type RealTool } from "./toolRegistry.js";
 
 export type McpToolCategoryId = "fichiers" | "docker" | "gpu";
 
@@ -18,6 +19,10 @@ export interface McpToolCategory {
 
 export const MCP_VERSION = "0.1.0";
 
+/**
+ * Métadonnées de présentation (titres, résumés lisibles). Elles ne décident PAS de la liste des
+ * outils : celle-ci vient des outils réellement chargés par le serveur MCP (`mcpCategories()`).
+ */
 export const MCP_CATEGORIES: McpToolCategory[] = [
   {
     id: "fichiers",
@@ -65,12 +70,6 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
         className: "Createdirectory",
         summary: "Cree un dossier sur ZimaOS.",
         enabled: true,
-      },
-      {
-        name: "MoveFiles",
-        className: "Movefiles",
-        summary: "Deplace ou renomme des fichiers — outil present dans le depot mais desactive (non charge).",
-        enabled: false,
       },
       {
         name: "list_allowed_directories_zimaos",
@@ -233,4 +232,39 @@ export async function probeMcpHttp(
   } catch (error: any) {
     return { reachable: false, authRequired: false, error: error?.message || String(error) };
   }
+}
+
+function categoryOf(name: string): McpToolCategoryId {
+  if (name.startsWith("gpu.")) return "gpu";
+  if (name.includes("docker")) return "docker";
+  return "fichiers";
+}
+
+/** Catalogue dérivé de la liste réelle (même chargeur que le serveur MCP) : jamais d'écart avec tools/list. */
+export function buildCatalog(real: RealTool[]): McpToolCategory[] {
+  const meta = new Map<string, McpToolInfo>();
+  for (const cat of MCP_CATEGORIES) for (const tool of cat.tools) meta.set(tool.name, tool);
+  const byCat = new Map<McpToolCategoryId, McpToolInfo[]>(MCP_CATEGORIES.map((c) => [c.id, []]));
+  const order = (name: string) => {
+    let i = 0;
+    for (const cat of MCP_CATEGORIES) for (const tool of cat.tools) { if (tool.name === name) return i; i++; }
+    return Number.MAX_SAFE_INTEGER;
+  };
+  for (const tool of [...real].sort((a, b) => order(a.name) - order(b.name) || a.name.localeCompare(b.name))) {
+    const known = meta.get(tool.name);
+    byCat.get(categoryOf(tool.name))!.push({
+      name: tool.name,
+      className: known?.className ?? tool.className,
+      summary: known?.summary ?? tool.description,
+      enabled: true,
+    });
+  }
+  return MCP_CATEGORIES.map((cat) => ({ ...cat, tools: byCat.get(cat.id)! })).filter((cat) => cat.tools.length > 0);
+}
+
+let catalogPromise: Promise<McpToolCategory[]> | null = null;
+
+export function mcpCategories(): Promise<McpToolCategory[]> {
+  catalogPromise ??= loadRealTools().then(buildCatalog);
+  return catalogPromise;
 }
