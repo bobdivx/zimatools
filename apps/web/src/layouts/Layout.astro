@@ -1,8 +1,10 @@
 ---
+import "@fontsource-variable/space-grotesk";
 import "../styles/global.css";
 import Nav from "../components/Nav";
 import AdminGate from "../components/AdminGate";
 import LangSwitch from "../components/LangSwitch";
+import ThemeToggle from "../components/ThemeToggle";
 
 interface Props {
   title?: string;
@@ -18,11 +20,22 @@ interface Props {
 const { title = "ZimaTools", heading, headingFr, sub, subFr, titleFr } = Astro.props;
 ---
 
-<html lang="en" data-theme="zima">
+<html lang="en" data-theme="zima" data-mode="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="theme-color" content="#060708" />
+    <script is:inline>
+      // Thème avant le premier rendu (évite le flash) : zt-mode = auto | light | dark.
+      (function () {
+        var m = "auto";
+        try { m = localStorage.getItem("zt-mode") || "auto"; } catch (e) {}
+        var light = m === "light" || (m !== "dark" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+        var h = document.documentElement;
+        h.setAttribute("data-mode", light ? "light" : "dark");
+        h.setAttribute("data-theme", light ? "zima-light" : "zima");
+      })();
+    </script>
     <meta name="generator" content={Astro.generator} />
     <title data-fr={titleFr}>{title}</title>
   </head>
@@ -36,9 +49,10 @@ const { title = "ZimaTools", heading, headingFr, sub, subFr, titleFr } = Astro.p
               <circle cx="12" cy="12" r="2.4" fill="#fff"></circle>
             </svg>
           </span>
-          ZimaTools
+          <span>ZimaTools</span>
         </a>
         <LangSwitch client:only="preact" />
+        <ThemeToggle client:only="preact" />
       </div>
       <Nav pathname={Astro.url.pathname} client:load />
       <main class="zima-main">

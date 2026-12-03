@@ -75,6 +75,19 @@ function sendHtml(res, file, prefixed) {
   });
 }
 
+// Les CSS bundlées référencent les polices par URL absolue (url(/_astro/x.woff2)) : même préfixage.
+const ABS_CSS_URL = /url\((["']?)\/(?!\/)/g;
+
+function sendCss(res, file) {
+  fs.readFile(file, "utf8", (err, css) => {
+    if (err) return send(res, 500, "read error");
+    send(res, 200, css.replace(ABS_CSS_URL, `url($1${PATH_PREFIX}/`), {
+      "Content-Type": MIME[".css"] || "text/css; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    });
+  });
+}
+
 function sendFile(res, file) {
   const ext = path.extname(file).toLowerCase();
   const type = MIME[ext] || "application/octet-stream";
@@ -221,6 +234,7 @@ export const server = http.createServer((req, res) => {
     sendHtml(res, file, prefixed);
     return;
   }
+  if (prefixed && PATH_PREFIX && file.endsWith(".css")) return sendCss(res, file);
   sendFile(res, file);
 });
 

@@ -177,3 +177,37 @@ export function relTime(iso: string | null | undefined): string {
   if (s < 86400) return t("{n} h ago", { n: Math.round(s / 3600) });
   return t("{n} d ago", { n: Math.round(s / 86400) });
 }
+
+const EMPTY_ICONS: Record<string, string> = {
+  apps: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  disk: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
+  plug: "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4",
+  box: "M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9",
+};
+
+/** État vide : icône, titre, explication et action facultative. */
+export function EmptyState({
+  icon = "box",
+  title,
+  hint,
+  children,
+}: {
+  icon?: keyof typeof EMPTY_ICONS | string;
+  title: string;
+  hint?: string;
+  children?: ComponentChildren;
+}) {
+  return (
+    <div class="empty-state fade-in">
+      <div class="empty-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d={EMPTY_ICONS[icon] || EMPTY_ICONS.box} />
+        </svg>
+      </div>
+      <h3>{title}</h3>
+      {hint && <p class="text-sm max-w-sm">{hint}</p>}
+      {children}
+    </div>
+  );
+}
