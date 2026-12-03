@@ -1,3 +1,4 @@
+import { iconSources } from "../lib/appIcons";
 import { useState } from "preact/hooks";
 import { href, jsonFetch } from "../lib/api";
 import { useGpu } from "../lib/gpu";
@@ -55,7 +56,7 @@ export default function HomeDashboard() {
               <div class="mt-4 flex items-center gap-3">
                 <div class="avatars">
                   {running.slice(0, 7).map((a) => (
-                    <AppIcon key={a.id} title={a.title || a.name} icon={a.icon} small />
+                    <AppIcon key={a.id} title={a.title || a.name} sources={iconSources(a)} small />
                   ))}
                 </div>
                 {running.length > 7 && <span class="text-sm muted num">+{running.length - 7}</span>}

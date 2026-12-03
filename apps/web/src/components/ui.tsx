@@ -97,10 +97,34 @@ export function CopyButton({ text, label = "Copier", class: cls = "btn-ghost" }:
   );
 }
 
-export function AppIcon({ title, icon, small }: { title: string; icon?: string | null; small?: boolean }) {
+/** Icône d'app : essaie chaque source (label CasaOS, logo connu), puis l'avatar à initiales. */
+export function AppIcon({
+  title,
+  icon,
+  sources,
+  small,
+}: {
+  title: string;
+  icon?: string | null;
+  sources?: string[];
+  small?: boolean;
+}) {
+  const list = sources ?? (isIconUrl(icon) ? [icon!] : []);
+  const key = list.join("|");
+  const [failed, setFailed] = useState(0);
+  const [lastKey, setLastKey] = useState(key);
+  if (lastKey !== key) {
+    setLastKey(key);
+    setFailed(0);
+  }
+  const src = list[failed];
   return (
-    <div class={`app-icon ${small ? "sm" : ""}`} title={title}>
-      {isIconUrl(icon) ? <img src={icon!} alt="" loading="lazy" /> : <span>{initials(title)}</span>}
+    <div class={`app-icon ${small ? "sm" : ""} ${src ? "has-img" : ""}`} title={title} aria-hidden="true">
+      {src ? (
+        <img src={src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => setFailed((n) => n + 1)} />
+      ) : (
+        <span>{initials(title)}</span>
+      )}
     </div>
   );
 }

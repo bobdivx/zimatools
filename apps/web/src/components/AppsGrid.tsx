@@ -1,11 +1,13 @@
 import { useMemo, useState } from "preact/hooks";
 import { jsonFetch } from "../lib/api";
+import { CATEGORIES, categoryOf, compareApps } from "../lib/appIcons";
 import { usePolling } from "../lib/motion";
 import AppTile, { type AppInfo, type UpdateHint } from "./AppTile";
 import WatchdogPanel, { type WatchdogMap } from "./WatchdogPanel";
 import { ErrorBanner, Skeleton } from "./ui";
 
 type FilterId = "all" | "running" | "stopped" | "gpu";
+type GroupId = "state" | "category";
 
 export default function AppsGrid() {
   const [data, setData] = useState<any>(null);
@@ -13,6 +15,11 @@ export default function AppsGrid() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterId>("all");
+  const [group, setGroup] = useState<GroupId>(() => (typeof localStorage !== "undefined" && localStorage.getItem("zt-apps-group") === "category" ? "category" : "state"));
+  const pickGroup = (g: GroupId) => {
+    setGroup(g);
+    try { localStorage.setItem("zt-apps-group", g); } catch { /* stockage indisponible */ }
+  };
   const [wdResults, setWdResults] = useState<WatchdogMap>({});
 
   usePolling(async () => {
@@ -33,7 +40,7 @@ export default function AppsGrid() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return apps.filter((app) => {
+    return apps.slice().sort(compareApps).filter((app) => {
       if (filter === "running" && !app.running) return false;
       if (filter === "stopped" && app.running) return false;
       if (filter === "gpu" && !app.gpu) return false;
@@ -44,6 +51,13 @@ export default function AppsGrid() {
 
   const running = filtered.filter((a) => a.running);
   const stopped = filtered.filter((a) => !a.running);
+  const sections: Array<{ key: string; label: string; apps: AppInfo[] }> =
+    group === "state"
+      ? [
+          { key: "run", label: "En cours", apps: running },
+          { key: "stop", label: "Arrêtées", apps: stopped },
+        ]
+      : CATEGORIES.map((c) => ({ key: c.id, label: c.label, apps: filtered.filter((a) => categoryOf(a) === c.id) }));
 
   const isHolder = (app: AppInfo) =>
     Boolean(leaseClient && (app.gpuClient === leaseClient || app.name === leaseClient));
@@ -70,33 +84,38 @@ export default function AppsGrid() {
         <WatchdogPanel onResults={setWdResults} />
       </div>
 
-      <div
-        class="reveal flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        style={{ "--i": "1" } as any}
-      >
-        <div class="segmented" role="group" aria-label="Filtrer les applications">
-          {(
-            [
-              ["all", "Toutes", counts.all],
-              ["running", "En cours", counts.running],
-              ["stopped", "Arrêtées", counts.stopped],
-              ["gpu", "GPU", counts.gpu],
-            ] as const
-          ).map(([id, label, n]) => (
-            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
-              {label}
-              {data && <span class="n num">{n}</span>}
-            </button>
-          ))}
+      <div class="reveal grid gap-3" style={{ "--i": "1" } as any}>
+        <div class="seg-scroll">
+          <div class="segmented" role="group" aria-label="Filtrer les applications">
+            {(
+              [
+                ["all", "Toutes", counts.all],
+                ["running", "En cours", counts.running],
+                ["stopped", "Arrêtées", counts.stopped],
+                ["gpu", "GPU", counts.gpu],
+              ] as const
+            ).map(([id, label, n]) => (
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                {label}
+                {data && <span class="n num">{n}</span>}
+              </button>
+            ))}
+          </div>
         </div>
-        <input
-          type="search"
-          class="input input-bordered input-sm w-full sm:w-60"
-          placeholder="Rechercher une app…"
-          aria-label="Rechercher une application"
-          value={query}
-          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
-        />
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            class="input input-bordered input-sm flex-1 min-w-[10rem] sm:flex-none sm:w-60 order-2 sm:order-1"
+            placeholder="Rechercher une app…"
+            aria-label="Rechercher une application"
+            value={query}
+            onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+          />
+          <div class="segmented order-1 sm:order-2 sm:ml-auto" role="group" aria-label="Regrouper les applications">
+            <button type="button" aria-pressed={group === "state"} onClick={() => pickGroup("state")}>Par état</button>
+            <button type="button" aria-pressed={group === "category"} onClick={() => pickGroup("category")}>Par catégorie</button>
+          </div>
+        </div>
       </div>
 
       {data?.error && <p class="text-sm muted">{data.error}</p>}
@@ -111,30 +130,20 @@ export default function AppsGrid() {
         <div class="card-z muted text-center fade-in">Aucune application ne correspond.</div>
       ) : (
         <div class="grid gap-7">
-          {running.length > 0 && (
-            <section class="grid gap-3">
-              <h2 class="kicker">
-                En cours <span class="num opacity-60 ml-1">{running.length}</span>
-              </h2>
-              <div class="app-grid">
-                {running.map((app, i) => (
-                  <AppTile key={app.id} app={app} index={i} holder={isHolder(app)} updateHint={hintFor(app)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {stopped.length > 0 && (
-            <section class="grid gap-3">
-              <h2 class="kicker">
-                Arrêtées <span class="num opacity-60 ml-1">{stopped.length}</span>
-              </h2>
-              <div class="app-grid">
-                {stopped.map((app, i) => (
-                  <AppTile key={app.id} app={app} index={i} holder={isHolder(app)} updateHint={hintFor(app)} />
-                ))}
-              </div>
-            </section>
-          )}
+          {sections
+            .filter((sec) => sec.apps.length > 0)
+            .map((sec) => (
+              <section class="grid gap-3" key={sec.key}>
+                <h2 class="kicker">
+                  {sec.label} <span class="num opacity-60 ml-1">{sec.apps.length}</span>
+                </h2>
+                <div class="app-grid">
+                  {sec.apps.map((app, i) => (
+                    <AppTile key={app.id} app={app} index={i} holder={isHolder(app)} updateHint={hintFor(app)} />
+                  ))}
+                </div>
+              </section>
+            ))}
         </div>
       )}
     </div>
