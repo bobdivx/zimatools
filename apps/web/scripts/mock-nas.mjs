@@ -49,11 +49,38 @@ export function disksReport(scenario) {
         { severity: "warning", kind: "space", target: "/media/Docker", message: "88% used", value: 88, threshold: 85 },
       ]
     : [];
+  const notices = [];
+  if (busy) {
+    notices.push({
+      id: "disk-sdc",
+      severity: "warning",
+      disk: "sdc",
+      model: "WDC WD40EFPX-68C6CN0",
+      volume: "md2",
+      mount: "/media/RAID5",
+      usedBytes: Math.round(8e12 * 0.57),
+      problems: [{ key: "This disk has {n} reallocated sectors.", vars: { n: 8 } }],
+      risk: { key: "This disk is in {kind} {volume} ({mount}). The array can still survive one failure, but you should replace the disk soon.", vars: { kind: "RAID5", volume: "md2", mount: "/media/RAID5" } },
+      action: { key: "Back up {mount} to be safe, then replace {disk} and let the array rebuild.", vars: { mount: "/media/RAID5", disk: "sdc" } },
+    });
+  }
+  notices.push({
+    id: "raid0-md0",
+    severity: "warning",
+    disk: null,
+    model: null,
+    volume: "md0",
+    mount: "/media/Stripe",
+    usedBytes: Math.round(6e12 * 0.71),
+    problems: [{ key: "{volume} is a RAID 0 volume ({mount}, {used} used) with no redundancy.", vars: { volume: "md0", mount: "/media/Stripe", used: "4.3 TB" } }],
+    risk: { key: "If any of {members} fails, everything on {mount} is lost.", vars: { members: "sdd, sde, sdf", mount: "/media/Stripe" } },
+    action: { key: "Keep a backup of {mount}, and consider migrating this volume to RAID 5 or a mirror.", vars: { mount: "/media/Stripe" } },
+  });
   return {
-    at: now(), status: alerts.length ? "warning" : "ok",
+    at: now(), status: alerts.length || notices.some((n) => n.severity === "critical") ? (alerts.some((a) => a.severity === "critical") ? "critical" : "warning") : notices.length ? "warning" : "ok",
     counts: { disks: disks.length, arrays: arrays.length, mounts: mounts.length, critical: 0, warning: alerts.length },
     tools: { smartctl: true, hdparm: true, mdadm: true, lsblk: true },
-    alerts, disks, arrays, mounts, errors: [],
+    alerts, disks, arrays, mounts, notices, errors: [],
   };
 }
 

@@ -1,5 +1,6 @@
 // Compact JSON shapes returned by the MCP tools and the REST API.
 import { diskHealthStatus, raidMemberRisks, type DiskReport } from "./disks.js";
+import { buildStorageNotices } from "./notices.js";
 
 export function diskRow(d: DiskReport["disks"][number]) {
   const s = d.smart;
@@ -31,6 +32,7 @@ export function diskRow(d: DiskReport["disks"][number]) {
           nvmeSparePercent: s.nvme?.availableSpare ?? null,
           mediaErrors: s.nvme?.mediaErrors ?? null,
           failingNow: s.ata?.failingNow ?? [],
+          failingAttributes: s.ata?.failingAttributes ?? [],
           exitFlags: s.exitFlags,
           deviceType: s.deviceType,
         }
@@ -65,6 +67,7 @@ export function diskReportSummary(r: DiskReport) {
       atRisk: raidMemberRisks(a, r.disks.map((d) => ({ disk: d, smart: d.smart }))),
     })),
     mounts: r.mounts,
+    notices: buildStorageNotices({ disks: r.disks, arrays: r.arrays, mounts: r.mounts }),
     errors: r.errors,
   };
 }
