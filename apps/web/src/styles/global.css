@@ -515,8 +515,8 @@ h3 {
 }
 
 .app-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   background: linear-gradient(145deg, #2a3140, #1e2430);
   display: grid;
@@ -530,7 +530,50 @@ h3 {
 .app-icon img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+/* logos transparents : fond clair discret pour rester lisibles sur le thème sombre */
+.app-icon.has-img {
+  background: #f3f5f9;
+  padding: 6px;
+}
+.app-icon.sm.has-img {
+  padding: 3px;
+}
+.app-card.off .app-icon.has-img {
+  background: #cfd3da;
+}
+.app-title {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.app-chev {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.app-card[aria-expanded="true"] .app-chev {
+  transform: rotate(180deg);
+}
+.seg-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.seg-scroll::-webkit-scrollbar {
+  display: none;
+}
+.seg-scroll .segmented {
+  min-width: max-content;
 }
 .app-icon.sm {
   width: 28px;
@@ -907,8 +950,18 @@ h3 {
     font-size: 1.15rem;
   }
   .app-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .app-card {
+    padding: 12px 14px;
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .segmented button {
+    min-height: 40px;
   }
   .toasts {
     bottom: 96px;
@@ -963,4 +1016,53 @@ html[data-auth="unconfigured"] .page-head {
 .btn {
   --btn-noise: none;
   background-image: none;
+}
+
+/* Mobile : un enfant de grille ne doit jamais élargir la page (URL de webhook, blocs de code…). */
+.grid > *,
+.disclosure-body > div {
+  min-width: 0;
+}
+.kv dd,
+.mono-wrap {
+  overflow-wrap: anywhere;
+}
+
+/* ───────────────────────── Language switch ───────────────────────── */
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: #fff;
+}
+.zima-sidebar .lang-switch {
+  margin-top: auto;
+  align-self: flex-start;
+  margin-left: 4px;
+}
+.zima-brand-bar .lang-switch {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .zima-sidebar .lang-switch {
+    display: none;
+  }
 }

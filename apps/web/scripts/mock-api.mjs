@@ -8,22 +8,37 @@ const AUTH = process.env.MOCK_AUTH || "in"; // in | out (simule un visiteur non 
 const DELAY = Number(process.env.MOCK_DELAY || 0); // latence simulée en ms (pour voir les skeletons)
 const TOTAL = 12288;
 
+const CASA = "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/";
 const apps = [
   ["popcornn-server", "Popcornn Server", "ghcr.io/bobdivx/popcornn-server:1.4.2", true, "8090->8080/tcp", true, "popcorn", 100],
-  ["ollama", "Ollama", "ollama/ollama:0.32.14", true, "11434->11434/tcp", true, "ollama", 50],
-  ["agents-runner", "Agents runner", "bobdivx/agents:latest", true, "", true, "agents", 25],
-  ["homeassistant", "Home Assistant", "ghcr.io/home-assistant/home-assistant:stable", true, "8123->8123/tcp", false],
-  ["devforge", "DevForge", "ghcr.io/bobdivx/devforge:2.0.42", true, "8000->8000/tcp", false],
-  ["traefik", "Traefik", "traefik:v3.1", true, "80->80/tcp, 443->443/tcp", false],
-  ["jellyfin", "Jellyfin", "jellyfin/jellyfin:10.9", true, "8096->8096/tcp", false],
-  ["pocket-id", "Pocket ID", "ghcr.io/pocket-id/pocket-id:latest", true, "1411->1411/tcp", false],
-  ["immich", "Immich", "ghcr.io/immich-app/immich-server:release", true, "2283->2283/tcp", false],
-  ["vaultwarden", "Vaultwarden", "vaultwarden/server:1.32", true, "8222->80/tcp", false],
-  ["uptime-kuma", "Uptime Kuma", "louislam/uptime-kuma:1", true, "3001->3001/tcp", false],
-  ["nextcloud", "Nextcloud", "nextcloud:29", false, "", false],
-  ["whisper", "Whisper", "onerahmet/openai-whisper-asr-webservice:latest-gpu", false, "9000->9000/tcp", true, "whisper", 25],
-  ["pihole", "Pi-hole", "pihole/pihole:latest", false, "", false],
-].map(([name, title, image, running, ports, gpu, gpuClient, gpuPriority], i) => ({
+  ["ollama", "ollama", "ollama/ollama:0.32.14", true, "11434->11434/tcp", true, "ollama", 50, CASA + "org.icewhale.ollamanvidia/assets/icon.svg"],
+  ["homeassistant", "homeassistant", "homeassistant/home-assistant:2026.5.4", true, "8123->8123/tcp", false, undefined, undefined, CASA + "org.icewhale.homeassistant/assets/icon.svg"],
+  ["cloudflared", "cloudflared", "wisdomsky/cloudflared-web:latest", true, "14333->14333/tcp", false, undefined, undefined, CASA + "org.icewhale.cloudflared/assets/icon.svg"],
+  ["big-bear-pocketid", "big-bear-pocketid", "ghcr.io/pocket-id/pocket-id:v2.7", true, "1411->1411/tcp", false, undefined, undefined, "https://pocket-id.org/img/logo.png"],
+  ["big-bear-mosquitto-app-1", "big-bear-mosquitto-app-1", "eclipse-mosquitto:2", true, "1883->1883/tcp", false],
+  ["qbittorrent", "qbittorrent", "ghcr.io/hotio/qbittorrent:release-5.0.4", true, "8080->8080/tcp", false],
+  ["devforge", "devforge", "bobdivx/devforge:2.0.290", true, "8000->8000/tcp", false],
+  ["devforge-pg", "devforge-pg", "postgres:16-alpine", true, "", false],
+  ["devforge-traefik", "devforge-traefik", "traefik:v3.6", true, "80->80/tcp, 443->443/tcp", false],
+  ["devforge-cloudflared", "devforge-cloudflared", "cloudflare/cloudflared:latest", true, "", false],
+  ["devforge-sso-proxy", "devforge-sso-proxy", "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2-alpine", true, "", false],
+  ["df-1b0e4a2f-d66", "df-1b0e4a2f-d66", "aede967a37bf", true, "3000->3000/tcp", false],
+  ["df-4e528e23-f69", "df-4e528e23-f69", "f7d478f48f92", true, "", true, "df-4e528e23-f69", 25],
+  ["df-68e751f3-ec3", "df-68e751f3-ec3", "df-68e751f3-ec3:latest", true, "", false],
+  ["df-745bbe7a-e04", "df-745bbe7a-e04", "df-745bbe7a-e04:latest", true, "", false],
+  ["github-runner-devforge-runner-popcorn-client", "github-runner-devforge-runner-popcorn-client", "e6cd835ed673", true, "", false],
+  ["github-runner-devforge-runner-popcorn-server", "github-runner-devforge-runner-popcorn-server", "83ef42e7d407", true, "", false],
+  ["github-runner-jeser-1b0e-runner", "github-runner-jeser-1b0e-runner", "e6cd835ed673", true, "", false],
+  ["axatut4nxtv9yvegb9xfodot-190915157037", "axatut4nxtv9yvegb9xfodot-190915157037", "axatut4nxtv9yvegb9xfodot:0d6f2b26db0aa945b8bd175ca261d30eb6e1dc4d", true, "", false],
+  ["i133woyjn2xt3t460hkgcf40-190815878995", "i133woyjn2xt3t460hkgcf40-190815878995", "i133woyjn2xt3t460hkgcf40:90f15eafb68a", true, "", false],
+  ["coolify-sentinel", "coolify-sentinel", "coollabsio/sentinel:0.0.21", true, "", false],
+  ["rustdesk-hbbs", "rustdesk-hbbs", "rustdesk/rustdesk-server:1", true, "21115->21115/tcp", false],
+  ["musicgpt", "musicgpt", "gabotechs/musicgpt:latest", false, "", true, "musicgpt", 25],
+  ["nvpair", "nvpair", "debian:bookworm-slim", false, "", false, undefined, undefined, "https://avatars.githubusercontent.com/u/1728152?s=200&v=4"],
+  ["buildx_buildkit_builder-10fd162a-7005-4f20-b0ff-4fc0d1fa64280", "buildx_buildkit_builder-10fd162a-7005-4f20-b0ff-4fc0d1fa64280", "260cc297a47c", false, "", false],
+  ["rustdesk-hbbr", "rustdesk-hbbr", "rustdesk/rustdesk-server:1", false, "", false],
+  ["devforge-keeper", "devforge-keeper", "docker:27.5.1-cli", false, "", false],
+].map(([name, title, image, running, ports, gpu, gpuClient, gpuPriority, icon], i) => ({
   id: "c" + i + "a1b2c3d4e5f6",
   name,
   title,
@@ -32,7 +47,7 @@ const apps = [
   running,
   status: running ? "Up 3 days" : "Exited (0) 2 days ago",
   ports,
-  icon: null,
+  icon: icon || null,
   runtime: gpu ? "nvidia" : null,
   gpu,
   gpuClient,
@@ -63,36 +78,125 @@ let wd = {
   webhookSecretSource: "stored",
 };
 
+// Same tool list as the real server (generated from mcpCategories()).
 const catalog = [
-  ["fichiers", "Fichiers", "Lecture et modification du stockage ZimaOS.", [
-    ["list_directory_zimaos", "Liste fichiers et dossiers d'un chemin ZimaOS."],
-    ["read_file_from_zimaos", "Lit le contenu complet d'un fichier sur le NAS."],
-    ["write_file_zimaos", "Écrit ou crée un fichier sur ZimaOS."],
-    ["edit_file_zimaos", "Modifie un fichier existant (remplacement ciblé)."],
-    ["search_file_zimaos", "Recherche un fichier par nom."],
-    ["get_file_info_zimaos", "Métadonnées d'un fichier : taille, type, dates."],
-    ["create_directory_zimaos", "Crée un dossier."],
-    ["move_files_zimaos", "Déplace ou renomme des fichiers."],
-  ]],
-  ["docker", "Docker", "Conteneurs de l'hôte via docker.sock.", [
-    ["list_docker_containers", "Liste les conteneurs."],
-    ["get_docker_container_info", "Détail d'un conteneur."],
-    ["get_docker_container_logs", "Dernières lignes de logs."],
-    ["start_docker_container", "Démarre un conteneur."],
-    ["stop_docker_container", "Arrête un conteneur."],
-    ["restart_docker_container", "Redémarre un conteneur."],
-  ]],
-  ["gpu", "GPU", "Arbitre VRAM : bail exclusif ou partagé, file d'attente.", [
-    ["gpu_status", "État nvidia-smi + baux + file."],
-    ["gpu_acquire", "Demande le GPU (ou se met en file)."],
-    ["gpu_release", "Libère un bail."],
-    ["gpu_queue_list", "Liste la file d'attente."],
-    ["gpu_set_priority", "Change la priorité d'un client."],
-  ]],
-].map(([id, title, description, tools]) => ({
-  id, title, description,
-  tools: tools.map(([name, summary]) => ({ name, summary, enabled: true })),
-}));
+ {
+  "id": "fichiers",
+  "title": "Files",
+  "description": "Read and modify ZimaOS storage through the files API.",
+  "tools": [
+   {
+    "name": "list_directory_zimaos",
+    "summary": "Lists files and folders of a ZimaOS path, prefixed [FILE] / [DIR].",
+    "enabled": true
+   },
+   {
+    "name": "read_file_from_zimaos",
+    "summary": "Reads the full content of a file on the NAS.",
+    "enabled": true
+   },
+   {
+    "name": "write_file_zimaos",
+    "summary": "Writes or creates a file on ZimaOS.",
+    "enabled": true
+   },
+   {
+    "name": "edit_file_zimaos",
+    "summary": "Edits an existing file (targeted replacement).",
+    "enabled": true
+   },
+   {
+    "name": "search_file_zimaos",
+    "summary": "Searches for a file by name in the ZimaOS tree.",
+    "enabled": true
+   },
+   {
+    "name": "get_file_info_zimaos",
+    "summary": "File metadata: size, type, dates.",
+    "enabled": true
+   },
+   {
+    "name": "create_directory_zimaos",
+    "summary": "Creates a folder on ZimaOS.",
+    "enabled": true
+   },
+   {
+    "name": "list_allowed_directories_zimaos",
+    "summary": "ZimaOS paths the file tools can access.",
+    "enabled": true
+   }
+  ]
+ },
+ {
+  "id": "docker",
+  "title": "Docker",
+  "description": "Inventory and lifecycle of ZimaOS containers (via docker.sock or SSH).",
+  "tools": [
+   {
+    "name": "list_docker_containers_zimaos",
+    "summary": "Lists all containers (id, name, image, state, ports).",
+    "enabled": true
+   },
+   {
+    "name": "start_docker_container_zimaos",
+    "summary": "Starts a container identified by name or id.",
+    "enabled": true
+   },
+   {
+    "name": "stop_docker_container_zimaos",
+    "summary": "Stops a container. Do not use on ollama / popcornn-server.",
+    "enabled": true
+   },
+   {
+    "name": "restart_docker_container_zimaos",
+    "summary": "Restarts a container without removing it.",
+    "enabled": true
+   },
+   {
+    "name": "get_docker_container_logs_zimaos",
+    "summary": "Last log lines of a container.",
+    "enabled": true
+   },
+   {
+    "name": "get_docker_container_info_zimaos",
+    "summary": "Detailed inspect of a container (image, networks, mounts).",
+    "enabled": true
+   }
+  ]
+ },
+ {
+  "id": "gpu",
+  "title": "GPU",
+  "description": "VRAM arbiter: exclusive (popcorn) or shared reservations, wait/SSE, priority preemption.",
+  "tools": [
+   {
+    "name": "gpu.status",
+    "summary": "nvidia-smi (or stub), leases/reservations, free VRAM, queue and priorities.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.acquire",
+    "summary": "Requests a lease (exclusive or shared vramMiB). wait=true blocks until granted. A higher priority preempts.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.release",
+    "summary": "Releases a lease/reservation and promotes the queue if enough VRAM is free.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.queue_list",
+    "summary": "Leases/reservations and queue, without querying nvidia-smi.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.set_priority",
+    "summary": "Sets a client's priority (default popcorn 100, ollama 50, agents 25).",
+    "enabled": true
+   }
+  ]
+ }
+];
 
 let t0 = Date.now();
 function gpuStatus() {

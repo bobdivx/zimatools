@@ -1,4 +1,6 @@
 import { useState } from "preact/hooks";
+import { iconSources } from "../lib/appIcons";
+import { t } from "../lib/i18n";
 import { jsonFetch } from "../lib/api";
 import { appForClient, appHoldsLease, useGpu, type Lease } from "../lib/gpu";
 import type { AppInfo } from "./AppTile";
@@ -6,10 +8,10 @@ import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
 import LiveChart, { type Series } from "./LiveChart";
 import { AppIcon, Disclosure, ErrorBanner, Skeleton, Toasts, toast } from "./ui";
 
-const TEMP_SERIES: Series[] = [{ label: "Température", color: "#f5b042", fill: true, get: (s) => s.temp }];
+const TEMP_SERIES: Series[] = [{ label: t("Temperature"), color: "#f5b042", fill: true, get: (s) => s.temp }];
 const MEM_SERIES: Series[] = [
-  { label: "Utilisée", color: "#4da3ff", fill: true, get: (s) => s.used },
-  { label: "Réservée", color: "#f5b042", dashed: true, get: (s) => s.reserved },
+  { label: t("Used"), color: "#4da3ff", fill: true, get: (s) => s.used },
+  { label: t("Reserved"), color: "#f5b042", dashed: true, get: (s) => s.reserved },
 ];
 
 export default function GpuPanel() {
@@ -46,8 +48,8 @@ export default function GpuPanel() {
       const res = await jsonFetch("/api/gpu/acquire", { method: "POST", body: JSON.stringify({ client }) });
       toast(
         res.granted
-          ? `GPU accordé à ${app.title || client}`
-          : `${app.title || client} est en file d'attente (#${res.position ?? "?"})`,
+          ? t("GPU granted to {app}", { app: app.title || client })
+          : t("{app} is queued (#{pos})", { app: app.title || client, pos: res.position ?? "?" }),
       );
       await refresh();
     });
@@ -55,7 +57,7 @@ export default function GpuPanel() {
   const release = (client?: string) =>
     run(`rel:${client || "all"}`, async () => {
       await jsonFetch("/api/gpu/release", { method: "POST", body: JSON.stringify(client ? { client } : {}) });
-      toast(client ? `GPU libéré (${appForClient(apps, client)?.title || client})` : "GPU libéré");
+      toast(client ? t("GPU released ({app})", { app: appForClient(apps, client)?.title || client }) : t("GPU released"));
       await refresh();
     });
 
@@ -65,7 +67,7 @@ export default function GpuPanel() {
         method: "POST",
         body: JSON.stringify({ client: prioClient, priority: prio }),
       });
-      toast("Priorité enregistrée");
+      toast(t("Priority saved"));
       await refresh();
     });
 
@@ -80,14 +82,14 @@ export default function GpuPanel() {
 
       <section class="card-z reveal" style={{ "--i": "1" } as any}>
         <div class="flex items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold">Réservations et file</h2>
+          <h2 class="text-lg font-semibold">{t("Reservations and queue")}</h2>
           <button
             type="button"
             class="btn btn-sm btn-ghost"
             disabled={!!busy || leases.length === 0}
             onClick={() => release()}
           >
-            Tout libérer
+            {t("Release all")}
           </button>
         </div>
         {!status ? (
@@ -95,20 +97,20 @@ export default function GpuPanel() {
         ) : (
           <div class="mt-4 grid gap-6 md:grid-cols-2">
             <div>
-              <div class="kicker mb-3">Détenteurs</div>
+              <div class="kicker mb-3">{t("Holders")}</div>
               {leases.length === 0 ? (
-                <p class="text-sm muted">Le GPU est libre.</p>
+                <p class="text-sm muted">{t("The GPU is free.")}</p>
               ) : (
                 leases.map((l) => {
                   const app = appForClient(apps, l.client);
                   return (
                     <div class="row" key={l.id}>
-                      <AppIcon title={app?.title || l.client} icon={app?.icon} small />
+                      <AppIcon title={app?.title || l.client} sources={iconSources(app ?? { name: l.client, image: "" })} small />
                       <div class="min-w-0 flex-1">
                         <div class="font-medium truncate">{app?.title || l.client}</div>
                         <div class="text-xs muted num">
-                          {l.exclusive ? "exclusif" : `${l.vramMiB ?? 0} MiB`} · priorité {l.priority ?? "—"}
-                          {l.preemptedFrom ? ` · a pris la place de ${l.preemptedFrom}` : ""}
+                          {l.exclusive ? t("exclusive") : `${l.vramMiB ?? 0} MiB`} · {t("priority")} {l.priority ?? "—"}
+                          {l.preemptedFrom ? ` · ${t("took the place of {name}", { name: l.preemptedFrom })}` : ""}
                         </div>
                       </div>
                       <button
@@ -117,7 +119,7 @@ export default function GpuPanel() {
                         disabled={!!busy}
                         onClick={() => release(l.client)}
                       >
-                        Libérer
+                        {t("Release")}
                       </button>
                     </div>
                   );
@@ -125,16 +127,16 @@ export default function GpuPanel() {
               )}
             </div>
             <div>
-              <div class="kicker mb-3">File d'attente</div>
+              <div class="kicker mb-3">{t("Queue")}</div>
               {queue.length === 0 ? (
-                <p class="text-sm muted">Personne n'attend.</p>
+                <p class="text-sm muted">{t("Nobody is waiting.")}</p>
               ) : (
                 queue.map((q, i) => (
                   <div class="row" key={q.id}>
                     <span class="num muted w-6 text-sm">#{i + 1}</span>
                     <div class="min-w-0 flex-1 font-medium truncate">{appForClient(apps, q.client)?.title || q.client}</div>
                     <span class="text-xs muted num">
-                      {q.exclusive ? "exclusif" : q.vramMiB ? `${q.vramMiB} MiB` : ""} · prio {q.priority}
+                      {q.exclusive ? t("exclusive") : q.vramMiB ? `${q.vramMiB} MiB` : ""} · {t("prio")} {q.priority}
                     </span>
                   </div>
                 ))
@@ -145,28 +147,28 @@ export default function GpuPanel() {
       </section>
 
       <section class="card-z reveal" style={{ "--i": "2" } as any}>
-        <h2 class="text-lg font-semibold">Donner le GPU à une app</h2>
-        <p class="text-sm muted mt-1">Réserve la VRAM pour l'app choisie, ou la met en file si le GPU est pris.</p>
+        <h2 class="text-lg font-semibold">{t("Give the GPU to an app")}</h2>
+        <p class="text-sm muted mt-1">{t("Reserves VRAM for the chosen app, or queues it if the GPU is taken.")}</p>
         {!status ? (
           <Skeleton class="mt-4 h-20 w-full" />
         ) : picker.length === 0 ? (
-          <p class="text-sm muted mt-4">Aucune app GPU détectée sur le NAS.</p>
+          <p class="text-sm muted mt-4">{t("No GPU app detected on the NAS.")}</p>
         ) : (
           <div class="mt-4">
             {picker.map((app) => {
               const holds = appHoldsLease(app, clients);
               return (
                 <div class="row" key={app.id}>
-                  <AppIcon title={app.title || app.name} icon={app.icon} small />
+                  <AppIcon title={app.title || app.name} sources={iconSources(app)} small />
                   <div class="min-w-0 flex-1">
                     <div class="font-medium truncate">{app.title || app.name}</div>
                     <div class="text-xs muted flex items-center gap-1.5">
                       <span class={`dot ${app.running ? "ok" : ""}`} />
-                      {app.running ? "en cours" : "arrêtée"}
+                      {app.running ? t("running") : t("stopped")}
                     </div>
                   </div>
                   {holds ? (
-                    <span class="chip warn">Détient le GPU</span>
+                    <span class="chip warn">{t("Holds the GPU")}</span>
                   ) : (
                     <button
                       type="button"
@@ -174,7 +176,7 @@ export default function GpuPanel() {
                       disabled={!!busy}
                       onClick={() => acquire(app)}
                     >
-                      {busy === `acq:${app.id}` ? <span class="loading loading-spinner loading-xs" /> : "Demander"}
+                      {busy === `acq:${app.id}` ? <span class="loading loading-spinner loading-xs" /> : t("Request")}
                     </button>
                   )}
                 </div>
@@ -185,18 +187,18 @@ export default function GpuPanel() {
       </section>
 
       <section class="card-z reveal" style={{ "--i": "3" } as any}>
-        <Disclosure title="Historique détaillé" hint="mémoire · température">
+        <Disclosure title={t("Detailed history")} hint={t("memory · temperature")}>
           {samples.length > 1 ? (
             <div class="grid gap-6 md:grid-cols-2">
               <div>
                 <div class="legend mb-2">
                   <span>
                     <i style={{ background: "#4da3ff" }} />
-                    Utilisée
+                    {t("Used")}
                   </span>
                   <span>
                     <i style={{ background: "#f5b042" }} />
-                    Réservée
+                    {t("Reserved")}
                   </span>
                 </div>
                 <LiveChart samples={samples} series={MEM_SERIES} height={150} unit=" MiB" />
@@ -205,40 +207,40 @@ export default function GpuPanel() {
                 <div class="legend mb-2">
                   <span>
                     <i style={{ background: "#f5b042" }} />
-                    Température
+                    {t("Temperature")}
                   </span>
                 </div>
                 <LiveChart samples={samples} series={TEMP_SERIES} height={150} unit="°C" />
               </div>
             </div>
           ) : (
-            <p class="text-sm muted">En attente des premiers échantillons…</p>
+            <p class="text-sm muted">{t("Waiting for the first samples…")}</p>
           )}
         </Disclosure>
       </section>
 
       <section class="card-z reveal" style={{ "--i": "4" } as any}>
-        <Disclosure title="Avancé" hint="priorités de l'arbitre">
+        <Disclosure title={t("Advanced")} hint={t("arbiter priorities")}>
           <p class="text-sm muted mb-3">
-            Popcorn (100) prend la place d'Ollama (50) et des agents (25). Ne modifier que si nécessaire.
+            {t("Popcorn (100) takes the place of Ollama (50) and agents (25). Only change if needed.")}
           </p>
           <div class="flex flex-wrap items-end gap-2">
             <input
               class="input input-bordered input-sm w-full sm:w-48"
               value={prioClient}
               onInput={(e) => setPrioClient(e.currentTarget.value)}
-              placeholder="client"
-              aria-label="Client"
+              placeholder={t("client")}
+              aria-label={t("Client")}
             />
             <input
               class="input input-bordered input-sm w-full sm:w-24"
               type="number"
               value={prio}
               onInput={(e) => setPrio(Number(e.currentTarget.value))}
-              aria-label="Priorité"
+              aria-label={t("Priority")}
             />
             <button type="button" class="btn btn-sm btn-secondary" onClick={savePriority} disabled={!!busy}>
-              Enregistrer
+              {t("Save")}
             </button>
           </div>
         </Disclosure>

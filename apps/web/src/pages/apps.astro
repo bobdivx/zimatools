@@ -3,6 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import AppsGrid from "../components/AppsGrid";
 ---
 
-<Layout title="ZimaTools — Apps" heading="Applications" sub="Les conteneurs de ton NAS, et leurs mises à jour automatiques.">
-  <AppsGrid client:load />
+<Layout title="ZimaTools — Apps" heading="Applications" sub="Your NAS containers and their automatic updates." subFr="Les conteneurs de ton NAS, et leurs mises à jour automatiques.">
+  <AppsGrid client:only="preact" />
 </Layout>

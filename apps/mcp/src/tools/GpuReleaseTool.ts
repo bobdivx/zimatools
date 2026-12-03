@@ -12,7 +12,7 @@ class GpuReleaseTool extends MCPTool<GpuReleaseInput> {
   title = "Release GPU lease";
   annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
   description =
-    "Libere un lease / reservation GPU (client ou leaseId). Sans argument, libere tous les holders. Promeut ensuite la file si assez de VRAM.";
+    "Release a GPU lease / reservation (client or leaseId). With no argument, releases every holder. Then promotes the queue if enough VRAM is free.";
 
   schema = {
     client: {

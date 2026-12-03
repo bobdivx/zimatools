@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { t } from "../lib/i18n";
 import { href, jsonFetch } from "../lib/api";
 import { usePolling } from "../lib/motion";
 import ConnectClients from "./ConnectClients";
@@ -13,8 +14,8 @@ function Category({ cat, index }: { cat: any; index: number }) {
     <div class="card-z reveal !p-0 overflow-hidden" style={{ "--i": String(index) } as any}>
       <button type="button" class="disc-trigger !p-5" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span class="min-w-0">
-          <span class="block font-semibold">{cat.title}</span>
-          <span class="block text-sm muted mt-0.5">{cat.description}</span>
+          <span class="block font-semibold">{t(cat.title)}</span>
+          <span class="block text-sm muted mt-0.5">{t(cat.description)}</span>
         </span>
         <span class="flex items-center gap-2 shrink-0">
           <span class="chip num">{tools.length}</span>
@@ -27,8 +28,8 @@ function Category({ cat, index }: { cat: any; index: number }) {
             <div class="row !items-start" key={tool.name} style={{ opacity: tool.enabled === false ? 0.5 : 1 }}>
               <div class="min-w-0">
                 <div class="font-mono text-xs text-secondary">{tool.name}</div>
-                <div class="text-sm mt-0.5">{tool.summary}</div>
-                {tool.enabled === false && <div class="text-[11px] muted mt-0.5">non chargé dans le serveur</div>}
+                <div class="text-sm mt-0.5">{t(tool.summary)}</div>
+                {tool.enabled === false && <div class="text-[11px] muted mt-0.5">{t("not loaded in the server")}</div>}
               </div>
             </div>
           ))}
@@ -96,22 +97,22 @@ export default function McpPanel() {
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <Dot tone={allOk ? "ok" : "bad"} pulse={allOk} />
-                <h2 class="text-xl font-semibold">{allOk ? "Serveur en ligne" : "Serveur indisponible"}</h2>
+                <h2 class="text-xl font-semibold">{allOk ? t("Server online") : t("Server unavailable")}</h2>
               </div>
               <div class="flex flex-wrap gap-2 text-xs">
-                <span class={`chip ${restOk ? "ok" : "bad"}`}>REST {restOk ? "ok" : "down"}</span>
+                <span class={`chip ${restOk ? "ok" : "bad"}`}>REST {restOk ? t("ok") : t("down")}</span>
                 <span class={`chip ${mcpOk ? "ok" : "bad"}`}>
-                  MCP {authRequired ? "protégé" : mcpOk ? "ok" : "down"}
+                  MCP {authRequired ? t("protected") : mcpOk ? t("ok") : t("down")}
                 </span>
                 <span class="chip">v{data?.version || "—"}</span>
               </div>
             </div>
             <div class="url-pill mt-4">
               <code title={mcpUrl}>{mcpUrl || "…"}</code>
-              <CopyButton text={mcpUrl} label="Copier l'URL" class="btn-primary" />
+              <CopyButton text={mcpUrl} label={t("Copy URL")} class="btn-primary" />
             </div>
             <p class="text-xs muted mt-3">
-              Un GET sans session répond 401 : c'est le serveur qui exige un jeton, pas une panne.
+              {t("A GET without a session returns 401: the server requires a token, it is not an outage.")}
             </p>
           </>
         )}
@@ -119,7 +120,7 @@ export default function McpPanel() {
 
       <section class="card-z reveal" style={{ "--i": "1" } as any}>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold">Connecter un client</h2>
+          <h2 class="text-lg font-semibold">{t("Connect a client")}</h2>
           <div class="segmented" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "grok"} onClick={() => setTab("grok")}>
               Grok
@@ -132,7 +133,7 @@ export default function McpPanel() {
 
         {!adminConfigured && data && (
           <div class="banner mt-4">
-            ZIMATOOLS_ADMIN_PASSWORD n'est pas défini : personne ne peut autoriser une application.
+            {t("ZIMATOOLS_ADMIN_PASSWORD is not set: nobody can authorize an application.")}
           </div>
         )}
 
@@ -140,22 +141,21 @@ export default function McpPanel() {
           <div class="mt-5 fade-in" key="grok">
             <ol class="stepper">
               <li>
-                <span>Dans Grok : Connecteurs, puis nouveau connecteur personnalisé.</span>
+                <span>{t("In Grok: Connectors, then new custom connector.")}</span>
               </li>
               <li>
                 <span>
-                  Colle l'URL <span class="font-mono text-xs break-all">{mcpUrl || "/mcp"}</span>. Laisse Client ID et
-                  secret vides.
+                  {t("Paste the URL")} <span class="font-mono text-xs break-all">{mcpUrl || "/mcp"}</span>. {t("Leave Client ID and secret empty.")}
                 </span>
               </li>
               <li>
-                <span>Sur la page de consentement, saisis le mot de passe admin du NAS et autorise.</span>
+                <span>{t("On the consent page, enter the NAS admin password and authorize.")}</span>
               </li>
             </ol>
             <p class="text-sm muted mt-4">
-              Le même mot de passe ouvre ce tableau de bord. Pour révoquer un accès :{" "}
+              {t("The same password opens this dashboard. To revoke access:")}{" "}
               <a class="link" href={href("/oauth/apps")}>
-                applications connectées
+                {t("connected applications")}
               </a>
               .
             </p>
@@ -165,22 +165,22 @@ export default function McpPanel() {
             <ol class="stepper">
               <li>
                 <span>
-                  Ouvre les réglages MCP de ton client (<span class="font-mono text-xs">mcp.json</span>).
+                  {t("Open your client's MCP settings")} (<span class="font-mono text-xs">mcp.json</span>).
                 </span>
               </li>
               <li>
-                <span>Ajoute le serveur HTTP ci-dessous, puis redémarre le client.</span>
+                <span>{t("Add the HTTP server below, then restart the client.")}</span>
               </li>
             </ol>
             <div class="flex items-center justify-between mt-5 mb-1.5">
               <span class="text-xs muted">mcp.json</span>
-              <CopyButton text={httpConfig} label="Copier le JSON" class="btn-ghost btn-xs" />
+              <CopyButton text={httpConfig} label={t("Copy JSON")} class="btn-ghost btn-xs" />
             </div>
             <pre class="code-block">{httpConfig}</pre>
             <div class="mt-5 border-t border-white/[0.06] pt-4">
-              <Disclosure title="Variante stdio" hint="sans NAS : process Node local">
+              <Disclosure title={t("stdio variant")} hint={t("without a NAS: local Node process")}>
                 <div class="flex justify-end mb-1.5">
-                  <CopyButton text={stdioConfig} label="Copier" class="btn-ghost btn-xs" />
+                  <CopyButton text={stdioConfig} label={t("Copy")} class="btn-ghost btn-xs" />
                 </div>
                 <pre class="code-block">{stdioConfig}</pre>
               </Disclosure>
@@ -192,8 +192,8 @@ export default function McpPanel() {
       <ConnectClients mcpUrl={mcpUrl} publicBaseUrl={data?.oauth?.publicBaseUrl} />
 
       <div class="flex items-baseline justify-between mt-2 reveal" style={{ "--i": "2" } as any}>
-        <h2 class="text-lg font-semibold">Outils disponibles</h2>
-        {toolCount > 0 && <span class="text-sm muted num">{toolCount} outils</span>}
+        <h2 class="text-lg font-semibold">{t("Available tools")}</h2>
+        {toolCount > 0 && <span class="text-sm muted num">{t("{n} tools", { n: toolCount })}</span>}
       </div>
       {pending ? (
         <Skeleton class="h-[76px] !rounded-[22px]" />

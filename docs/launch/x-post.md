@@ -10,7 +10,7 @@ ZimaTools, a native @ZimaSpace module:
 Open source: github.com/bobdivx/zimatools
 #ZimaOS #MCP #LocalAI
 
-[attach: dashboard GIF or docs/screenshots/dashboard-home.png]
+[attach: docs/images/demo.gif]
 
 ---
 
