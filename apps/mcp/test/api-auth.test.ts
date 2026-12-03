@@ -109,6 +109,21 @@ describe("API dashboard", () => {
     assert.match(login.headers.get("set-cookie") || "", /HttpOnly/);
     assert.match(login.headers.get("set-cookie") || "", /Secure/);
 
+    // Accès LAN en http (tuile ZimaOS) : cookie sans « Secure », sinon le navigateur le jette.
+    const lan = await app.request("/api/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-proto": "http" },
+      body: JSON.stringify({ password: PASSWORD }),
+    });
+    assert.equal(lan.status, 200);
+    assert.doesNotMatch(lan.headers.get("set-cookie") || "", /Secure/);
+    const tunnel = await app.request("/api/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-proto": "https" },
+      body: JSON.stringify({ password: PASSWORD }),
+    });
+    assert.match(tunnel.headers.get("set-cookie") || "", /Secure/);
+
     const withCookie = await app.request("/api/gpu/queue", { headers: { cookie } });
     assert.equal(withCookie.status, 200);
 

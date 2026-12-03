@@ -101,9 +101,11 @@ export function clearedSessionCookie(secure: boolean): string {
 }
 
 export function cookieSecure(forwardedProto: string | undefined): boolean {
-  const base = (process.env.PUBLIC_BASE_URL || "").trim();
-  if (base.startsWith("https://")) return true;
-  return (forwardedProto || "").split(",")[0].trim() === "https";
+  // Le protocole réel de la requête prime : un cookie « Secure » est ignoré par le navigateur sur
+  // http://<nas>:8484 (accès LAN, tuile ZimaOS) même si PUBLIC_BASE_URL est en https (tunnel public).
+  const proto = (forwardedProto || "").split(",")[0].trim().toLowerCase();
+  if (proto) return proto === "https";
+  return (process.env.PUBLIC_BASE_URL || "").trim().startsWith("https://");
 }
 
 const PUBLIC_GET = new Set(["/api/mcp", "/api/mcp/tools", "/api/session"]);
