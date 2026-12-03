@@ -1,6 +1,7 @@
 // API factice pour développer / capturer l'UI sans NAS : `pnpm --filter @zimatools/web mock`
 // Écoute sur :8766 (cible du proxy de `astro dev`). Données GPU animées, SSE, apps, watchdog, MCP.
 import http from "node:http";
+import * as nas from "./mock-nas.mjs";
 
 const PORT = Number(process.env.MOCK_PORT || 8766);
 const SCENARIO = process.env.MOCK_SCENARIO || "busy"; // busy | idle
@@ -299,5 +300,27 @@ http.createServer(async (req, res) => {
     wd.lastCheckAt = new Date().toISOString();
     return json(res, { ok: true, ...wd, webhookUrl: "http://10.1.0.58:8484/api/apps/webhook" });
   }
+  if (p === "/api/disks") return json(res, nas.disksReport(SCENARIO));
+  if (p === "/api/hardware") return json(res, nas.hardware());
+  if (p === "/api/hardware/processes") return json(res, nas.processes(url.searchParams.get("sort")));
+  if (p === "/api/hardware/containers") return json(res, nas.containers(url.searchParams.get("sort")));
+  if (p === "/api/apps/updates") return json(res, nas.updates());
+  if (p === "/api/apps/updates/check" && m === "POST") {
+    await new Promise((r) => setTimeout(r, 1200));
+    return json(res, nas.checkUpdates());
+  }
+  if (p.startsWith("/api/apps/updates/jobs/")) {
+    const job = nas.getJob(p.split("/").pop());
+    return job ? json(res, job) : json(res, { ok: false, error: "unknown job" }, 404);
+  }
+  const upd = /^\/api\/apps\/([^/]+)\/update$/.exec(p);
+  if (upd && m === "POST") {
+    const name = decodeURIComponent(upd[1]);
+    if (/^(ollama|popcornn-server|zimatools|devforge)/.test(name)) return json(res, { ok: false, refused: true, error: `${name} is protected` }, 400);
+    return json(res, { ok: true, job: nas.startUpdate(name) });
+  }
+  if (p === "/api/config-backups") return json(res, m === "POST" ? nas.createBackup() : nas.listBackups());
+  const rest = /^\/api\/config-backups\/([^/]+)\/restore$/.exec(p);
+  if (rest && m === "POST") return json(res, nas.restorePreview(rest[1]));
   json(res, { error: "not_found" }, 404);
 }).listen(PORT, "127.0.0.1", () => console.log(`mock api on :${PORT} (${SCENARIO})`));

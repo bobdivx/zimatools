@@ -7,7 +7,7 @@ test("catalogue UI = outils réellement chargés par le serveur MCP", async () =
   const real = (await loadRealTools()).map((t) => t.name).sort();
   const catalog = (await mcpCategories()).flatMap((c) => c.tools.map((t) => t.name)).sort();
   assert.deepEqual(catalog, real);
-  assert.equal(real.length, 21);
+  assert.equal(real.length, 36);
   assert.equal(real.includes("MoveFiles"), false);
   assert.ok((await mcpCategories()).every((c) => c.tools.every((t) => t.enabled)));
 });

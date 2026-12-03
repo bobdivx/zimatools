@@ -1,0 +1,8 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HardwarePanel from "../components/HardwarePanel";
+---
+
+<Layout title="ZimaTools — Hardware" titleFr="ZimaTools — Matériel" heading="Hardware" headingFr="Matériel" sub="CPU, board, temperatures, fans and what is using your NAS." subFr="Processeur, carte mère, températures, ventilateurs et ce qui occupe ton NAS.">
+  <HardwarePanel client:only="preact" />
+</Layout>

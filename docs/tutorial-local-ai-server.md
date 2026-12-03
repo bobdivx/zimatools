@@ -146,7 +146,7 @@ Any media server that can fire an HTTP request when playback starts and stops ca
 
 ## Step 5 — Connect your AI assistant over MCP
 
-ZimaTools exposes 21 tools at `http://<nas>:8484/mcp` (Streamable HTTP).
+ZimaTools exposes 36 tools at `http://<nas>:8484/mcp` (Streamable HTTP).
 
 **Cursor** — `~/.cursor/mcp.json`:
 

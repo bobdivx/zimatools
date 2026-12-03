@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.bobdivx/zimatools",
   "title": "ZimaTools",
-  "description": "Self-hosted MCP server for ZimaOS NAS: files, Docker and a fair-share GPU arbiter. 21 tools.",
+  "description": "Self-hosted MCP server for ZimaOS NAS: files, Docker and a fair-share GPU arbiter. 36 tools.",
   "repository": {
     "url": "https://github.com/bobdivx/zimatools",
     "source": "github"

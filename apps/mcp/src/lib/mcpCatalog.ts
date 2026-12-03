@@ -2,7 +2,7 @@ import { isLoopbackHost } from "../oauth/policy.js";
 import { APP_VERSION } from "./version.js";
 import { loadRealTools, type RealTool } from "./toolRegistry.js";
 
-export type McpToolCategoryId = "fichiers" | "docker" | "gpu" | "system";
+export type McpToolCategoryId = "fichiers" | "docker" | "storage" | "hardware" | "gpu" | "system";
 
 export interface McpToolInfo {
   name: string;
@@ -84,7 +84,7 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
   {
     id: "docker",
     title: "Docker",
-    description: "Inventory and lifecycle of ZimaOS containers (via docker.sock or SSH).",
+    description: "Inventory, lifecycle, image updates and configuration backups of ZimaOS containers.",
     tools: [
       {
         name: "list_docker_containers_zimaos",
@@ -120,6 +120,110 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
         name: "get_docker_container_info_zimaos",
         className: "GetDockerContainerInfo",
         summary: "Detailed inspect of a container (image, networks, mounts).",
+        enabled: true,
+      },
+      {
+        name: "apps.update_check",
+        className: "AppsUpdateCheck",
+        summary: "Registry digest vs local digest for every container (nothing pulled); flags protected apps.",
+        enabled: true,
+      },
+      {
+        name: "apps.update_apply",
+        className: "AppsUpdateApply",
+        summary: "Updates one container (confirm=true): backup, pull, recreate, health check, automatic rollback.",
+        enabled: true,
+      },
+      {
+        name: "docker_config.backup",
+        className: "DockerConfigBackup",
+        summary: "Timestamped snapshot of compose files and docker inspect specs in the ZimaTools data folder.",
+        enabled: true,
+      },
+      {
+        name: "docker_config.list_backups",
+        className: "DockerConfigListBackups",
+        summary: "Lists configuration snapshots (read-only).",
+        enabled: true,
+      },
+      {
+        name: "docker_config.restore",
+        className: "DockerConfigRestore",
+        summary: "Dry-run diff by default; restores compose files / missing containers with confirm=true, or exports for migration.",
+        enabled: true,
+      },
+    ],
+  },
+  {
+    id: "storage",
+    title: "Disks",
+    description: "Read-only disk health: SMART, RAID, HDD spin state, space per mount and threshold alerts.",
+    tools: [
+      {
+        name: "disks.health",
+        className: "DisksHealth",
+        summary: "Disks, RAID arrays, mounts and alerts in one call; never wakes sleeping HDDs.",
+        enabled: true,
+      },
+      {
+        name: "disks.smart",
+        className: "DisksSmart",
+        summary: "Full SMART report of one disk (attributes or NVMe health log).",
+        enabled: true,
+      },
+      {
+        name: "disks.raid",
+        className: "DisksRaid",
+        summary: "md RAID arrays: degraded, missing or failed members, rebuild progress.",
+        enabled: true,
+      },
+      {
+        name: "disks.power_state",
+        className: "DisksPowerState",
+        summary: "hdparm -C spin state of each disk, without waking it.",
+        enabled: true,
+      },
+      {
+        name: "disks.usage",
+        className: "DisksUsage",
+        summary: "Size, used and free space per real filesystem.",
+        enabled: true,
+      },
+      {
+        name: "disks.alerts",
+        className: "DisksAlerts",
+        summary: "Only the storage problems, by severity, with the threshold that triggered them.",
+        enabled: true,
+      },
+    ],
+  },
+  {
+    id: "hardware",
+    title: "Hardware",
+    description: "Read-only CPU, board, BIOS, RAM, sensors, fans, GPUs and resource-hungry processes or containers.",
+    tools: [
+      {
+        name: "hardware.info",
+        className: "HardwareInfo",
+        summary: "CPU, RAM modules, motherboard, BIOS, GPUs (NVIDIA, AMD) and load.",
+        enabled: true,
+      },
+      {
+        name: "hardware.sensors",
+        className: "HardwareSensors",
+        summary: "Temperatures and fans from hwmon (fans are read only).",
+        enabled: true,
+      },
+      {
+        name: "hardware.top_processes",
+        className: "HardwareTopProcesses",
+        summary: "Busiest host processes by CPU or memory, with their container.",
+        enabled: true,
+      },
+      {
+        name: "hardware.top_containers",
+        className: "HardwareTopContainers",
+        summary: "Containers ranked by CPU or memory (docker stats).",
         enabled: true,
       },
     ],
@@ -258,7 +362,9 @@ export async function probeMcpHttp(
 function categoryOf(name: string): McpToolCategoryId {
   if (name.startsWith("gpu.")) return "gpu";
   if (name.startsWith("zimatools.")) return "system";
-  if (name.includes("docker")) return "docker";
+  if (name.startsWith("disks.")) return "storage";
+  if (name.startsWith("hardware.")) return "hardware";
+  if (name.startsWith("apps.") || name.includes("docker")) return "docker";
   return "fichiers";
 }
 

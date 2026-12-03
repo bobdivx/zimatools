@@ -1,0 +1,35 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      5
+    ],
+    "pre_release": false,
+    "svn_revision": "5714",
+    "platform_info": "x86_64-linux-6.18.9",
+    "build_info": "(local build)",
+    "argv": [
+      "smartctl",
+      "-n",
+      "standby",
+      "-a",
+      "-j",
+      "/dev/nbd0"
+    ],
+    "messages": [
+      {
+        "string": "/dev/nbd0: Unable to detect device type",
+        "severity": "error"
+      }
+    ],
+    "exit_status": 1
+  },
+  "local_time": {
+    "time_t": 1796334080,
+    "asctime": "Thu Dec  3 21:41:20 2026 GMT"
+  }
+}

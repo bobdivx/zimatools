@@ -37,3 +37,16 @@ export function isIconUrl(icon?: string | null) {
   if (!icon) return false;
   return /^(https?:|data:|\/)/i.test(icon);
 }
+
+/** Like jsonFetch but keeps the server's `error` message on 4xx/5xx. */
+export async function sendJson(path: string, method: string, body?: unknown) {
+  const res = await fetch(`${apiBase()}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 401) throw new Error(t("admin session required"));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error || `${res.status} ${res.statusText}`);
+  return data;
+}

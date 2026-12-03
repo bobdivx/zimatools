@@ -6,7 +6,7 @@
     {
       "name": "zimatools",
       "source": "plugins/zimatools",
-      "description": "Manage your ZimaOS NAS from your AI agent: files, Docker and GPU (21 MCP tools)."
+      "description": "Manage your ZimaOS NAS from your AI agent: files, Docker and GPU (36 MCP tools)."
     }
   ]
 }

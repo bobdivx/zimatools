@@ -1,8 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import AppsGrid from "../components/AppsGrid";
+import ConfigBackupPanel from "../components/ConfigBackupPanel";
 ---
 
 <Layout title="ZimaTools — Apps" heading="Applications" sub="Your NAS containers and their automatic updates." subFr="Les conteneurs de ton NAS, et leurs mises à jour automatiques.">
   <AppsGrid client:only="preact" />
+  <div class="mt-6"><ConfigBackupPanel client:only="preact" /></div>
 </Layout>

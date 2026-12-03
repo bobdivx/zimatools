@@ -1,0 +1,4 @@
+
+/dev/nvme2n1:
+hdparm: HDIO_DRIVE_CMD: Inappropriate ioctl for device
+ drive state is:  unknown

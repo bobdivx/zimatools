@@ -7,6 +7,8 @@ import {
   dockerSockJson,
   dockerSockRequest,
 } from "./dockerSock.js";
+import { buildCreateBody } from "./containerSpec.js";
+import { isProtected } from "./appProtection.js";
 
 function resolveDataDir(): string {
   if (process.env.ZIMATOOLS_DATA_DIR) return process.env.ZIMATOOLS_DATA_DIR;
@@ -162,6 +164,7 @@ function stripName(name: string): string {
 function isExcluded(name: string, image: string, excludeNames: string[]): boolean {
   const n = stripName(name);
   if (WATCHDOG_EXCLUDE_RE.test(n) || WATCHDOG_EXCLUDE_RE.test(image)) return true;
+  if (isProtected(n)) return true;
   const lower = n.toLowerCase();
   return excludeNames.some((ex) => {
     const e = stripName(ex).toLowerCase();
@@ -181,32 +184,6 @@ function imageMatchesFilter(containerImage: string, filters: string[] | undefine
     const ciRepo = ci.includes(":") ? ci.slice(0, ci.lastIndexOf(":")) : ci;
     return ci === repo || ciRepo === repo || ci.startsWith(`${repo}:`) || ci.includes(needle);
   });
-}
-
-function buildCreateBody(inspect: DockerInspectFull, imageRef: string) {
-  const config = { ...inspect.Config };
-  // Keep Image as the named ref so recreate tracks the tag
-  config.Image = imageRef;
-
-  const hostConfig = { ...inspect.HostConfig };
-  delete (hostConfig as any).Links;
-
-  const networks = inspect.NetworkSettings?.Networks || {};
-  const endpoints: Record<string, { IPAMConfig?: unknown; Links?: unknown; Aliases?: unknown }> = {};
-  for (const [net, cfg] of Object.entries(networks)) {
-    const c = cfg as Record<string, unknown>;
-    endpoints[net] = {
-      IPAMConfig: c.IPAMConfig ?? undefined,
-      Links: c.Links ?? undefined,
-      Aliases: c.Aliases ?? undefined,
-    };
-  }
-
-  return {
-    ...config,
-    HostConfig: hostConfig,
-    NetworkingConfig: { EndpointsConfig: endpoints },
-  };
 }
 
 async function recreateContainer(
@@ -234,7 +211,7 @@ async function recreateContainer(
       await dockerSockRequest("POST", `/containers/${encodeURIComponent(id)}/stop?t=20`, 60_000);
     }
 
-    const createBody = buildCreateBody(inspect, imageRef);
+    const createBody = buildCreateBody(inspect as any, imageRef);
     const created = await dockerSockJson<{ Id: string }>(
       "POST",
       `/containers/create?name=${encodeURIComponent(name)}`,
