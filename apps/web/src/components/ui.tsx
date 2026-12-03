@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { initials, isIconUrl } from "../lib/api";
@@ -70,7 +71,7 @@ export function Disclosure({
   );
 }
 
-export function CopyButton({ text, label = "Copier", class: cls = "btn-ghost" }: { text: string; label?: string; class?: string }) {
+export function CopyButton({ text, label = t("Copy"), class: cls = "btn-ghost" }: { text: string; label?: string; class?: string }) {
   const [copied, setCopied] = useState(false);
   async function onCopy() {
     try {
@@ -92,15 +93,39 @@ export function CopyButton({ text, label = "Copier", class: cls = "btn-ghost" }:
   }
   return (
     <button type="button" class={`btn btn-sm ${cls}`} onClick={onCopy} disabled={!text}>
-      {copied ? "Copié ✓" : label}
+      {copied ? t("Copied ✓") : label}
     </button>
   );
 }
 
-export function AppIcon({ title, icon, small }: { title: string; icon?: string | null; small?: boolean }) {
+/** Icône d'app : essaie chaque source (label CasaOS, logo connu), puis l'avatar à initiales. */
+export function AppIcon({
+  title,
+  icon,
+  sources,
+  small,
+}: {
+  title: string;
+  icon?: string | null;
+  sources?: string[];
+  small?: boolean;
+}) {
+  const list = sources ?? (isIconUrl(icon) ? [icon!] : []);
+  const key = list.join("|");
+  const [failed, setFailed] = useState(0);
+  const [lastKey, setLastKey] = useState(key);
+  if (lastKey !== key) {
+    setLastKey(key);
+    setFailed(0);
+  }
+  const src = list[failed];
   return (
-    <div class={`app-icon ${small ? "sm" : ""}`} title={title}>
-      {isIconUrl(icon) ? <img src={icon!} alt="" loading="lazy" /> : <span>{initials(title)}</span>}
+    <div class={`app-icon ${small ? "sm" : ""} ${src ? "has-img" : ""}`} title={title} aria-hidden="true">
+      {src ? (
+        <img src={src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => setFailed((n) => n + 1)} />
+      ) : (
+        <span>{initials(title)}</span>
+      )}
     </div>
   );
 }
@@ -140,15 +165,15 @@ export function Toasts() {
 
 export function ErrorBanner({ error }: { error: string | null }) {
   if (!error) return null;
-  return <div class="banner fade-in mb-5">API injoignable ({error}). Nouvelle tentative automatique…</div>;
+  return <div class="banner fade-in mb-5">{t("API unreachable ({error}). Retrying automatically…", { error })}</div>;
 }
 
 export function relTime(iso: string | null | undefined): string {
-  if (!iso) return "jamais";
+  if (!iso) return t("never");
   const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
   if (!Number.isFinite(s)) return "—";
-  if (s < 45) return "à l'instant";
-  if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
-  if (s < 86400) return `il y a ${Math.round(s / 3600)} h`;
-  return `il y a ${Math.round(s / 86400)} j`;
+  if (s < 45) return t("just now");
+  if (s < 3600) return t("{n} min ago", { n: Math.round(s / 60) });
+  if (s < 86400) return t("{n} h ago", { n: Math.round(s / 3600) });
+  return t("{n} d ago", { n: Math.round(s / 86400) });
 }

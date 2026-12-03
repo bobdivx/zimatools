@@ -3,6 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import GpuPanel from "../components/GpuPanel";
 ---
 
-<Layout title="ZimaTools — GPU" heading="GPU" sub="Qui l'utilise, qui attend, et combien de mémoire reste.">
-  <GpuPanel client:load />
+<Layout title="ZimaTools — GPU" heading="GPU" sub="Who is using it, who is waiting, and how much memory is left." subFr="Qui l'utilise, qui attend, et combien de mémoire reste.">
+  <GpuPanel client:only="preact" />
 </Layout>

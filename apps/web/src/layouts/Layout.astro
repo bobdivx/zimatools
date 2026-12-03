@@ -2,25 +2,29 @@
 import "../styles/global.css";
 import Nav from "../components/Nav";
 import AdminGate from "../components/AdminGate";
+import LangSwitch from "../components/LangSwitch";
 
 interface Props {
   title?: string;
-  /** Titre affiché en tête de page */
+  /** Page heading (English; `headingFr` is applied when the UI language is French) */
   heading: string;
-  /** Une phrase, pas plus */
+  headingFr?: string;
+  /** One sentence, no more */
   sub?: string;
+  subFr?: string;
+  titleFr?: string;
 }
 
-const { title = "ZimaTools", heading, sub } = Astro.props;
+const { title = "ZimaTools", heading, headingFr, sub, subFr, titleFr } = Astro.props;
 ---
 
-<html lang="fr" data-theme="zima">
+<html lang="en" data-theme="zima">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0d12" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title data-fr={titleFr}>{title}</title>
   </head>
   <body>
     <div class="zima-shell">
@@ -34,18 +38,36 @@ const { title = "ZimaTools", heading, sub } = Astro.props;
           </span>
           ZimaTools
         </a>
+        <LangSwitch client:only="preact" />
       </div>
-      <Nav pathname={Astro.url.pathname} />
+      <Nav pathname={Astro.url.pathname} client:load />
       <main class="zima-main">
-        <AdminGate client:load />
+        <AdminGate client:only="preact" />
         <header class="page-head reveal">
-          <h1>{heading}</h1>
-          {sub && <p class="page-sub">{sub}</p>}
+          <h1 data-fr={headingFr}>{heading}</h1>
+          {sub && <p class="page-sub" data-fr={subFr}>{sub}</p>}
         </header>
         <div class="page-content">
           <slot />
         </div>
       </main>
     </div>
+    <script is:inline>
+      // Language: saved choice, else browser language. Static page text switches to French here;
+      // the Preact islands read the same choice (src/lib/i18n.ts).
+      (function () {
+        var l = null;
+        try { l = localStorage.getItem("zt-lang"); } catch (e) {}
+        if (l !== "en" && l !== "fr") l = /^fr\b/i.test(navigator.language || "") ? "fr" : "en";
+        document.documentElement.lang = l;
+        if (l !== "fr") return;
+        document.querySelectorAll("[data-fr]").forEach(function (el) {
+          var v = el.getAttribute("data-fr");
+          if (v) el.textContent = v;
+        });
+        var tt = document.querySelector("title");
+        if (tt && tt.getAttribute("data-fr")) document.title = tt.getAttribute("data-fr");
+      })();
+    </script>
   </body>
 </html>

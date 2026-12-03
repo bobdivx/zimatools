@@ -1,4 +1,6 @@
+import { t } from "../lib/i18n";
 import { useState } from "preact/hooks";
+import { iconSources } from "../lib/appIcons";
 import { AppIcon, Collapse } from "./ui";
 
 export interface AppInfo {
@@ -36,7 +38,7 @@ function shortPort(ports: string) {
 /** Tuile d'app : titre + état ; les détails (image, ports, statut) s'ouvrent au clic. */
 export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
   const [open, setOpen] = useState(false);
-  const sub = app.running ? shortPort(app.ports) || "en cours" : "arrêtée";
+  const sub = app.running ? shortPort(app.ports) || t("running") : t("stopped");
   return (
     <div
       role="button"
@@ -53,32 +55,35 @@ export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
       }}
     >
       <div class="flex items-center gap-3">
-        <AppIcon title={app.title || app.name} icon={app.icon} />
+        <AppIcon title={app.title || app.name} sources={iconSources(app)} />
         <div class="min-w-0 flex-1">
-          <div class="app-title font-semibold leading-tight truncate">{app.title || app.name}</div>
-          <div class="text-xs muted mt-1 flex items-center gap-1.5">
+          <div class="app-title font-semibold leading-tight">{app.title || app.name}</div>
+          <div class="app-meta text-xs muted mt-1">
             <span class={`dot ${app.running ? "ok" : ""}`} />
-            <span class="num truncate">{sub}</span>
+            <span class="num">{sub}</span>
             {app.gpu && <span class="chip accent !py-0 !px-1.5 !text-[0.65rem]">GPU</span>}
-            {holder && <span class="chip warn !py-0 !px-1.5 !text-[0.65rem]">utilise</span>}
-            {updateHint === "updated" && <span class="chip ok !py-0 !px-1.5 !text-[0.65rem]">mise à jour</span>}
-            {updateHint === "error" && <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]">erreur</span>}
+            {holder && <span class="chip warn !py-0 !px-1.5 !text-[0.65rem]">{t("using")}</span>}
+            {updateHint === "updated" && <span class="chip ok !py-0 !px-1.5 !text-[0.65rem]">{t("updated")}</span>}
+            {updateHint === "error" && <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]">{t("error")}</span>}
           </div>
         </div>
+        <svg class="app-chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </div>
       <Collapse open={open}>
         <dl class="kv">
-          <dt>Image</dt>
+          <dt>{t("Image")}</dt>
           <dd>{app.image || "—"}</dd>
           {app.ports && (
             <>
-              <dt>Ports</dt>
+              <dt>{t("Ports")}</dt>
               <dd>{app.ports}</dd>
             </>
           )}
-          <dt>État</dt>
+          <dt>{t("Status")}</dt>
           <dd>{app.status || app.state}</dd>
-          <dt>Nom</dt>
+          <dt>{t("Name")}</dt>
           <dd>{app.name}</dd>
         </dl>
       </Collapse>

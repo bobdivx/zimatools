@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /** Préfixe de la gateway ZimaOS quand l'UI est ouverte via http://<nas>:90/v2/zimatools (sinon ""). */
 export function pathPrefix() {
   if (typeof location === "undefined") return "";
@@ -21,7 +22,7 @@ export async function jsonFetch(path: string, init?: RequestInit) {
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
   });
-  if (res.status === 401) throw new Error("session admin requise");
+  if (res.status === 401) throw new Error(t("admin session required"));
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }
