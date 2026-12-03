@@ -71,7 +71,7 @@ export const CATEGORIES: Array<{ id: CategoryId; label: string }> = [
   { id: "apps", label: "Applications" },
   { id: "deploiements", label: "DevForge & Coolify" },
   { id: "runners", label: "Runners CI" },
-  { id: "systeme", label: "Système & build" },
+  { id: "systeme", label: "System & build" },
 ];
 
 export function categoryOf(app: IconApp): CategoryId {

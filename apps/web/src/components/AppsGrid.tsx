@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useMemo, useState } from "preact/hooks";
 import { jsonFetch } from "../lib/api";
 import { CATEGORIES, categoryOf, compareApps } from "../lib/appIcons";
@@ -54,10 +55,10 @@ export default function AppsGrid() {
   const sections: Array<{ key: string; label: string; apps: AppInfo[] }> =
     group === "state"
       ? [
-          { key: "run", label: "En cours", apps: running },
-          { key: "stop", label: "Arrêtées", apps: stopped },
+          { key: "run", label: t("Running"), apps: running },
+          { key: "stop", label: t("Stopped"), apps: stopped },
         ]
-      : CATEGORIES.map((c) => ({ key: c.id, label: c.label, apps: filtered.filter((a) => categoryOf(a) === c.id) }));
+      : CATEGORIES.map((c) => ({ key: c.id, label: t(c.label), apps: filtered.filter((a) => categoryOf(a) === c.id) }));
 
   const isHolder = (app: AppInfo) =>
     Boolean(leaseClient && (app.gpuClient === leaseClient || app.name === leaseClient));
@@ -86,12 +87,12 @@ export default function AppsGrid() {
 
       <div class="reveal grid gap-3" style={{ "--i": "1" } as any}>
         <div class="seg-scroll">
-          <div class="segmented" role="group" aria-label="Filtrer les applications">
+          <div class="segmented" role="group" aria-label={t("Filter applications")}>
             {(
               [
-                ["all", "Toutes", counts.all],
-                ["running", "En cours", counts.running],
-                ["stopped", "Arrêtées", counts.stopped],
+                ["all", t("All"), counts.all],
+                ["running", t("Running"), counts.running],
+                ["stopped", t("Stopped"), counts.stopped],
                 ["gpu", "GPU", counts.gpu],
               ] as const
             ).map(([id, label, n]) => (
@@ -106,14 +107,14 @@ export default function AppsGrid() {
           <input
             type="search"
             class="input input-bordered input-sm flex-1 min-w-[10rem] sm:flex-none sm:w-60 order-2 sm:order-1"
-            placeholder="Rechercher une app…"
-            aria-label="Rechercher une application"
+            placeholder={t("Search an app…")}
+            aria-label={t("Search an application")}
             value={query}
             onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
           />
-          <div class="segmented order-1 sm:order-2 sm:ml-auto" role="group" aria-label="Regrouper les applications">
-            <button type="button" aria-pressed={group === "state"} onClick={() => pickGroup("state")}>Par état</button>
-            <button type="button" aria-pressed={group === "category"} onClick={() => pickGroup("category")}>Par catégorie</button>
+          <div class="segmented order-1 sm:order-2 sm:ml-auto" role="group" aria-label={t("Group applications")}>
+            <button type="button" aria-pressed={group === "state"} onClick={() => pickGroup("state")}>{t("By state")}</button>
+            <button type="button" aria-pressed={group === "category"} onClick={() => pickGroup("category")}>{t("By category")}</button>
           </div>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function AppsGrid() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div class="card-z muted text-center fade-in">Aucune application ne correspond.</div>
+        <div class="card-z muted text-center fade-in">{t("No application matches.")}</div>
       ) : (
         <div class="grid gap-7">
           {sections

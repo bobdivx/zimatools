@@ -2,20 +2,22 @@ import type { AppInfo } from "./AppTile";
 import Gauge from "./Gauge";
 import LiveChart, { type Series } from "./LiveChart";
 import { AnimatedNumber, AppIcon, Dot, Skeleton } from "./ui";
+import { iconSources } from "../lib/appIcons";
+import { t } from "../lib/i18n";
 import { appForClient, type GpuSample, type Lease } from "../lib/gpu";
 
 const gib = (mib: number) => mib / 1024;
 
 const SERIES: Series[] = [
   { label: "VRAM", color: "#4da3ff", fill: true, get: (s) => (s.total > 0 ? (s.used / s.total) * 100 : null) },
-  { label: "Charge GPU", color: "#a78bfa", get: (s) => s.util },
+  { label: t("GPU load"), color: "#a78bfa", get: (s) => s.util },
 ];
 
 interface Props {
   status: any;
   apps: AppInfo[];
   samples: GpuSample[];
-  /** carte compacte (accueil) : max 3 éléments en file, graphe plus bas */
+  /** compact card (home): at most 3 queue items, shorter chart */
   compact?: boolean;
 }
 
@@ -42,8 +44,8 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
     return (
       <section class="card-z">
         <div class="kicker">GPU</div>
-        <p class="mt-2 text-lg font-semibold">Aucun GPU détecté</p>
-        <p class="muted text-sm mt-1">nvidia-smi ne répond pas sur cet hôte.</p>
+        <p class="mt-2 text-lg font-semibold">{t("No GPU detected")}</p>
+        <p class="muted text-sm mt-1">{t("nvidia-smi does not respond on this host.")}</p>
       </section>
     );
   }
@@ -63,10 +65,10 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
           <h2 class="text-xl font-semibold mt-1 truncate">{gpu.name}</h2>
         </div>
         <div class="flex items-center gap-2">
-          {status.stub && <span class="chip warn">simulé</span>}
+          {status.stub && <span class="chip warn">{t("simulated")}</span>}
           <span class={`chip ${busy ? "warn" : "ok"}`}>
             <Dot tone={busy ? "warn" : "ok"} pulse />
-            {busy ? "Occupé" : "Libre"}
+            {busy ? t("Busy") : t("Free")}
           </span>
         </div>
       </div>
@@ -76,18 +78,18 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
 
         <div class="grid gap-5 min-w-0">
           <div>
-            <div class="kicker mb-2.5">{busy ? "Utilise le GPU" : "Disponible"}</div>
+            <div class="kicker mb-2.5">{busy ? t("Using the GPU") : t("Available")}</div>
             {busy ? (
               <div class="grid gap-2.5">
                 {leases.slice(0, 3).map((l) => {
                   const app = appForClient(apps, l.client);
                   return (
                     <div class="flex items-center gap-3 min-w-0" key={l.id}>
-                      <AppIcon title={app?.title || l.client} icon={app?.icon} />
+                      <AppIcon title={app?.title || l.client} sources={iconSources(app ?? { name: l.client, image: "" })} />
                       <div class="min-w-0">
                         <div class="font-semibold leading-tight truncate">{app?.title || l.client}</div>
                         <div class="text-sm muted mt-0.5 num">
-                          {l.exclusive ? "exclusif" : `${l.vramMiB ?? 0} MiB réservés`} · priorité {l.priority ?? "—"}
+                          {l.exclusive ? t("exclusive") : t("{n} MiB reserved", { n: l.vramMiB ?? 0 })} · {t("priority")} {l.priority ?? "—"}
                         </div>
                       </div>
                     </div>
@@ -95,14 +97,14 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
                 })}
               </div>
             ) : (
-              <p class="text-[0.95rem]">Aucune application ne réserve le GPU.</p>
+              <p class="text-[0.95rem]">{t("No application is reserving the GPU.")}</p>
             )}
           </div>
 
           <div>
-            <div class="kicker mb-2">File d'attente</div>
+            <div class="kicker mb-2">{t("Queue")}</div>
             {queue.length === 0 ? (
-              <p class="text-sm muted">Personne n'attend.</p>
+              <p class="text-sm muted">{t("Nobody is waiting.")}</p>
             ) : (
               <div class="flex flex-wrap gap-2">
                 {queue.slice(0, compact ? 3 : 6).map((q: any, i: number) => (
@@ -117,21 +119,21 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
 
           <div class="stat-grid">
             <div class="stat">
-              <div class="kicker">Mémoire</div>
+              <div class="kicker">{t("Memory")}</div>
               <div class="v">
                 <AnimatedNumber value={gib(used)} decimals={1} />
-                <span class="u">/ {gib(total).toFixed(0)} Go</span>
+                <span class="u">/ {gib(total).toFixed(0)} {t("GB")}</span>
               </div>
             </div>
             <div class="stat">
-              <div class="kicker">Charge</div>
+              <div class="kicker">{t("Load")}</div>
               <div class="v">
                 <AnimatedNumber value={gpu.utilizationPercent} />
                 <span class="u">%</span>
               </div>
             </div>
             <div class="stat">
-              <div class="kicker">Temp.</div>
+              <div class="kicker">{t("Temp.")}</div>
               <div class="v">
                 <AnimatedNumber value={gpu.temperatureC} />
                 <span class="u">°C</span>
@@ -150,10 +152,10 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
             </span>
             <span>
               <i style={{ background: "#a78bfa" }} />
-              Charge GPU
+              {t("GPU load")}
             </span>
           </div>
-          <span class="text-xs muted">en direct</span>
+          <span class="text-xs muted">{t("live")}</span>
         </div>
         {samples.length > 1 ? (
           <LiveChart samples={samples} series={SERIES} yMax={100} unit="%" height={compact ? 140 : 170} />

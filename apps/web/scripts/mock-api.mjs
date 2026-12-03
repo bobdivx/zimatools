@@ -78,36 +78,125 @@ let wd = {
   webhookSecretSource: "stored",
 };
 
+// Same tool list as the real server (generated from mcpCategories()).
 const catalog = [
-  ["fichiers", "Fichiers", "Lecture et modification du stockage ZimaOS.", [
-    ["list_directory_zimaos", "Liste fichiers et dossiers d'un chemin ZimaOS."],
-    ["read_file_from_zimaos", "Lit le contenu complet d'un fichier sur le NAS."],
-    ["write_file_zimaos", "Écrit ou crée un fichier sur ZimaOS."],
-    ["edit_file_zimaos", "Modifie un fichier existant (remplacement ciblé)."],
-    ["search_file_zimaos", "Recherche un fichier par nom."],
-    ["get_file_info_zimaos", "Métadonnées d'un fichier : taille, type, dates."],
-    ["create_directory_zimaos", "Crée un dossier."],
-    ["move_files_zimaos", "Déplace ou renomme des fichiers."],
-  ]],
-  ["docker", "Docker", "Conteneurs de l'hôte via docker.sock.", [
-    ["list_docker_containers", "Liste les conteneurs."],
-    ["get_docker_container_info", "Détail d'un conteneur."],
-    ["get_docker_container_logs", "Dernières lignes de logs."],
-    ["start_docker_container", "Démarre un conteneur."],
-    ["stop_docker_container", "Arrête un conteneur."],
-    ["restart_docker_container", "Redémarre un conteneur."],
-  ]],
-  ["gpu", "GPU", "Arbitre VRAM : bail exclusif ou partagé, file d'attente.", [
-    ["gpu_status", "État nvidia-smi + baux + file."],
-    ["gpu_acquire", "Demande le GPU (ou se met en file)."],
-    ["gpu_release", "Libère un bail."],
-    ["gpu_queue_list", "Liste la file d'attente."],
-    ["gpu_set_priority", "Change la priorité d'un client."],
-  ]],
-].map(([id, title, description, tools]) => ({
-  id, title, description,
-  tools: tools.map(([name, summary]) => ({ name, summary, enabled: true })),
-}));
+ {
+  "id": "fichiers",
+  "title": "Files",
+  "description": "Read and modify ZimaOS storage through the files API.",
+  "tools": [
+   {
+    "name": "list_directory_zimaos",
+    "summary": "Lists files and folders of a ZimaOS path, prefixed [FILE] / [DIR].",
+    "enabled": true
+   },
+   {
+    "name": "read_file_from_zimaos",
+    "summary": "Reads the full content of a file on the NAS.",
+    "enabled": true
+   },
+   {
+    "name": "write_file_zimaos",
+    "summary": "Writes or creates a file on ZimaOS.",
+    "enabled": true
+   },
+   {
+    "name": "edit_file_zimaos",
+    "summary": "Edits an existing file (targeted replacement).",
+    "enabled": true
+   },
+   {
+    "name": "search_file_zimaos",
+    "summary": "Searches for a file by name in the ZimaOS tree.",
+    "enabled": true
+   },
+   {
+    "name": "get_file_info_zimaos",
+    "summary": "File metadata: size, type, dates.",
+    "enabled": true
+   },
+   {
+    "name": "create_directory_zimaos",
+    "summary": "Creates a folder on ZimaOS.",
+    "enabled": true
+   },
+   {
+    "name": "list_allowed_directories_zimaos",
+    "summary": "ZimaOS paths the file tools can access.",
+    "enabled": true
+   }
+  ]
+ },
+ {
+  "id": "docker",
+  "title": "Docker",
+  "description": "Inventory and lifecycle of ZimaOS containers (via docker.sock or SSH).",
+  "tools": [
+   {
+    "name": "list_docker_containers_zimaos",
+    "summary": "Lists all containers (id, name, image, state, ports).",
+    "enabled": true
+   },
+   {
+    "name": "start_docker_container_zimaos",
+    "summary": "Starts a container identified by name or id.",
+    "enabled": true
+   },
+   {
+    "name": "stop_docker_container_zimaos",
+    "summary": "Stops a container. Do not use on ollama / popcornn-server.",
+    "enabled": true
+   },
+   {
+    "name": "restart_docker_container_zimaos",
+    "summary": "Restarts a container without removing it.",
+    "enabled": true
+   },
+   {
+    "name": "get_docker_container_logs_zimaos",
+    "summary": "Last log lines of a container.",
+    "enabled": true
+   },
+   {
+    "name": "get_docker_container_info_zimaos",
+    "summary": "Detailed inspect of a container (image, networks, mounts).",
+    "enabled": true
+   }
+  ]
+ },
+ {
+  "id": "gpu",
+  "title": "GPU",
+  "description": "VRAM arbiter: exclusive (popcorn) or shared reservations, wait/SSE, priority preemption.",
+  "tools": [
+   {
+    "name": "gpu.status",
+    "summary": "nvidia-smi (or stub), leases/reservations, free VRAM, queue and priorities.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.acquire",
+    "summary": "Requests a lease (exclusive or shared vramMiB). wait=true blocks until granted. A higher priority preempts.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.release",
+    "summary": "Releases a lease/reservation and promotes the queue if enough VRAM is free.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.queue_list",
+    "summary": "Leases/reservations and queue, without querying nvidia-smi.",
+    "enabled": true
+   },
+   {
+    "name": "gpu.set_priority",
+    "summary": "Sets a client's priority (default popcorn 100, ollama 50, agents 25).",
+    "enabled": true
+   }
+  ]
+ }
+];
 
 let t0 = Date.now();
 function gpuStatus() {

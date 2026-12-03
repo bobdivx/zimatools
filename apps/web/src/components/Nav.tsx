@@ -1,3 +1,6 @@
+import { t } from "../lib/i18n";
+import LangSwitch from "./LangSwitch";
+
 interface Props {
   pathname?: string;
 }
@@ -5,7 +8,7 @@ interface Props {
 const items = [
   {
     href: "/",
-    label: "Accueil",
+    label: "Home",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8.5Z" />
@@ -64,11 +67,12 @@ export default function Nav({ pathname = "/" }: Props) {
           return (
             <a href={item.href} class={active ? "active" : ""} aria-current={active ? "page" : undefined}>
               {item.icon}
-              {item.label}
+              {t(item.label)}
             </a>
           );
         })}
       </nav>
+      <LangSwitch />
     </aside>
   );
 }

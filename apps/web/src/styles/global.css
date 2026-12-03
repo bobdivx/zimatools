@@ -1027,3 +1027,42 @@ html[data-auth="unconfigured"] .page-head {
 .mono-wrap {
   overflow-wrap: anywhere;
 }
+
+/* ───────────────────────── Language switch ───────────────────────── */
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: #fff;
+}
+.zima-sidebar .lang-switch {
+  margin-top: auto;
+  align-self: flex-start;
+  margin-left: 4px;
+}
+.zima-brand-bar .lang-switch {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .zima-sidebar .lang-switch {
+    display: none;
+  }
+}

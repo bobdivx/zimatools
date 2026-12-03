@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useState } from "preact/hooks";
 import { iconSources } from "../lib/appIcons";
 import { AppIcon, Collapse } from "./ui";
@@ -37,7 +38,7 @@ function shortPort(ports: string) {
 /** Tuile d'app : titre + état ; les détails (image, ports, statut) s'ouvrent au clic. */
 export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
   const [open, setOpen] = useState(false);
-  const sub = app.running ? shortPort(app.ports) || "en cours" : "arrêtée";
+  const sub = app.running ? shortPort(app.ports) || t("running") : t("stopped");
   return (
     <div
       role="button"
@@ -61,9 +62,9 @@ export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
             <span class={`dot ${app.running ? "ok" : ""}`} />
             <span class="num">{sub}</span>
             {app.gpu && <span class="chip accent !py-0 !px-1.5 !text-[0.65rem]">GPU</span>}
-            {holder && <span class="chip warn !py-0 !px-1.5 !text-[0.65rem]">utilise</span>}
-            {updateHint === "updated" && <span class="chip ok !py-0 !px-1.5 !text-[0.65rem]">mise à jour</span>}
-            {updateHint === "error" && <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]">erreur</span>}
+            {holder && <span class="chip warn !py-0 !px-1.5 !text-[0.65rem]">{t("using")}</span>}
+            {updateHint === "updated" && <span class="chip ok !py-0 !px-1.5 !text-[0.65rem]">{t("updated")}</span>}
+            {updateHint === "error" && <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]">{t("error")}</span>}
           </div>
         </div>
         <svg class="app-chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -72,17 +73,17 @@ export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
       </div>
       <Collapse open={open}>
         <dl class="kv">
-          <dt>Image</dt>
+          <dt>{t("Image")}</dt>
           <dd>{app.image || "—"}</dd>
           {app.ports && (
             <>
-              <dt>Ports</dt>
+              <dt>{t("Ports")}</dt>
               <dd>{app.ports}</dd>
             </>
           )}
-          <dt>État</dt>
+          <dt>{t("Status")}</dt>
           <dd>{app.status || app.state}</dd>
-          <dt>Nom</dt>
+          <dt>{t("Name")}</dt>
           <dd>{app.name}</dd>
         </dl>
       </Collapse>

@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useState } from "preact/hooks";
 import { apiBase } from "../lib/api";
 
@@ -82,16 +83,16 @@ export default function AdminGate() {
         body: JSON.stringify({ password }),
       });
       if (res.status === 429) {
-        setError("Trop de tentatives. Réessaie dans quelques minutes.");
+        setError(t("Too many attempts. Try again in a few minutes."));
         return;
       }
       if (!res.ok) {
-        setError("Mot de passe incorrect.");
+        setError(t("Wrong password."));
         return;
       }
       location.reload();
     } catch {
-      setError("API injoignable.");
+      setError(t("API unreachable."));
     } finally {
       setBusy(false);
     }
@@ -111,11 +112,11 @@ export default function AdminGate() {
 
   if (phase === "in") {
     return (
-      <button type="button" class="logout-btn fade-in" onClick={logout} title="Se déconnecter">
+      <button type="button" class="logout-btn fade-in" onClick={logout} title={t("Sign out")}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
         </svg>
-        <span>Déconnexion</span>
+        <span>{t("Sign out")}</span>
       </button>
     );
   }
@@ -128,16 +129,16 @@ export default function AdminGate() {
           <circle cx="12" cy="12" r="2.4" fill="#fff" />
         </svg>
       </div>
-      <h2 class="text-xl font-semibold">Connexion</h2>
+      <h2 class="text-xl font-semibold">{t("Login")}</h2>
       <p class="text-sm muted mt-2">
-        Docker, les apps et le GPU demandent le mot de passe admin (le même que pour autoriser un client MCP).
+        {t("Docker, apps and the GPU need the admin password (the same one used to authorize an MCP client).")}
       </p>
       {phase === "unconfigured" && (
-        <div class="banner mt-4">ZIMATOOLS_ADMIN_PASSWORD n'est pas défini : le tableau de bord ne peut pas s'ouvrir.</div>
+        <div class="banner mt-4">{t("ZIMATOOLS_ADMIN_PASSWORD is not set: the dashboard cannot open.")}</div>
       )}
       {phase === "out" && (
         <label class="block mt-5">
-          <span class="text-sm muted mb-1.5 block">Mot de passe admin</span>
+          <span class="text-sm muted mb-1.5 block">{t("Admin password")}</span>
           <input
             class="input input-bordered w-full"
             type="password"
@@ -152,7 +153,7 @@ export default function AdminGate() {
       {error && <p class="text-error text-sm mt-3">{error}</p>}
       {phase === "out" && (
         <button class="btn btn-primary w-full mt-5" type="submit" disabled={busy}>
-          {busy ? <span class="loading loading-spinner loading-sm" /> : "Se connecter"}
+          {busy ? <span class="loading loading-spinner loading-sm" /> : t("Sign in")}
         </button>
       )}
     </form>

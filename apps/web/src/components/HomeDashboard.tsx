@@ -1,4 +1,5 @@
 import { iconSources } from "../lib/appIcons";
+import { t } from "../lib/i18n";
 import { useState } from "preact/hooks";
 import { href, jsonFetch } from "../lib/api";
 import { useGpu } from "../lib/gpu";
@@ -40,9 +41,9 @@ export default function HomeDashboard() {
       <div class="grid gap-5 md:grid-cols-2">
         <section class="card-z reveal" style={{ "--i": "1" } as any}>
           <div class="flex items-center justify-between">
-            <div class="kicker">Applications</div>
+            <div class="kicker">{t("Applications")}</div>
             <a href={href("/apps")} class="link-arrow">
-              Voir tout <span aria-hidden="true">→</span>
+              {t("View all")} <span aria-hidden="true">→</span>
             </a>
           </div>
           {appsMeta ? (
@@ -51,7 +52,7 @@ export default function HomeDashboard() {
                 <span class="text-4xl font-semibold">
                   <AnimatedNumber value={running.length} />
                 </span>
-                <span class="muted">en cours sur {apps.length}</span>
+                <span class="muted">{t("running of {n}", { n: apps.length })}</span>
               </div>
               <div class="mt-4 flex items-center gap-3">
                 <div class="avatars">
@@ -61,7 +62,7 @@ export default function HomeDashboard() {
                 </div>
                 {running.length > 7 && <span class="text-sm muted num">+{running.length - 7}</span>}
               </div>
-              {appsMeta.ok === false && <p class="text-xs muted mt-3">{appsMeta.error || "Docker indisponible"}</p>}
+              {appsMeta.ok === false && <p class="text-xs muted mt-3">{appsMeta.error || t("Docker unavailable")}</p>}
             </>
           ) : (
             <div class="mt-3 grid gap-3">
@@ -73,17 +74,17 @@ export default function HomeDashboard() {
 
         <section class="card-z reveal" style={{ "--i": "2" } as any}>
           <div class="flex items-center justify-between">
-            <div class="kicker">Serveur MCP</div>
+            <div class="kicker">{t("MCP server")}</div>
             <a href={href("/mcp")} class="link-arrow">
-              Configurer <span aria-hidden="true">→</span>
+              {t("Configure")} <span aria-hidden="true">→</span>
             </a>
           </div>
           {mcpLoaded ? (
             <>
               <div class="mt-3 flex items-center gap-3">
                 <Dot tone={mcpUp ? "ok" : "bad"} pulse={mcpUp} />
-                <span class="text-2xl font-semibold">{mcpUp ? "En ligne" : "Hors ligne"}</span>
-                {toolCount > 0 && <span class="muted text-sm">· {toolCount} outils</span>}
+                <span class="text-2xl font-semibold">{mcpUp ? t("Online") : t("Offline")}</span>
+                {toolCount > 0 && <span class="muted text-sm">· {t("{n} tools", { n: toolCount })}</span>}
               </div>
               <div class="url-pill mt-4">
                 <code title={mcpUrl}>{mcpUrl || "…"}</code>
