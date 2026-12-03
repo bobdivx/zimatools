@@ -14,6 +14,12 @@ One GPU, shared fairly between your media server, Ollama and your AI agents — 
   <img src="https://img.shields.io/badge/package-native_sysext_module-22c55e" alt="native module" />
 </p>
 
+<p align="center">
+  <a href="https://cursor.com/install-mcp?name=zimatools&config=eyJ1cmwiOiJodHRwOi8vemltYW9zLmxvY2FsOjg0ODQvbWNwIn0="><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="28" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=zimatools&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2Fzimaos.local%3A8484%2Fmcp%22%7D"><img src="https://img.shields.io/badge/VS_Code-Install_ZimaTools-0098FF?logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28" /></a>
+  <a href="docs/connectors.md"><img src="https://img.shields.io/badge/Works_with-Grok_·_Claude_·_Codex_·_Cursor-8b5cf6" alt="Works with Grok, Claude, Codex, Cursor" height="28" /></a>
+</p>
+
 ---
 
 ## Why ZimaTools?
@@ -51,6 +57,8 @@ The script downloads the latest module release, checks its SHA-256, installs it 
 Prefer Docker / CasaOS? The original compose install still works: see [docs/docker-install.md](docs/docker-install.md).
 
 ## Connect your AI (MCP)
+
+One-click and copy-paste setup for **Grok / Grok Bot, Grok Build, Claude (Code, Desktop, claude.ai), Cursor, VS Code, Codex** and any MCP client: **[docs/connectors.md](docs/connectors.md)**. The badges above install the default LAN address `http://zimaos.local:8484/mcp`; change it in the client if your NAS has another name.
 
 ZimaTools speaks MCP over **Streamable HTTP** at `/mcp`. Two ways to authenticate:
 

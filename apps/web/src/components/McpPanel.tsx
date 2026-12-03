@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { href, jsonFetch } from "../lib/api";
 import { usePolling } from "../lib/motion";
+import ConnectClients from "./ConnectClients";
 import { Chevron, Collapse, CopyButton, Disclosure, Dot, ErrorBanner, Skeleton } from "./ui";
 
 type Tab = "grok" | "cursor";
@@ -187,6 +188,8 @@ export default function McpPanel() {
           </div>
         )}
       </section>
+
+      <ConnectClients mcpUrl={mcpUrl} publicBaseUrl={data?.oauth?.publicBaseUrl} />
 
       <div class="flex items-baseline justify-between mt-2 reveal" style={{ "--i": "2" } as any}>
         <h2 class="text-lg font-semibold">Outils disponibles</h2>

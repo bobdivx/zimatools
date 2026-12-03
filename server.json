@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bobdivx/zimatools",
+  "title": "ZimaTools",
+  "description": "Self-hosted MCP server for ZimaOS NAS: files, Docker and a fair-share GPU arbiter. 19 tools.",
+  "repository": {
+    "url": "https://github.com/bobdivx/zimatools",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/bobdivx/zimatools",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{nas_host}/mcp",
+      "variables": {
+        "nas_host": {
+          "description": "Host and port of your own ZimaTools instance, e.g. zimatools.example.com. Publish your NAS over HTTPS with your own tunnel or reverse proxy (see docs/connectors.md); LAN-only setups use the manual configs instead.",
+          "isRequired": true,
+          "default": "zimatools.example.com"
+        }
+      },
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional on OAuth-capable clients. Otherwise \"Bearer <ZIMATOOLS_MCP_TOKEN>\" from /DATA/AppData/zimatools/secrets.env.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
