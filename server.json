@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/bobdivx/zimatools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "remotes": [
     {
       "type": "streamable-http",
