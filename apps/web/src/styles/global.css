@@ -784,6 +784,23 @@ h3 {
   }
 }
 
+
+/* ───────────────────────── Home storage alerts ───────────────────────── */
+.storage-alert {
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.storage-alert-warn {
+  background: rgba(245, 176, 66, 0.1);
+  border: 1px solid rgba(245, 176, 66, 0.32);
+  color: #fde68a;
+}
+.storage-alert-bad {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
 .banner {
   border-radius: 16px;
   padding: 11px 16px;

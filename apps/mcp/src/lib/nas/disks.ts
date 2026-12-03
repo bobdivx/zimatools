@@ -59,6 +59,7 @@ export interface SmartSummary {
     reportedUncorrect: number | null;
     udmaCrcErrors: number | null;
     failingNow: string[];
+    failingAttributes: Array<{ id: number; name: string; value: number | null; threshold: number | null; raw: number | null }>;
     failedInPast: string[];
     errorLogCount: number | null;
   };
@@ -302,6 +303,13 @@ export function parseSmartctlJson(device: string, text: string, opts: { withAttr
       reportedUncorrect: ataRaw(table, [187]),
       udmaCrcErrors: ataRaw(table, [199]),
       failingNow: table.filter(attributeAtOrBelowThreshold).map((a) => String(a.name)),
+      failingAttributes: table.filter(attributeAtOrBelowThreshold).map((a) => ({
+        id: Number(a.id),
+        name: String(a.name),
+        value: num(a.value),
+        threshold: num(a.thresh),
+        raw: ataRaw([a], [Number(a.id)]),
+      })),
       failedInPast: table.filter((a) => a?.when_failed === "past").map((a) => String(a.name)),
       errorLogCount: num(j.ata_smart_error_log?.summary?.count ?? j.ata_smart_error_log?.extended?.count),
     };

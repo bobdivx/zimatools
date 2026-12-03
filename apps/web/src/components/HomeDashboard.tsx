@@ -5,6 +5,7 @@ import { href, jsonFetch } from "../lib/api";
 import { useGpu } from "../lib/gpu";
 import { usePolling } from "../lib/motion";
 import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
+import StorageAlerts from "./StorageAlerts";
 import { AnimatedNumber, AppIcon, CopyButton, Dot, ErrorBanner, Skeleton } from "./ui";
 
 export default function HomeDashboard() {
@@ -34,7 +35,9 @@ export default function HomeDashboard() {
     <div class="grid gap-5">
       <ErrorBanner error={error} />
 
-      <div class="reveal" style={{ "--i": "0" } as any}>
+      <StorageAlerts />
+
+      <div class="reveal" style={{ "--i": "1" } as any}>
         {status ? <GpuHero status={status} apps={apps} samples={samples} compact /> : <GpuHeroSkeleton />}
       </div>
 
