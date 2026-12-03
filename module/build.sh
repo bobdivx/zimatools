@@ -74,7 +74,7 @@ JSON
 
 # 6) vérifications minimales de structure
 for f in usr/lib/extension-release.d/extension-release.$NAME usr/share/casaos/modules/$NAME.json \
-         usr/bin/$NAME usr/lib/systemd/system/$NAME.service usr/lib/$NAME/bin/node; do
+         usr/bin/$NAME usr/lib/systemd/system/$NAME.service usr/lib/$NAME/bin/node usr/lib/$NAME/zimatools-update.sh; do
   [ -e "$STAGE/$f" ] || { echo "manque dans l'image : $f" >&2; exit 1; }
 done
 node -e "JSON.parse(require('fs').readFileSync('$STAGE/usr/share/casaos/modules/$NAME.json','utf8'))"

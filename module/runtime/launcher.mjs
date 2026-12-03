@@ -40,6 +40,7 @@ export function parseEnvFile(text) {
 }
 
 const DEFAULTS = {
+  ZIMATOOLS_ROOT: HERE, // racine du module (VERSION.json, script de mise à jour)
   ZIMATOOLS_RUNTIME: "zimaos-module",
   ZIMATOOLS_DATA_DIR: "/DATA/AppData/zimatools",
   ZIMATOOLS_DOCKER_MODE: "sock", // "auto" ou "ssh" pour réactiver le chemin SSH (ZIMAOS_SSH_PASSWORD)

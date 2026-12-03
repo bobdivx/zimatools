@@ -3,12 +3,13 @@ import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { startHttpApi } from "./httpApi.js";
 import { startConnector } from "./oauth/app.js";
+import { APP_VERSION } from "./lib/version.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const name = "zimatools";
-const version = "0.1.0";
+const version = APP_VERSION;
 
 if (!process.env.ZIMAOS_API_BASE) {
   console.warn("[zimatools] ZIMAOS_API_BASE non defini — outils fichiers ZimaOS indisponibles.");

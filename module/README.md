@@ -187,3 +187,10 @@ dans `zimatools.env`, et `port` dans le lanceur de tuile).
 | Installation/désinstallation | `zpkg install` / `zpkg uninstall` |
 | Template Agent App Hana | non fait (pas de spec) |
 | arm64 | `ARCH=arm64 module/build.sh` possible, non testé |
+
+## Mise à jour depuis le serveur MCP
+
+Outils `zimatools.update_check` / `zimatools.update_apply` : voir [`docs/self-update.md`](../docs/self-update.md)
+(job détaché `systemd-run`, sauvegarde, SHA-256, retour arrière automatique). **Piège zpkg** : toute image passée à
+`zpkg install` doit s'appeler `zimatools.raw` — le nom du module est déduit du nom du fichier
+(`zimatools-0.1.0.raw` ⇒ « module not pass validate »).
