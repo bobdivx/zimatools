@@ -245,6 +245,14 @@ function ataRaw(table: any[], ids: number[]): number | null {
 
 const USB_BRIDGE_MSG = /(Unknown USB bridge|specify device type with the -d option|Unable to detect device type)/i;
 
+/** Normalized value at or below its threshold (thresh 0 = "no threshold"), or WHEN_FAILED=now. */
+export function attributeAtOrBelowThreshold(a: { when_failed?: unknown; value?: unknown; thresh?: unknown }): boolean {
+  if (a?.when_failed === "now") return true;
+  const value = num(a?.value);
+  const thresh = num(a?.thresh);
+  return value != null && thresh != null && thresh > 0 && value <= thresh;
+}
+
 /** `smartctl -a -j` → summary. Accepts the raw stdout (JSON) of smartctl 7.x. */
 export function parseSmartctlJson(device: string, text: string, opts: { withAttributes?: boolean } = {}): SmartSummary {
   let j: any;
@@ -293,7 +301,7 @@ export function parseSmartctlJson(device: string, text: string, opts: { withAttr
       offlineUncorrectable: ataRaw(table, [198]),
       reportedUncorrect: ataRaw(table, [187]),
       udmaCrcErrors: ataRaw(table, [199]),
-      failingNow: table.filter((a) => a?.when_failed === "now").map((a) => String(a.name)),
+      failingNow: table.filter(attributeAtOrBelowThreshold).map((a) => String(a.name)),
       failedInPast: table.filter((a) => a?.when_failed === "past").map((a) => String(a.name)),
       errorLogCount: num(j.ata_smart_error_log?.summary?.count ?? j.ata_smart_error_log?.extended?.count),
     };
@@ -548,6 +556,63 @@ export function thresholdsFromEnv(env: NodeJS.ProcessEnv = process.env): AlertTh
   return t;
 }
 
+export type DiskHealthStatus = "ok" | "warning" | "failing" | "unknown" | "standby";
+
+export function diskHealthStatus(smart: SmartSummary | null | undefined): DiskHealthStatus {
+  if (!smart) return "unknown";
+  if (smart.skipped === "standby") return "standby";
+  if (!smart.available) return "unknown";
+  const a = smart.ata;
+  const failingAttr = Boolean(a?.failingNow.length);
+  const exitFailing =
+    smart.exitFlags.includes(EXIT_FLAGS[3]) || // DISK FAILING
+    smart.exitFlags.includes(EXIT_FLAGS[4]); // prefail attribute at or below threshold
+  const nvmeFailing =
+    Boolean(smart.nvme?.criticalWarning) ||
+    (smart.nvme?.availableSpare != null &&
+      smart.nvme.availableSpareThreshold != null &&
+      smart.nvme.availableSpare <= smart.nvme.availableSpareThreshold);
+  // Overall SMART "passed" can still be true for an old-age attribute at threshold (e.g. End-to-End_Error).
+  if (smart.passed === false || failingAttr || exitFailing || nvmeFailing) return "failing";
+  const badSectors =
+    (a?.reallocated ?? 0) > 0 || (a?.pending ?? 0) > 0 || (a?.offlineUncorrectable ?? 0) > 0;
+  if (badSectors || Boolean(smart.nvme?.mediaErrors)) return "warning";
+  return "ok";
+}
+
+export interface MemberRisk {
+  device: string;
+  status: "failing" | "warning";
+  reason: string;
+}
+
+/** RAID members whose SMART status is failing or has bad sectors. */
+export function raidMemberRisks(
+  arr: { members: RaidMember[]; level?: string | null },
+  disks: Array<{ disk: Pick<BlockDisk, "name" | "path">; smart: SmartSummary | null }>,
+): MemberRisk[] {
+  const out: MemberRisk[] = [];
+  for (const m of arr.members) {
+    const row = disks.find((d) => d.disk.name === m.device || d.disk.path === `/dev/${m.device}` || d.disk.path === m.device);
+    const st = diskHealthStatus(row?.smart ?? null);
+    if (st !== "failing" && st !== "warning") continue;
+    const a = row?.smart?.ata;
+    let reason = "";
+    if (a?.failingNow.length) reason = a.failingNow.join(", ");
+    else if (st === "failing" && row?.smart?.passed === false) reason = "SMART overall health FAILING";
+    else {
+      const bits: string[] = [];
+      if ((a?.reallocated ?? 0) > 0) bits.push(`${a!.reallocated} reallocated`);
+      if ((a?.pending ?? 0) > 0) bits.push(`${a!.pending} pending`);
+      if ((a?.offlineUncorrectable ?? 0) > 0) bits.push(`${a!.offlineUncorrectable} uncorrectable`);
+      if (row?.smart?.nvme?.mediaErrors) bits.push(`${row.smart.nvme.mediaErrors} media errors`);
+      reason = bits.join(", ") || "bad sectors";
+    }
+    out.push({ device: m.device, status: st, reason });
+  }
+  return out;
+}
+
 export function evaluateAlerts(
   input: { disks: Array<{ disk: BlockDisk; smart: SmartSummary | null }>; arrays: RaidArray[]; mounts: MountUsage[] },
   t: AlertThresholds = DEFAULT_THRESHOLDS,
@@ -616,6 +681,19 @@ export function evaluateAlerts(
       const pct = p.percent != null ? ` ${p.percent}%` : p.pending ? ` (${p.pending})` : "";
       const eta = p.finishMinutes != null ? `, ~${Math.round(p.finishMinutes)} min left` : "";
       push({ severity: p.action === "check" ? "info" : "warning", kind: "raid", target, message: `${p.action}${pct}${eta}` });
+    }
+    const risks = raidMemberRisks(arr, input.disks);
+    if (risks.length) {
+      const noRedundancy = /^(raid0|linear)$/i.test(arr.level || "");
+      const failing = risks.some((r) => r.status === "failing");
+      const names = risks.map((r) => (r.reason ? `${r.device} (${r.reason})` : r.device)).join(", ");
+      const extra = noRedundancy ? " — this array has no redundancy" : "";
+      push({
+        severity: failing || noRedundancy ? "critical" : "warning",
+        kind: "raid",
+        target,
+        message: `Member(s) at risk: ${names}${extra}`,
+      });
     }
   }
 

@@ -15,6 +15,7 @@ type Disk = {
   raid: string | null;
   mountpoints: string[];
   power: "active/idle" | "standby" | "sleeping" | "unknown";
+  status: "ok" | "warning" | "failing" | "unknown" | "standby";
   smart: null | {
     available: boolean;
     skipped?: string;
@@ -25,8 +26,10 @@ type Disk = {
     serial: string | null;
     reallocated: number | null;
     pending: number | null;
+    offlineUncorrectable: number | null;
     nvmeWearPercent: number | null;
     nvmeSparePercent: number | null;
+    failingNow?: string[];
     exitFlags: string[];
   };
 };
@@ -36,6 +39,7 @@ type RaidArray = {
   active: boolean;
   state: string;
   degraded: boolean;
+  atRisk?: Array<{ device: string; status: "failing" | "warning"; reason: string }>;
   members: Array<{ device: string; role: number | null; faulty: boolean; spare: boolean }>;
   expected: number | null;
   working: number | null;
@@ -70,8 +74,14 @@ function smartChip(d: Disk) {
   if (!s) return null;
   if (!s.available && s.skipped) return <span class="chip">{t("Sleeping — not woken")}</span>;
   if (!s.available) return <span class="chip" title={s.reason}>{t("No SMART")}</span>;
-  if (s.passed === false) return <span class="chip bad">{t("SMART failing")}</span>;
-  if ((s.reallocated ?? 0) > 0 || (s.pending ?? 0) > 0) return <span class="chip warn">{t("Bad sectors")}</span>;
+  const failing = d.status === "failing" || s.passed === false || Boolean(s.failingNow?.length);
+  if (failing) {
+    const why = s.failingNow?.length ? s.failingNow.join(", ") : t("SMART failing");
+    return <span class="chip bad" title={why}>{t("Failing")}</span>;
+  }
+  if (d.status === "warning" || (s.reallocated ?? 0) > 0 || (s.pending ?? 0) > 0 || (s.offlineUncorrectable ?? 0) > 0) {
+    return <span class="chip warn">{t("Bad sectors")}</span>;
+  }
   return <span class="chip ok">{t("Healthy")}</span>;
 }
 
@@ -80,7 +90,14 @@ function DiskCard({ d, alerts }: { d: Disk; alerts: Alert[] }) {
   const s = d.smart;
   const name = d.device.replace("/dev/", "");
   const mine = alerts.filter((a) => a.target === name && a.severity !== "info");
-  const tone = mine.some((a) => a.severity === "critical") ? "bad" : mine.length ? "warn" : s?.available ? "ok" : "";
+  const tone =
+    d.status === "failing" || mine.some((a) => a.severity === "critical")
+      ? "bad"
+      : d.status === "warning" || mine.length
+        ? "warn"
+        : s?.available
+          ? "ok"
+          : "";
   return (
     <div class="card-z !p-4" role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen((v) => !v)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen((v) => !v))}>
       <div class="flex items-start gap-3">
@@ -217,12 +234,26 @@ export default function DisksPanel() {
                   <span class="ml-auto text-xs muted">{bytes(a.sizeBytes)}</span>
                 </div>
                 <div class="text-sm mt-2">{a.degraded ? t("Degraded — {n} member(s) missing", { n: a.missing || a.members.filter((m) => m.faulty).length }) : !a.active ? t("Inactive") : a.state}</div>
+                {!!a.atRisk?.length && (
+                  <div class="text-sm mt-2">
+                    {a.atRisk.map((r) => (
+                      <div key={r.device} class="flex items-center gap-2">
+                        <span class={`chip ${r.status === "failing" ? "bad" : "warn"}`}>{t("Member at risk")}</span>
+                        <span class="font-medium">{r.device}</span>
+                        <span class="muted">{r.reason}</span>
+                      </div>
+                    ))}
+                    {/^(raid0|linear)$/i.test(a.level || "") && <p class="text-xs muted mt-1">{t("This array has no redundancy.")}</p>}
+                  </div>
+                )}
                 <div class="flex flex-wrap gap-1.5 mt-2">
-                  {a.members.map((m) => (
-                    <span key={m.device} class={`chip !text-[0.7rem] ${m.faulty ? "bad" : m.spare ? "accent" : ""}`}>
-                      {m.device}{m.faulty ? " (F)" : m.spare ? " (S)" : ""}
+                  {a.members.map((m) => {
+                    const risk = a.atRisk?.find((r) => r.device === m.device);
+                    return (
+                    <span key={m.device} class={`chip !text-[0.7rem] ${m.faulty || risk?.status === "failing" ? "bad" : risk ? "warn" : m.spare ? "accent" : ""}`}>
+                      {m.device}{m.faulty ? " (F)" : m.spare ? " (S)" : risk ? " !" : ""}
                     </span>
-                  ))}
+                  );})}
                   {Array.from({ length: a.missing }).map((_, i) => (
                     <span key={`miss${i}`} class="chip bad !text-[0.7rem]">{t("missing")}</span>
                   ))}
