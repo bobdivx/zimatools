@@ -30,6 +30,8 @@ B="http://127.0.0.1:$PORT"
 J() { "$NODE" -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const o=JSON.parse(s);console.log(eval('o'+process.argv[1]))})" "$1"; }
 
 h="$(curl -fs "$B/health")" && ok "/health -> $h" || ko "/health"
+want="$(grep -o '"version" *: *"[^"]*"' "$T/root/usr/lib/zimatools/VERSION.json" | sed 's/.*: *"\(.*\)"/\1/')"
+echo "$h" | grep -q "\"version\":\"$want\"" && ok "/health.version = VERSION.json ($want)" || ko "/health.version != $want : $h"
 [ "$(echo "$h" | J .runtime)" = "zimaos-module" ] && ok "runtime=zimaos-module" || ko "runtime"
 [ "$(echo "$h" | J .dockerMode)" = "sock" ] && ok "dockerMode=sock (pas de SSH)" || ko "dockerMode"
 ui="$(curl -fs "$B/")"; echo "$ui" | grep -qi "<html" && ok "UI servie sur /" || ko "UI /"

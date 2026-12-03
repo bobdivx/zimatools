@@ -1,7 +1,8 @@
 import { isLoopbackHost } from "../oauth/policy.js";
+import { APP_VERSION } from "./version.js";
 import { loadRealTools, type RealTool } from "./toolRegistry.js";
 
-export type McpToolCategoryId = "fichiers" | "docker" | "gpu";
+export type McpToolCategoryId = "fichiers" | "docker" | "gpu" | "system";
 
 export interface McpToolInfo {
   name: string;
@@ -17,7 +18,8 @@ export interface McpToolCategory {
   tools: McpToolInfo[];
 }
 
-export const MCP_VERSION = "0.1.0";
+/** Version réelle (VERSION.json du module, sinon package.json) : voir lib/version.ts. */
+export const MCP_VERSION = APP_VERSION;
 
 /**
  * Métadonnées de présentation (titres, résumés lisibles). Elles ne décident PAS de la liste des
@@ -159,6 +161,25 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
       },
     ],
   },
+  {
+    id: "system",
+    title: "ZimaTools",
+    description: "Check for and apply updates of the ZimaTools ZimaOS module itself.",
+    tools: [
+      {
+        name: "zimatools.update_check",
+        className: "ZimatoolsUpdateCheck",
+        summary: "Installed version, latest module-v* release and last self-update result (read-only).",
+        enabled: true,
+      },
+      {
+        name: "zimatools.update_apply",
+        className: "ZimatoolsUpdateApply",
+        summary: "Downloads, verifies (SHA-256), backs up and installs a release; detached job with automatic rollback.",
+        enabled: true,
+      },
+    ],
+  },
 ];
 
 export function mcpUrlForHost(hostname: string, port: number, endpoint: string): string | null {
@@ -236,6 +257,7 @@ export async function probeMcpHttp(
 
 function categoryOf(name: string): McpToolCategoryId {
   if (name.startsWith("gpu.")) return "gpu";
+  if (name.startsWith("zimatools.")) return "system";
   if (name.includes("docker")) return "docker";
   return "fichiers";
 }
