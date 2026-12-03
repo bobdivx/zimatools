@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { jsonFetch } from "../lib/api";
+import { href, jsonFetch } from "../lib/api";
 import { usePolling } from "../lib/motion";
 import { Chevron, Collapse, CopyButton, Disclosure, Dot, ErrorBanner, Skeleton } from "./ui";
 
@@ -55,7 +55,7 @@ export default function McpPanel() {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const apiUrl = typeof data?.mcp?.url === "string" ? data.mcp.url : "";
   const apiIsInternal = !apiUrl || /:\/\/(127\.0\.0\.1|localhost|0\.0\.0\.0)(?::|\/|$)/.test(apiUrl);
-  const mcpUrl = !apiIsInternal ? apiUrl : origin ? `${origin}/mcp` : "";
+  const mcpUrl = !apiIsInternal ? apiUrl : origin ? `${origin}${href("/mcp")}` : "";
   const httpConfig = JSON.stringify({ mcpServers: { zimatools: { url: mcpUrl } } }, null, 2);
   const stdioConfig = JSON.stringify(
     {
@@ -153,7 +153,7 @@ export default function McpPanel() {
             </ol>
             <p class="text-sm muted mt-4">
               Le même mot de passe ouvre ce tableau de bord. Pour révoquer un accès :{" "}
-              <a class="link" href="/oauth/apps">
+              <a class="link" href={href("/oauth/apps")}>
                 applications connectées
               </a>
               .

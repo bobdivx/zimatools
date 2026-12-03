@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { jsonFetch } from "../lib/api";
+import { href, jsonFetch } from "../lib/api";
 import { useGpu } from "../lib/gpu";
 import { usePolling } from "../lib/motion";
 import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
@@ -25,7 +25,7 @@ export default function HomeDashboard() {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const apiUrl: string = typeof mcp?.mcp?.url === "string" ? mcp.mcp.url : "";
   const internal = !apiUrl || /:\/\/(127\.0\.0\.1|localhost|0\.0\.0\.0)(?::|\/|$)/.test(apiUrl);
-  const mcpUrl = !internal ? apiUrl : origin ? `${origin}/mcp` : "";
+  const mcpUrl = !internal ? apiUrl : origin ? `${origin}${href("/mcp")}` : "";
   const toolCount = (mcp?.categories || []).reduce((n: number, c: any) => n + (c.tools?.length || 0), 0);
 
   return (
@@ -40,7 +40,7 @@ export default function HomeDashboard() {
         <section class="card-z reveal" style={{ "--i": "1" } as any}>
           <div class="flex items-center justify-between">
             <div class="kicker">Applications</div>
-            <a href="/apps" class="link-arrow">
+            <a href={href("/apps")} class="link-arrow">
               Voir tout <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -73,7 +73,7 @@ export default function HomeDashboard() {
         <section class="card-z reveal" style={{ "--i": "2" } as any}>
           <div class="flex items-center justify-between">
             <div class="kicker">Serveur MCP</div>
-            <a href="/mcp" class="link-arrow">
+            <a href={href("/mcp")} class="link-arrow">
               Configurer <span aria-hidden="true">→</span>
             </a>
           </div>

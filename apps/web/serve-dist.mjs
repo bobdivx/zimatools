@@ -62,6 +62,19 @@ function send(res, status, body, headers = {}) {
   res.end(body);
 }
 
+// Derrière la gateway ZimaOS (/v2/zimatools/...), les URL absolues du HTML ("/_astro/x.js", "/gpu")
+// pointeraient vers la racine de la gateway : on les préfixe à la volée (le préfixe est déjà retiré
+// des requêtes entrantes par stripPrefix). Sans préfixe (port 8484 direct, Cloudflare), rien ne change.
+const ABS_ATTR = /(\s(?:href|src|action|poster|component-url|renderer-url|before-hydration-url))="\/(?!\/)/g;
+
+function sendHtml(res, file, prefixed) {
+  fs.readFile(file, "utf8", (err, html) => {
+    if (err) return send(res, 500, "read error");
+    const body = prefixed && PATH_PREFIX ? html.replace(ABS_ATTR, `$1="${PATH_PREFIX}/`) : html;
+    send(res, 200, body, { "Content-Type": MIME[".html"], "Cache-Control": "no-cache" });
+  });
+}
+
 function sendFile(res, file) {
   const ext = path.extname(file).toLowerCase();
   const type = MIME[ext] || "application/octet-stream";
@@ -178,7 +191,9 @@ function proxyRequest(req, res, upstreamBase) {
 }
 
 export const server = http.createServer((req, res) => {
+  const rawUrl = req.url;
   req.url = stripPrefix(req.url);
+  const prefixed = req.url !== rawUrl;
   const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
   const upstream = proxyTarget(url.pathname, req);
 
@@ -200,6 +215,10 @@ export const server = http.createServer((req, res) => {
   if (req.method === "HEAD") {
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
     res.end();
+    return;
+  }
+  if (path.extname(file).toLowerCase() === ".html") {
+    sendHtml(res, file, prefixed);
     return;
   }
   sendFile(res, file);

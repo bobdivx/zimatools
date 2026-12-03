@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { apiBase } from "../lib/api";
 
 type Phase = "loading" | "in" | "out" | "unconfigured";
 
@@ -37,7 +38,7 @@ export default function AdminGate() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/session")
+    fetch(`${apiBase()}/api/session`)
       .then(async (res) => {
         if (!res.ok) return { authenticated: false, passwordConfigured: true };
         return res.json();
@@ -49,7 +50,7 @@ export default function AdminGate() {
         if (!data.authenticated && data.zimaosAuth) {
           const zimaToken = readZimaosToken();
           if (zimaToken) {
-            const res = await fetch("/api/session/zimaos", {
+            const res = await fetch(`${apiBase()}/api/session/zimaos`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ token: zimaToken }),
@@ -75,7 +76,7 @@ export default function AdminGate() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/session", {
+      const res = await fetch(`${apiBase()}/api/session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
@@ -97,7 +98,7 @@ export default function AdminGate() {
   }
 
   async function logout() {
-    await fetch("/api/session/logout", { method: "POST" });
+    await fetch(`${apiBase()}/api/session/logout`, { method: "POST" });
     location.reload();
   }
 
