@@ -6,6 +6,9 @@ import {
   collectDiskReport,
   decodeSmartExit,
   evaluateAlerts,
+  raidMemberRisks,
+  attributeAtOrBelowThreshold,
+  diskHealthStatus,
   parseDf,
   parseHdparmC,
   parseLsblk,
@@ -251,4 +254,94 @@ test("resolveDisk only accepts known disk names", () => {
   assert.equal(resolveDisk(disks, "sda; rm -rf /"), null);
   assert.equal(resolveDisk(disks, "../../etc/passwd"), null);
   assert.equal(resolveDisk(disks, "sdz"), null);
+});
+
+
+test("sdd ST2000DM001: overall SMART still 'passed' but End-to-End_Error is at/below threshold → failing, never healthy", () => {
+  const s = parseSmartctlJson("/dev/sdd", fx("smartctl-sata-hdd-sdd.json"));
+  assert.equal(s.available, true);
+  assert.equal(s.passed, true, "smartctl overall-health can stay passed for an old-age attribute");
+  assert.ok(s.ata?.failingNow.includes("End-to-End_Error"));
+  assert.equal(s.ata?.reallocated, 0);
+  assert.equal(s.ata?.pending, 0);
+  assert.equal(diskHealthStatus(s), "failing");
+  assert.ok(attributeAtOrBelowThreshold({ when_failed: "now", value: 100, thresh: 99 }));
+  assert.ok(attributeAtOrBelowThreshold({ when_failed: "", value: 57, thresh: 99 }));
+  assert.equal(attributeAtOrBelowThreshold({ when_failed: "", value: 100, thresh: 99 }), false);
+  assert.equal(attributeAtOrBelowThreshold({ when_failed: "", value: 100, thresh: 0 }), false);
+
+  const disk = {
+    name: "sdd",
+    path: "/dev/sdd",
+    sizeBytes: 2e12,
+    model: "ST2000DM001-1CH164",
+    transport: "sata",
+    rotational: true,
+    kind: "hdd" as const,
+    mountpoints: [],
+    fstypes: [],
+  };
+  const healthy = parseSmartctlJson("/dev/sde", fx("smartctl-sata-hdd-sda.json"));
+  const arrays = [
+    {
+      name: "md0",
+      active: true,
+      readOnly: false,
+      level: "raid0",
+      members: [
+        { device: "sdd", role: 0, faulty: false, spare: false },
+        { device: "sde", role: 1, faulty: false, spare: false },
+        { device: "sdf", role: 2, faulty: false, spare: false },
+      ],
+      blocks: 5860146176,
+      expected: null,
+      working: null,
+      slots: null,
+      degraded: false,
+      missing: 0,
+      failed: [],
+      progress: null,
+    },
+  ];
+  const alerts = evaluateAlerts({
+    disks: [
+      { disk, smart: s },
+      { disk: { ...disk, name: "sde", path: "/dev/sde" }, smart: healthy },
+    ],
+    arrays,
+    mounts: [],
+  });
+  assert.ok(alerts.some((a) => a.severity === "critical" && a.target === "sdd" && /End-to-End_Error/.test(a.message)));
+  assert.ok(alerts.some((a) => a.severity === "critical" && a.target === "md0" && /sdd/.test(a.message) && /no redundancy/.test(a.message)));
+  const risks = raidMemberRisks(arrays[0], [
+    { disk, smart: s },
+    { disk: { ...disk, name: "sde", path: "/dev/sde" }, smart: healthy },
+  ]);
+  assert.deepEqual(risks.map((r) => r.device), ["sdd"]);
+  assert.equal(risks[0].status, "failing");
+});
+
+test("reallocated / pending / uncorrectable sectors without a failing attribute → warning, not failing", () => {
+  const j = JSON.parse(fx("smartctl-sata-hdd-sda.json"));
+  j.smart_status.passed = true;
+  j.ata_smart_attributes.table.find((a: any) => a.id === 5).raw = { value: 8, string: "8" };
+  j.ata_smart_attributes.table.find((a: any) => a.id === 197).raw = { value: 2, string: "2" };
+  j.ata_smart_attributes.table.find((a: any) => a.id === 198).raw = { value: 1, string: "1" };
+  const s = parseSmartctlJson("/dev/sda", JSON.stringify(j));
+  assert.equal(s.ata?.failingNow.length, 0);
+  assert.equal(diskHealthStatus(s), "warning");
+  const disk = {
+    name: "sda",
+    path: "/dev/sda",
+    sizeBytes: 1,
+    model: null,
+    transport: "sata",
+    rotational: true,
+    kind: "hdd" as const,
+    mountpoints: [],
+    fstypes: [],
+  };
+  const alerts = evaluateAlerts({ disks: [{ disk, smart: s }], arrays: [], mounts: [] });
+  assert.ok(alerts.some((a) => a.severity === "warning" && a.kind === "sectors"));
+  assert.equal(alerts.some((a) => a.severity === "critical" && a.kind === "smart"), false);
 });

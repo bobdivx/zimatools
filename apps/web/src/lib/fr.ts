@@ -300,4 +300,7 @@ export const FR: Record<string, string> = {
   "Installed version, latest module-v* release and last self-update result (read-only).": "Version installée, dernière release module-v* et résultat de la dernière auto-mise à jour (lecture seule).",
   "Downloads, verifies (SHA-256), backs up and installs a release; detached job with automatic rollback.": "Télécharge, vérifie (SHA-256), sauvegarde et installe une release ; tâche détachée avec rollback automatique.",
   "usable": "utilisables",
+  "Failing": "En panne",
+  "Member at risk": "Membre à risque",
+  "This array has no redundancy.": "Cette grappe n'a aucune redondance.",
 };
