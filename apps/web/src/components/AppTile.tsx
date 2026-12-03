@@ -2,6 +2,7 @@ import { t } from "../lib/i18n";
 import { useState } from "preact/hooks";
 import { iconSources } from "../lib/appIcons";
 import { AppIcon, Collapse } from "./ui";
+import type { AppUpdateInfo, UpdateJob } from "../lib/appUpdates";
 
 export interface AppInfo {
   id: string;
@@ -28,6 +29,11 @@ interface Props {
   updateHint?: UpdateHint;
   /** animation d'entrée : rang dans la grille */
   index?: number;
+  /** registry check result (digest comparison) */
+  update?: AppUpdateInfo;
+  /** last update job for this app */
+  job?: UpdateJob;
+  onUpdate?: (app: AppInfo) => void;
 }
 
 function shortPort(ports: string) {
@@ -36,7 +42,9 @@ function shortPort(ports: string) {
 }
 
 /** Tuile d'app : titre + état ; les détails (image, ports, statut) s'ouvrent au clic. */
-export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
+export default function AppTile({ app, holder, updateHint, index = 0, update, job, onUpdate }: Props) {
+  const running = job?.status === "running";
+  const available = update?.state === "update_available";
   const [open, setOpen] = useState(false);
   const sub = app.running ? shortPort(app.ports) || t("running") : t("stopped");
   return (
@@ -65,6 +73,15 @@ export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
             {holder && <span class="chip warn !py-0 !px-1.5 !text-[0.65rem]">{t("using")}</span>}
             {updateHint === "updated" && <span class="chip ok !py-0 !px-1.5 !text-[0.65rem]">{t("updated")}</span>}
             {updateHint === "error" && <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]">{t("error")}</span>}
+            {running ? (
+              <span class="chip accent !py-0 !px-1.5 !text-[0.65rem]">{t("updating…")}</span>
+            ) : job?.status === "rolled_back" || job?.status === "rollback_failed" || job?.status === "failed" ? (
+              <span class="chip bad !py-0 !px-1.5 !text-[0.65rem]" title={job.error}>{t(job.status === "rolled_back" ? "rolled back" : "update failed")}</span>
+            ) : available ? (
+              <span class={`chip ${update!.protected ? "" : "warn"} !py-0 !px-1.5 !text-[0.65rem]`} title={update!.protected ? t("Protected: not updated by ZimaTools") : undefined}>
+                {update!.protected ? t("update · protected") : t("update")}
+              </span>
+            ) : null}
           </div>
         </div>
         <svg class="app-chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -85,7 +102,44 @@ export default function AppTile({ app, holder, updateHint, index = 0 }: Props) {
           <dd>{app.status || app.state}</dd>
           <dt>{t("Name")}</dt>
           <dd>{app.name}</dd>
+          {update && (
+            <>
+              <dt>{t("Update")}</dt>
+              <dd>
+                {t(
+                  {
+                    update_available: update.pulledNotApplied ? "newer image pulled, not applied" : "newer image on the registry",
+                    up_to_date: "up to date",
+                    untracked: "not tracked (local build)",
+                    pinned: "pinned by digest",
+                    error: "check failed",
+                  }[update.state],
+                )}
+                {update.message && update.state === "error" ? ` — ${update.message}` : ""}
+              </dd>
+            </>
+          )}
+          {job && job.status !== "running" && (job.error || job.status === "succeeded") && (
+            <>
+              <dt>{t("Last")}</dt>
+              <dd>{job.error || t("updated")}</dd>
+            </>
+          )}
         </dl>
+        {available && !update!.protected && onUpdate && (
+          <button
+            type="button"
+            class="btn btn-primary btn-sm mt-3 w-full"
+            disabled={running}
+            onClick={(e) => {
+              e.stopPropagation();
+              onUpdate(app);
+            }}
+          >
+            {running && <span class="loading loading-spinner loading-xs" />}
+            {t("Update now")}
+          </button>
+        )}
       </Collapse>
     </div>
   );

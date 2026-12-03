@@ -1,0 +1,13 @@
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] 
+md2 : active raid5 sda[0] sdc[3] sdb[1]
+      1953260544 blocks super 1.2 level 5, 512k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 0/8 pages [0KB], 65536KB chunk
+
+md1 : active raid1 nvme1n1[0] nvme4n1[1]
+      976630464 blocks super 1.2 [2/2] [UU]
+      bitmap: 0/8 pages [0KB], 65536KB chunk
+
+md0 : active raid0 sdd[0] sdf[2] sde[1]
+      5860146176 blocks super 1.2 512k chunks
+      
+unused devices: <none>

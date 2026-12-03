@@ -1,0 +1,67 @@
+// Compact JSON shapes returned by the MCP tools and the REST API.
+import type { DiskReport } from "./disks.js";
+
+export function diskRow(d: DiskReport["disks"][number]) {
+  const s = d.smart;
+  return {
+    device: d.path,
+    model: d.model ?? s?.model ?? null,
+    kind: d.kind,
+    transport: d.transport,
+    sizeBytes: d.sizeBytes,
+    raid: d.raid,
+    mountpoints: d.mountpoints,
+    power: d.power,
+    smart: s
+      ? {
+          available: s.available,
+          skipped: s.skipped,
+          reason: s.reason,
+          passed: s.passed,
+          temperatureC: s.temperatureC,
+          powerOnHours: s.powerOnHours,
+          serial: s.serial,
+          firmware: s.firmware,
+          reallocated: s.ata?.reallocated ?? null,
+          pending: s.ata?.pending ?? null,
+          offlineUncorrectable: s.ata?.offlineUncorrectable ?? null,
+          udmaCrcErrors: s.ata?.udmaCrcErrors ?? null,
+          nvmeWearPercent: s.nvme?.percentageUsed ?? null,
+          nvmeSparePercent: s.nvme?.availableSpare ?? null,
+          mediaErrors: s.nvme?.mediaErrors ?? null,
+          exitFlags: s.exitFlags,
+          deviceType: s.deviceType,
+        }
+      : null,
+  };
+}
+
+export function diskReportSummary(r: DiskReport) {
+  const crit = r.alerts.filter((a) => a.severity === "critical").length;
+  const warn = r.alerts.filter((a) => a.severity === "warning").length;
+  return {
+    at: r.at,
+    status: crit ? "critical" : warn ? "warning" : "ok",
+    counts: { disks: r.disks.length, arrays: r.arrays.length, mounts: r.mounts.length, critical: crit, warning: warn },
+    tools: r.tools,
+    alerts: r.alerts,
+    disks: r.disks.map(diskRow),
+    arrays: r.arrays.map((a) => ({
+      name: a.name,
+      level: a.level,
+      active: a.active,
+      state: a.detail?.state ?? (a.degraded ? "degraded" : "clean"),
+      degraded: a.degraded,
+      members: a.members,
+      expected: a.expected,
+      working: a.working,
+      slots: a.slots,
+      missing: a.missing,
+      failed: a.failed,
+      progress: a.progress,
+      sizeBytes: a.blocks != null ? a.blocks * 1024 : null,
+    })),
+    mounts: r.mounts,
+    errors: r.errors,
+  };
+}

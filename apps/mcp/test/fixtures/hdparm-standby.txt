@@ -1,0 +1,3 @@
+
+/dev/sda:
+ drive state is:  standby

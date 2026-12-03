@@ -1,0 +1,23 @@
+/dev/md127:
+           Version : 1.2
+        Raid Level : raid5
+        Array Size : 5860270080 (5.46 TiB 6.00 TB)
+      Raid Devices : 3
+     Total Devices : 4
+       Persistence : Superblock is persistent
+
+             State : clean, degraded, recovering 
+    Active Devices : 2
+   Working Devices : 3
+    Failed Devices : 1
+     Spare Devices : 1
+
+    Rebuild Status : 17% complete
+
+    Number   Major   Minor   RaidDevice State
+       4       8       48        0      spare rebuilding   /dev/sdd
+       1       8       16        1      active sync   /dev/sdb
+       -       0        0        2      removed
+
+       2       8       32        -      faulty   /dev/sdc
+       3       8       64        -      spare   /dev/sde

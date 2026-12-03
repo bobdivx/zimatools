@@ -1,0 +1,8 @@
+---
+import Layout from "../layouts/Layout.astro";
+import DisksPanel from "../components/DisksPanel";
+---
+
+<Layout title="ZimaTools — Disks" titleFr="ZimaTools — Disques" heading="Disks" headingFr="Disques" sub="SMART health, RAID arrays, spin state and free space — read-only." subFr="Santé SMART, grappes RAID, veille et espace libre — en lecture seule.">
+  <DisksPanel client:only="preact" />
+</Layout>

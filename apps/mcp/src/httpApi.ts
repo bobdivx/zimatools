@@ -27,6 +27,13 @@ import {
   sessionCookie,
 } from "./lib/dashboardAuth.js";
 import { bumpAdminEpoch } from "./oauth/crypto.js";
+import { diskReport } from "./lib/nas/reportCache.js";
+import { diskReportSummary } from "./lib/nas/summaries.js";
+import { listDisks, powerState, readSmart, resolveDisk } from "./lib/nas/disks.js";
+import { hardwareInfo, readHwmon, topContainers, topProcesses } from "./lib/nas/hardware.js";
+import { cachedUpdates, checkUpdates, getJob, recentJobs, startAppUpdate, UpdateRefused } from "./lib/appUpdates.js";
+import { protectionList, saveProtectionList } from "./lib/appProtection.js";
+import { createBackup, listBackups, restoreBackup } from "./lib/configBackup.js";
 
 function requestHostname(c: { req: { header: (name: string) => string | undefined } }): string {
   const origin = c.req.header("origin") || c.req.header("referer") || "";
@@ -158,7 +165,7 @@ export function createHttpApp() {
     "*",
     cors({
       origin,
-      allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: ["Content-Type", "Authorization", "X-Webhook-Secret"],
     }),
   );
@@ -403,6 +410,109 @@ export function createHttpApp() {
       return c.json({ ok: true, run });
     } catch (e: any) {
       return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  // ── NAS health: disks, hardware, app updates, config backups ──
+  app.get("/api/disks", async (c) => {
+    try {
+      return c.json(diskReportSummary(await diskReport(c.req.query("refresh") === "1" ? 0 : 30_000)));
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  app.get("/api/disks/:device/smart", async (c) => {
+    const { disks } = await listDisks();
+    const disk = resolveDisk(disks, c.req.param("device"));
+    if (!disk) return c.json({ ok: false, error: "unknown disk" }, 404);
+    const p = await powerState(disk);
+    return c.json({ device: disk.path, kind: disk.kind, model: disk.model, power: p.state, smart: await readSmart(disk, { power: p.state, withAttributes: true }) });
+  });
+
+  let hwCache: { at: number; body: unknown } | null = null;
+  app.get("/api/hardware", async (c) => {
+    if (!hwCache || Date.now() - hwCache.at > 5_000) {
+      const [info, chips] = await Promise.all([hardwareInfo(), readHwmon()]);
+      hwCache = { at: Date.now(), body: { ...info, sensors: chips } };
+    }
+    return c.json(hwCache.body);
+  });
+
+  app.get("/api/hardware/processes", async (c) => {
+    const sort = c.req.query("sort") === "memory" ? "memory" : "cpu";
+    return c.json(await topProcesses({ sortBy: sort, limit: Number(c.req.query("limit")) || 12 }));
+  });
+
+  let ctCache: { at: number; key: string; body: unknown } | null = null;
+  app.get("/api/hardware/containers", async (c) => {
+    const sort = c.req.query("sort") === "memory" ? "memory" : "cpu";
+    if (!ctCache || ctCache.key !== sort || Date.now() - ctCache.at > 15_000) {
+      ctCache = { at: Date.now(), key: sort, body: await topContainers({ sortBy: sort, limit: Number(c.req.query("limit")) || 12 }) };
+    }
+    return c.json(ctCache.body);
+  });
+
+  app.get("/api/apps/updates", (c) => c.json({ ...cachedUpdates(), protection: protectionList(), jobs: recentJobs(10) }));
+
+  app.post("/api/apps/updates/check", async (c) => {
+    try {
+      const body = (await c.req.json().catch(() => ({}))) as { names?: string[] };
+      const r = await checkUpdates({ names: Array.isArray(body.names) ? body.names.map(String) : undefined });
+      return c.json({ ...r, protection: protectionList(), jobs: recentJobs(10) });
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  app.put("/api/apps/updates/protection", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { patterns?: unknown };
+    if (!Array.isArray(body.patterns)) return c.json({ ok: false, error: "patterns must be an array" }, 400);
+    return c.json({ ok: true, protection: saveProtectionList(body.patterns.map(String)) });
+  });
+
+  app.post("/api/apps/:name/update", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { confirm?: boolean };
+    try {
+      return c.json({ ok: true, job: await startAppUpdate({ name: c.req.param("name"), confirm: body.confirm === true }) });
+    } catch (e: any) {
+      return c.json({ ok: false, refused: e instanceof UpdateRefused, error: e?.message || String(e) }, e instanceof UpdateRefused ? 400 : 500);
+    }
+  });
+
+  app.get("/api/apps/updates/jobs/:id", (c) => {
+    const job = getJob(c.req.param("id"));
+    return job ? c.json(job) : c.json({ ok: false, error: "unknown job" }, 404);
+  });
+
+  app.get("/api/config-backups", (c) => c.json({ backups: listBackups() }));
+
+  app.post("/api/config-backups", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { names?: string[]; note?: string };
+    try {
+      const r = await createBackup({ names: Array.isArray(body.names) ? body.names.map(String) : undefined, note: body.note });
+      return c.json({ ok: true, id: r.id, path: r.path, containers: r.containers.length, skippedFiles: r.skippedFiles });
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  app.post("/api/config-backups/:id/restore", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    try {
+      return c.json(
+        await restoreBackup({
+          backupId: c.req.param("id"),
+          names: Array.isArray(body.names) ? body.names.map(String) : undefined,
+          dryRun: body.dryRun !== false,
+          confirm: body.confirm === true,
+          targetDir: typeof body.targetDir === "string" ? body.targetDir : undefined,
+          composeUp: body.composeUp === true,
+          recreateMissing: body.recreateMissing === true,
+        }),
+      );
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 400);
     }
   });
 

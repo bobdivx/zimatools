@@ -1,0 +1,20 @@
+Filesystem                 Type             1-blocks          Used     Available Capacity Mounted on
+/dev/root                  squashfs       1576534016    1576534016             0     100% /
+devtmpfs                   devtmpfs      16739684352             0   16739684352       0% /dev
+/dev/nvme0n1p7             ext4             88566784        356352      81164288       1% /mnt/overlay
+overlayfs                  overlay          88566784        356352      81164288       1% /etc
+tmpfs                      tmpfs         16743239680             0   16743239680       0% /dev/shm
+tmpfs                      tmpfs          6697299968       9469952    6687830016       1% /run
+tmpfs                      tmpfs         16743243776     124694528   16618549248       1% /tmp
+tmpfs                      tmpfs         16743243776       3678208   16739565568       1% /var
+tmpfs                      tmpfs             1048576             0       1048576       0% /run/credentials/systemd-journald.service
+/dev/nvme0n1p1             vfat             33470464        798720      32671744       3% /mnt/boot
+/dev/nvme0n1p8             ext4         238030327808   44878381056  193135169536      19% /DATA
+tmpfs                      tmpfs             1048576             0       1048576       0% /run/credentials/systemd-networkd.service
+/dev/nvme2n1               btrfs        256060514304   45798936576  206526754816      19% /media/Cache
+/dev/nvme3n1               btrfs        512110190592  164315860992  306598359040      35% /media/Docker
+/dev/md1                   btrfs       1000069595136  453509648384  546236362752      46% /media/Documents
+/dev/md2                   btrfs       2000138797056  607017881600 1393575538688      31% /media/Backup
+/dev/md0                   btrfs       6000789684224 3157056634880 2842432847872      53% /media/Media
+google_drive_e5d7f9d5550f: fuse.rclone  429496729600  371018276864   58478452736      87% /media/google_drive_e5d7f9d5550f
+sysext                     overlay       16743239680         12288   16743227392       1% /usr

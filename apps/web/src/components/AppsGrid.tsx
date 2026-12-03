@@ -1,11 +1,12 @@
 import { t } from "../lib/i18n";
 import { useMemo, useState } from "preact/hooks";
-import { jsonFetch } from "../lib/api";
+import { jsonFetch, sendJson } from "../lib/api";
+import type { UpdateJob, UpdatesPayload } from "../lib/appUpdates";
 import { CATEGORIES, categoryOf, compareApps } from "../lib/appIcons";
 import { usePolling } from "../lib/motion";
 import AppTile, { type AppInfo, type UpdateHint } from "./AppTile";
 import WatchdogPanel, { type WatchdogMap } from "./WatchdogPanel";
-import { ErrorBanner, Skeleton } from "./ui";
+import { ErrorBanner, Skeleton, relTime } from "./ui";
 
 type FilterId = "all" | "running" | "stopped" | "gpu";
 type GroupId = "state" | "category";
@@ -22,6 +23,55 @@ export default function AppsGrid() {
     try { localStorage.setItem("zt-apps-group", g); } catch { /* stockage indisponible */ }
   };
   const [wdResults, setWdResults] = useState<WatchdogMap>({});
+  const [updates, setUpdates] = useState<UpdatesPayload | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [jobs, setJobs] = useState<Record<string, UpdateJob>>({});
+  const [updError, setUpdError] = useState<string | null>(null);
+
+  async function loadUpdates() {
+    const u = (await jsonFetch("/api/apps/updates").catch(() => null)) as UpdatesPayload | null;
+    if (!u) return;
+    setUpdates(u);
+    setJobs((prev) => {
+      const next = { ...prev };
+      for (const j of [...(u.jobs || [])].reverse()) if (!next[j.name] || next[j.name].startedAt <= j.startedAt) next[j.name] = j;
+      return next;
+    });
+  }
+  usePolling(loadUpdates, 30_000);
+
+  async function checkUpdates() {
+    setChecking(true);
+    setUpdError(null);
+    try {
+      setUpdates((await sendJson("/api/apps/updates/check", "POST", {})) as UpdatesPayload);
+    } catch (e: any) {
+      setUpdError(e.message || String(e));
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function updateApp(app: AppInfo) {
+    if (!confirm(t("Update {name}? ZimaTools backs up its configuration, pulls the new image and recreates the container. If it does not come back healthy, the previous version is restored automatically.", { name: app.title || app.name }))) return;
+    setUpdError(null);
+    try {
+      const r = await sendJson(`/api/apps/${encodeURIComponent(app.name)}/update`, "POST", { confirm: true });
+      let job = r.job as UpdateJob;
+      setJobs((m) => ({ ...m, [app.name]: job }));
+      while (job.status === "running") {
+        await new Promise((res) => setTimeout(res, 2500));
+        job = (await jsonFetch(`/api/apps/updates/jobs/${job.id}`)) as UpdateJob;
+        setJobs((m) => ({ ...m, [app.name]: job }));
+      }
+      if (job.status !== "succeeded" && job.status !== "up_to_date") setUpdError(`${app.name}: ${job.error || job.status}`);
+      void loadUpdates();
+    } catch (e: any) {
+      setUpdError(e.message || String(e));
+    }
+  }
+  const updateFor = (app: AppInfo) => updates?.results.find((r) => r.name === app.name);
+  const available = (updates?.results || []).filter((r) => r.state === "update_available");
 
   usePolling(async () => {
     try {
@@ -85,6 +135,29 @@ export default function AppsGrid() {
         <WatchdogPanel onResults={setWdResults} />
       </div>
 
+      <div class="card-z reveal flex flex-wrap items-center justify-between gap-3" style={{ "--i": "0" } as any}>
+        <div class="min-w-0">
+          <h2 class="font-semibold">{t("New versions")}</h2>
+          <p class="text-sm muted mt-0.5">
+            {!updates?.checkedAt
+              ? t("Compares each image with its registry without downloading anything.")
+              : available.length
+                ? t(available.length > 1 ? "{n} apps have a newer image · checked {when}" : "{n} app has a newer image · checked {when}", { n: available.length, when: relTime(updates.checkedAt) })
+                : t("Everything is up to date · checked {when}", { when: relTime(updates.checkedAt) })}
+          </p>
+          {updates && (
+            <p class="text-xs muted mt-1">
+              {t("Never updated here:")} {updates.protection.patterns.join(", ")}
+            </p>
+          )}
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" disabled={checking} onClick={checkUpdates}>
+          {checking && <span class="loading loading-spinner loading-xs" />}
+          {t("Check for updates")}
+        </button>
+        {updError && <div class="banner w-full">{updError}</div>}
+      </div>
+
       <div class="reveal grid gap-3" style={{ "--i": "1" } as any}>
         <div class="seg-scroll">
           <div class="segmented" role="group" aria-label={t("Filter applications")}>
@@ -140,7 +213,7 @@ export default function AppsGrid() {
                 </h2>
                 <div class="app-grid">
                   {sec.apps.map((app, i) => (
-                    <AppTile key={app.id} app={app} index={i} holder={isHolder(app)} updateHint={hintFor(app)} />
+                    <AppTile key={app.id} app={app} index={i} holder={isHolder(app)} updateHint={hintFor(app)} update={updateFor(app)} job={jobs[app.name]} onUpdate={updateApp} />
                   ))}
                 </div>
               </section>

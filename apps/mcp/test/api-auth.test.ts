@@ -55,6 +55,18 @@ describe("API dashboard", () => {
     ["POST", "/api/docker/containers/abc/start"],
     ["POST", "/api/docker/containers/abc/stop"],
     ["DELETE", "/api/docker/containers/abc"],
+    ["GET", "/api/disks"],
+    ["GET", "/api/disks/sda/smart"],
+    ["GET", "/api/hardware"],
+    ["GET", "/api/hardware/processes"],
+    ["GET", "/api/hardware/containers"],
+    ["GET", "/api/apps/updates"],
+    ["POST", "/api/apps/updates/check"],
+    ["PUT", "/api/apps/updates/protection"],
+    ["POST", "/api/apps/qbittorrent/update"],
+    ["GET", "/api/config-backups"],
+    ["POST", "/api/config-backups"],
+    ["POST", "/api/config-backups/20261203-120000Z/restore"],
   ] as const;
 
   for (const [method, path] of closed) {

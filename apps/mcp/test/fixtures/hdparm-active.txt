@@ -1,0 +1,3 @@
+
+/dev/sdc:
+ drive state is:  active/idle
