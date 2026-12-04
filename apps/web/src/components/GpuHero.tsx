@@ -17,11 +17,24 @@ interface Props {
   status: any;
   apps: AppInfo[];
   samples: GpuSample[];
-  /** compact card (home): at most 3 queue items, shorter chart */
+  /** compact card (home): chart + key figures only, no card chrome (parent is the link) */
   compact?: boolean;
 }
 
-export function GpuHeroSkeleton() {
+export function GpuHeroSkeleton({ compact }: { compact?: boolean } = {}) {
+  if (compact) {
+    return (
+      <div aria-busy="true">
+        <Skeleton class="h-5 w-40" />
+        <Skeleton class="mt-4 h-[150px] w-full !rounded-[16px]" />
+        <div class="home-gpu-metrics mt-4">
+          <Skeleton class="h-10 w-24" />
+          <Skeleton class="h-10 w-28" />
+          <Skeleton class="h-10 w-20" />
+        </div>
+      </div>
+    );
+  }
   return (
     <section class="card-z" aria-busy="true">
       <Skeleton class="h-5 w-56" />
@@ -41,13 +54,14 @@ export function GpuHeroSkeleton() {
 export default function GpuHero({ status, apps, samples, compact }: Props) {
   const gpu = status?.gpus?.[0];
   if (!gpu) {
-    return (
-      <section class="card-z">
+    const empty = (
+      <>
         <div class="kicker">GPU</div>
         <p class="mt-2 text-lg font-semibold">{t("No GPU detected")}</p>
         <p class="muted text-sm mt-1">{t("nvidia-smi does not respond on this host.")}</p>
-      </section>
+      </>
     );
+    return compact ? empty : <section class="card-z">{empty}</section>;
   }
   const total = gpu.memoryTotalMiB || 0;
   const used = gpu.memoryUsedMiB || 0;
@@ -56,6 +70,77 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
   const leases: Lease[] = status.leases || (status.lease ? [status.lease] : []);
   const queue: any[] = status.queue || [];
   const busy = leases.length > 0;
+
+  // Accueil : uniquement le graphique + une ligne de chiffres (%, VRAM, temp).
+  // Les baux, la file et la jauge restent sur la page GPU.
+  if (compact) {
+    return (
+      <>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="kicker">GPU</div>
+            <h2 class="text-lg font-semibold mt-1 truncate">{gpu.name}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            {status.stub && <span class="chip warn">{t("simulated")}</span>}
+            <span class={`chip ${busy ? "warn" : "ok"}`}>
+              <Dot tone={busy ? "warn" : "ok"} pulse />
+              {busy ? t("Busy") : t("Free")}
+            </span>
+            <span class="link-arrow">
+              {t("Details")} <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="legend">
+              <span>
+                <i style={{ background: "#3d7bff" }} />
+                VRAM
+              </span>
+              <span>
+                <i style={{ background: "#a78bfa" }} />
+                {t("GPU load")}
+              </span>
+            </div>
+            <span class="text-xs muted">{t("live")}</span>
+          </div>
+          {samples.length > 1 ? (
+            <LiveChart samples={samples} series={SERIES} yMax={100} unit="%" height={150} />
+          ) : (
+            <div class="chart-wait" style={{ height: "150px" }}>
+              <Skeleton class="absolute inset-0 !rounded-[16px]" />
+              <span class="relative text-xs muted">{t("Collecting live samples…")}</span>
+            </div>
+          )}
+        </div>
+        <div class="home-gpu-metrics mt-4">
+          <div class="metric">
+            <div class="kicker">{t("Load")}</div>
+            <div class="v">
+              <AnimatedNumber value={gpu.utilizationPercent} />
+              <span class="u">%</span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="kicker">{t("Memory")}</div>
+            <div class="v">
+              <AnimatedNumber value={gib(used)} decimals={1} />
+              <span class="u">/ {gib(total).toFixed(0)} {t("GB")}</span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="kicker">{t("Temp.")}</div>
+            <div class="v">
+              <AnimatedNumber value={gpu.temperatureC} />
+              <span class="u">°C</span>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <section class="card-z">

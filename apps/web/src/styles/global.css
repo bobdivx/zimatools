@@ -1973,3 +1973,46 @@ html[data-mode="light"] .app-icon.has-img {
   height: 48px;
   border-radius: 15px;
 }
+
+/* Accueil compact : cartes cliquables (GPU = graphique, Apps = compteurs) */
+a.home-teaser {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+a.home-teaser:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.home-gpu-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.home-gpu-metrics .metric .v {
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+.home-gpu-metrics .metric .u {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 2px;
+}
+.home-app-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-app-stats .stat {
+  min-height: 72px;
+}
+.home-app-stats .v {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px;
+}
