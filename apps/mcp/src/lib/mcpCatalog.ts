@@ -123,6 +123,12 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
         enabled: true,
       },
       {
+        name: "apps.groups",
+        className: "AppsGroups",
+        summary: "Containers grouped into apps (DevForge + its deployed df-* apps, compose projects, name prefixes); read-only.",
+        enabled: true,
+      },
+      {
         name: "apps.update_check",
         className: "AppsUpdateCheck",
         summary: "Registry digest vs local digest for every container (nothing pulled); flags protected apps.",

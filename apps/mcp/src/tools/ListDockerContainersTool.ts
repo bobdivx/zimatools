@@ -1,6 +1,7 @@
 import { MCPTool } from "mcp-framework";
 import { z } from "zod";
 import { DockerSSH } from "../lib/dockerSSH.js";
+import { listAppsGrouped } from "../lib/zimaApps.js";
 
 interface ListDockerContainersInput {
   message?: string;
@@ -26,6 +27,15 @@ class ListDockerContainersTool extends MCPTool<ListDockerContainersInput> {
         return "No Docker containers found on ZimaOS";
       }
       
+      // Regroupement (best effort, additif) : une ligne « Group » en plus par conteneur.
+      const groupOf: Record<string, string> = {};
+      try {
+        const grouped = await listAppsGrouped();
+        for (const a of grouped.apps) if (a.group) groupOf[a.name] = `${a.group.name}${a.group.section === "services" ? "" : ` / ${a.group.section}`}`;
+      } catch {
+        /* sans groupes */
+      }
+
       return containers.map((container: any) => {
         return `Container ID: ${container.id || 'N/A'}\n` +
                `Name: ${container.name || 'N/A'}\n` +
@@ -34,6 +44,7 @@ class ListDockerContainersTool extends MCPTool<ListDockerContainersInput> {
                `State: ${container.state || 'N/A'}\n` +
                `Created: ${container.created || 'N/A'}\n` +
                `Ports: ${container.ports || 'N/A'}\n` +
+               (groupOf[container.name] ? `Group: ${groupOf[container.name]}\n` : '') +
                `---`;
       }).join('\n');
     } catch (error: any) {

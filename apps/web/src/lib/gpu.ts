@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { apiBase, jsonFetch } from "./api";
 import { usePolling } from "./motion";
 import type { AppInfo } from "../components/AppTile";
+import type { AppGroupInfo } from "./groups";
 
 export interface GpuSample {
   t: number;
@@ -35,6 +36,7 @@ export function appForClient(apps: AppInfo[], client: string) {
 export function useGpu({ events = true }: { events?: boolean } = {}) {
   const [status, setStatus] = useState<any>(null);
   const [apps, setApps] = useState<AppInfo[]>([]);
+  const [appGroups, setAppGroups] = useState<AppGroupInfo[] | null>(null);
   const [appsMeta, setAppsMeta] = useState<any>(null);
   const [samples, setSamples] = useState<GpuSample[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function useGpu({ events = true }: { events?: boolean } = {}) {
       setStatus(s);
       if (a) {
         setApps(a.apps || []);
+        setAppGroups(a.groups || null);
         setAppsMeta(a);
       }
       setLastAt(Date.now());
@@ -92,5 +95,5 @@ export function useGpu({ events = true }: { events?: boolean } = {}) {
     return () => es.close();
   }, [events, ready]);
 
-  return { status, apps, appsMeta, samples, error, lastAt, refresh, ready };
+  return { status, apps, appGroups, appsMeta, samples, error, lastAt, refresh, ready };
 }

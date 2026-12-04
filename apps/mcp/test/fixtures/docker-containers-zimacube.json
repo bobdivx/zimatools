@@ -1,0 +1,1796 @@
+[
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000001",
+  "Names": [
+   "/axatut4nxtv9yvegb9xfodot-190915157037"
+  ],
+  "Image": "axatut4nxtv9yvegb9xfodot:0d6f2b26db0aa945b8bd175ca261d30eb6e1dc4d",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "axatut4nxtv9yvegb9xfodot",
+   "com.docker.compose.service": "axatut4nxtv9yvegb9xfodot-190915157037",
+   "devforge.applicationId": "6",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "axatut4nxtv9yvegb9xfodot",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "aline-farm",
+   "devforge.serviceName": "aline-farm",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-axatut4nxtv9yvegb9xfodot.entryPoints": "http",
+   "traefik.http.routers.http-0-axatut4nxtv9yvegb9xfodot.rule": "Host(`axatut4nxtv9yvegb9xfodot.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-axatut4nxtv9yvegb9xfodot.entryPoints": "https",
+   "traefik.http.routers.https-0-axatut4nxtv9yvegb9xfodot.rule": "Host(`axatut4nxtv9yvegb9xfodot.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000002",
+  "Names": [
+   "/big-bear-mosquitto-app-1"
+  ],
+  "Image": "eclipse-mosquitto:2",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 1883,
+    "PublicPort": 1883,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 1883,
+    "PublicPort": 1883,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 9001,
+    "PublicPort": 9001,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 9001,
+    "PublicPort": 9001,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 9001,
+    "PublicPort": 48114,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 9001,
+    "PublicPort": 48114,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "big-bear-mosquitto",
+   "com.docker.compose.service": "app",
+   "io.zimaos.app.id": "zimaapp://v2app/big-bear-mosquitto"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000003",
+  "Names": [
+   "/big-bear-pocketid"
+  ],
+  "Image": "ghcr.io/pocket-id/pocket-id:v2.7",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 1411,
+    "PublicPort": 1411,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 1411,
+    "PublicPort": 1411,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "big-bear-pocketid",
+   "com.docker.compose.service": "big-bear-pocketid",
+   "icon": "https://pocket-id.org/img/logo.png"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000004",
+  "Names": [
+   "/buildx_buildkit_builder-10fd162a-7005-4f20-b0ff-4fc0d1fa64280"
+  ],
+  "Image": "moby/buildkit:buildx-stable-1",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000005",
+  "Names": [
+   "/buildx_buildkit_builder-57a755bb-3e4d-4fff-a2da-627e805b28b60"
+  ],
+  "Image": "moby/buildkit:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000006",
+  "Names": [
+   "/buildx_buildkit_builder-af1e56c1-0137-478d-837c-3be436dc1cc40"
+  ],
+  "Image": "moby/buildkit:buildx-stable-1",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000007",
+  "Names": [
+   "/cloudflared"
+  ],
+  "Image": "wisdomsky/cloudflared-web:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "cloudflared",
+   "com.docker.compose.service": "cloudflared",
+   "icon": "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/org.icewhale.cloudflared/assets/icon.svg"
+  },
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000008",
+  "Names": [
+   "/coolify-sentinel"
+  ],
+  "Image": "docker.io/coollabsio/sentinel:0.0.21",
+  "State": "created",
+  "Status": "created",
+  "Ports": [],
+  "Labels": {
+   "coolify.managed": "true",
+   "devforge.managed": "true"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000009",
+  "Names": [
+   "/devforge"
+  ],
+  "Image": "bobdivx/devforge:2.0.290",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 5433,
+    "PublicPort": 5433,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 5433,
+    "PublicPort": 5433,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 8000,
+    "PublicPort": 8000,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 8000,
+    "PublicPort": 8000,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {},
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000a",
+  "Names": [
+   "/devforge-288"
+  ],
+  "Image": "bobdivx/devforge:2.0.288",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {},
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000b",
+  "Names": [
+   "/devforge-cloudflared"
+  ],
+  "Image": "cloudflare/cloudflared:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "devforge.cf_mark": "***",
+   "devforge.cf_net": "devforge",
+   "devforge.cf_node": "default",
+   "devforge.managed": "true"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000c",
+  "Names": [
+   "/devforge-keeper"
+  ],
+  "Image": "docker:27.5.1-cli",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "devforge.role": "keeper"
+  },
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000d",
+  "Names": [
+   "/devforge-keeper-legacy"
+  ],
+  "Image": "docker:27.5.1-cli",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "devforge.role": "keeper"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000e",
+  "Names": [
+   "/devforge-pg"
+  ],
+  "Image": "postgres:16-alpine",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 5432,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000000f",
+  "Names": [
+   "/devforge-sso-pocket-id"
+  ],
+  "Image": "ghcr.io/pocket-id/pocket-id:v2",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 1411,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "devforge-sso",
+   "com.docker.compose.service": "pocket-id",
+   "devforge.managed": "true",
+   "devforge.type": "sso",
+   "traefik.enable": "true",
+   "traefik.http.routers.devforge-sso-pocket-id-http.rule": "Host(`id.briseteia.me`)",
+   "traefik.http.routers.devforge-sso-pocket-id.rule": "Host(`id.briseteia.me`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000010",
+  "Names": [
+   "/devforge-sso-proxy"
+  ],
+  "Image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2-alpine",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "devforge-sso",
+   "com.docker.compose.service": "oauth2-proxy",
+   "devforge.managed": "true",
+   "devforge.type": "sso",
+   "traefik.enable": "true",
+   "traefik.http.routers.devforge-sso-proxy-http.rule": "Host(`sso.briseteia.me`)",
+   "traefik.http.routers.devforge-sso-proxy.rule": "Host(`sso.briseteia.me`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000011",
+  "Names": [
+   "/devforge-traefik"
+  ],
+  "Image": "traefik:v3.6",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 443,
+    "PublicPort": 443,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 443,
+    "PublicPort": 443,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 443,
+    "PublicPort": 443,
+    "Type": "udp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 443,
+    "PublicPort": 443,
+    "Type": "udp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 80,
+    "PublicPort": 80,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 80,
+    "PublicPort": 80,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "devforge.managed": "true",
+   "devforge.proxy": "true",
+   "devforge.proxy.config": "***",
+   "devforge.proxy.host_ports": "true",
+   "traefik.enable": "true",
+   "traefik.http.routers.api.rule": "Host(`traefik.local`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000012",
+  "Names": [
+   "/df-02792add-bf8"
+  ],
+  "Image": "df-02792add-bf8:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 80,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-02792add-template-studio-jeser-app.rule": "Host(`template-studio.jeser.app`)",
+   "traefik.http.routers.https-df-02792add-template-studio-jeser-app.rule": "Host(`template-studio.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000013",
+  "Names": [
+   "/df-1b0e4a2f-d66"
+  ],
+  "Image": "df-1b0e4a2f-d66:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 80,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-1b0e4a2f-jeser-app.rule": "Host(`jeser.app`)",
+   "traefik.http.routers.http-df-1b0e4a2f-www-jeser-app.rule": "Host(`www.jeser.app`)",
+   "traefik.http.routers.https-df-1b0e4a2f-jeser-app.rule": "Host(`jeser.app`)",
+   "traefik.http.routers.https-df-1b0e4a2f-www-jeser-app.rule": "Host(`www.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000014",
+  "Names": [
+   "/df-4e528e23-f69"
+  ],
+  "Image": "df-4e528e23-f69:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 3000,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-4e528e23-popcornn-server-4e52-popcornn-app.rule": "Host(`popcornn-server-4e52.popcornn.app`)",
+   "traefik.http.routers.http-df-4e528e23-popcornn-server-jeser-app.rule": "Host(`popcornn-server.jeser.app`)",
+   "traefik.http.routers.https-df-4e528e23-popcornn-server-4e52-popcornn-app.rule": "Host(`popcornn-server-4e52.popcornn.app`)",
+   "traefik.http.routers.https-df-4e528e23-popcornn-server-jeser-app.rule": "Host(`popcornn-server.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {},
+    "dfg-popcornn": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000015",
+  "Names": [
+   "/df-527f2f39-a54"
+  ],
+  "Image": "df-527f2f39-a54:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-527f2f39-teslasphere-app.rule": "Host(`teslasphere.app`)",
+   "traefik.http.routers.https-df-527f2f39-teslasphere-app.rule": "Host(`teslasphere.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000016",
+  "Names": [
+   "/df-68e751f3-ec3"
+  ],
+  "Image": "df-68e751f3-ec3:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 4321,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-68e751f3-sonozz-jeser-app.rule": "Host(`sonozz.jeser.app`)",
+   "traefik.http.routers.https-df-68e751f3-sonozz-jeser-app.rule": "Host(`sonozz.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000017",
+  "Names": [
+   "/df-745bbe7a-e04"
+  ],
+  "Image": "df-745bbe7a-e04:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 1883,
+    "Type": "tcp"
+   },
+   {
+    "PrivatePort": 8080,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-745bbe7a-devforge-esp-jeser-app.rule": "Host(`devforge-esp.jeser.app`)",
+   "traefik.http.routers.https-df-745bbe7a-devforge-esp-jeser-app.rule": "Host(`devforge-esp.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000018",
+  "Names": [
+   "/df-877c4321-961"
+  ],
+  "Image": "df-877c4321-961:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 43123,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-877c4321-grok-puck-jeser-app.rule": "Host(`grok-puck.jeser.app`)",
+   "traefik.http.routers.https-df-877c4321-grok-puck-jeser-app.rule": "Host(`grok-puck.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000019",
+  "Names": [
+   "/df-98072f8a-4a0"
+  ],
+  "Image": "df-98072f8a-4a0:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-98072f8a-popcornn-app.rule": "Host(`popcornn.app`)",
+   "traefik.http.routers.http-df-98072f8a-www-popcornn-app.rule": "Host(`www.popcornn.app`)",
+   "traefik.http.routers.https-df-98072f8a-popcornn-app.rule": "Host(`popcornn.app`)",
+   "traefik.http.routers.https-df-98072f8a-www-popcornn-app.rule": "Host(`www.popcornn.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {},
+    "dfg-popcornn": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001a",
+  "Names": [
+   "/df-997d5647-7fd"
+  ],
+  "Image": "df-997d5647-7fd:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-997d5647-eventlist-jeser-app.rule": "Host(`eventlist.jeser.app`)",
+   "traefik.http.routers.https-df-997d5647-eventlist-jeser-app.rule": "Host(`eventlist.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001b",
+  "Names": [
+   "/df-b58ec34c-fc8"
+  ],
+  "Image": "df-b58ec34c-fc8:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 8080,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-b58ec34c-vigie-jeser-app.rule": "Host(`vigie.jeser.app`)",
+   "traefik.http.routers.https-df-b58ec34c-vigie-jeser-app.rule": "Host(`vigie.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001c",
+  "Names": [
+   "/df-b8600138-681"
+  ],
+  "Image": "df-b8600138-681:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 8080,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-b8600138-puck-jeser-app.rule": "Host(`puck.jeser.app`)",
+   "traefik.http.routers.https-df-b8600138-puck-jeser-app.rule": "Host(`puck.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001d",
+  "Names": [
+   "/df-bba0bc75-a52"
+  ],
+  "Image": "df-bba0bc75-a52:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 4326,
+    "Type": "tcp"
+   },
+   {
+    "PrivatePort": 80,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-bba0bc75-client-popcornn-app.rule": "Host(`client.popcornn.app`)",
+   "traefik.http.routers.https-df-bba0bc75-client-popcornn-app.rule": "Host(`client.popcornn.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {},
+    "dfg-popcornn": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001e",
+  "Names": [
+   "/df-fbb6a152-ef0"
+  ],
+  "Image": "df-fbb6a152-ef0:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "traefik.enable": "true",
+   "traefik.http.routers.http-df-fbb6a152-starbasefr-com.rule": "Host(`starbasefr.com`)",
+   "traefik.http.routers.http-df-fbb6a152-starbasefr-jeser-app.rule": "Host(`starbasefr.jeser.app`)",
+   "traefik.http.routers.https-df-fbb6a152-starbasefr-com.rule": "Host(`starbasefr.com`)",
+   "traefik.http.routers.https-df-fbb6a152-starbasefr-jeser-app.rule": "Host(`starbasefr.jeser.app`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000001f",
+  "Names": [
+   "/github-runner-devforge-runner-devforge"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "devforge-runner-devforge",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/devforge",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000020",
+  "Names": [
+   "/github-runner-devforge-runner-popcorn-client"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "devforge-runner-popcorn-client",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/popcorn-client",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000021",
+  "Names": [
+   "/github-runner-devforge-runner-popcorn-server"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "devforge-runner-popcorn-server",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/popcorn-server",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000022",
+  "Names": [
+   "/github-runner-devforge-runner-popcorn-tauri"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "devforge-runner-popcorn-tauri",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/popcorn-tauri",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000023",
+  "Names": [
+   "/github-runner-jeser-1b0e-runner"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "jeser-1b0e-runner",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/jeser",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000024",
+  "Names": [
+   "/github-runner-popcornn-bba0-runner"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "popcornn-bba0-runner",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/popcorn-client",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000025",
+  "Names": [
+   "/github-runner-sonozz-68e7-runner"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "sonozz-68e7-runner",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/sonozz",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000026",
+  "Names": [
+   "/github-runner-tesla-527f-runner"
+  ],
+  "Image": "myoung34/github-runner:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.devforge.runner": "true",
+   "com.devforge.runner.auth_mode": "registration",
+   "com.devforge.runner.name": "tesla-527f-runner",
+   "com.devforge.runner.repo_url": "https://github.com/bobdivx/tesla",
+   "devforge.managed": "true",
+   "devforge.type": "service"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000027",
+  "Names": [
+   "/homeassistant"
+  ],
+  "Image": "homeassistant/home-assistant:2026.5.4",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "homeassistant",
+   "com.docker.compose.service": "homeassistant",
+   "icon": "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/org.icewhale.homeassistant/assets/icon.svg"
+  },
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000028",
+  "Names": [
+   "/i133woyjn2xt3t460hkgcf40-190815878995"
+  ],
+  "Image": "i133woyjn2xt3t460hkgcf40:90f15eafb68a111781861d286844b3ba08e74496",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "i133woyjn2xt3t460hkgcf40",
+   "com.docker.compose.service": "i133woyjn2xt3t460hkgcf40-190815878995",
+   "devforge.applicationId": "2",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "i133woyjn2xt3t460hkgcf40",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "teslareports",
+   "devforge.serviceName": "teslareports",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-i133woyjn2xt3t460hkgcf40.entryPoints": "http",
+   "traefik.http.routers.http-0-i133woyjn2xt3t460hkgcf40.rule": "Host(`i133woyjn2xt3t460hkgcf40.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-i133woyjn2xt3t460hkgcf40.entryPoints": "https",
+   "traefik.http.routers.https-0-i133woyjn2xt3t460hkgcf40.rule": "Host(`i133woyjn2xt3t460hkgcf40.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000029",
+  "Names": [
+   "/iy8emmpxmyi356q3smyexbew-191115061000"
+  ],
+  "Image": "iy8emmpxmyi356q3smyexbew:7f79e505b51e359e5ac4da7ccaa792cf299a0942",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "iy8emmpxmyi356q3smyexbew",
+   "com.docker.compose.service": "iy8emmpxmyi356q3smyexbew-191115061000",
+   "coolify.deploymentId": "vkp30vl6hfcifhuqselwgfa7",
+   "devforge.applicationId": "3",
+   "devforge.deploymentId": "vkp30vl6hfcifhuqselwgfa7",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "iy8emmpxmyi356q3smyexbew",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "jeser",
+   "devforge.serviceName": "jeser",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-iy8emmpxmyi356q3smyexbew.entryPoints": "http",
+   "traefik.http.routers.http-0-iy8emmpxmyi356q3smyexbew.rule": "Host(`jeser.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-iy8emmpxmyi356q3smyexbew.entryPoints": "http",
+   "traefik.http.routers.http-1-iy8emmpxmyi356q3smyexbew.rule": "Host(`www.jeser.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-iy8emmpxmyi356q3smyexbew.entryPoints": "https",
+   "traefik.http.routers.https-0-iy8emmpxmyi356q3smyexbew.rule": "Host(`jeser.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-iy8emmpxmyi356q3smyexbew.entryPoints": "https",
+   "traefik.http.routers.https-1-iy8emmpxmyi356q3smyexbew.rule": "Host(`www.jeser.app`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002a",
+  "Names": [
+   "/jzj1197dymop7rht9apfwhv0-191817412164"
+  ],
+  "Image": "jzj1197dymop7rht9apfwhv0:506d6585e03670f83aaf5d4f504d314594095dae",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "jzj1197dymop7rht9apfwhv0",
+   "com.docker.compose.service": "jzj1197dymop7rht9apfwhv0-191817412164",
+   "devforge.applicationId": "12",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "jzj1197dymop7rht9apfwhv0",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "tesla",
+   "devforge.serviceName": "tesla",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-jzj1197dymop7rht9apfwhv0.entryPoints": "http",
+   "traefik.http.routers.http-0-jzj1197dymop7rht9apfwhv0.rule": "Host(`teslasphere.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-jzj1197dymop7rht9apfwhv0.entryPoints": "http",
+   "traefik.http.routers.http-1-jzj1197dymop7rht9apfwhv0.rule": "Host(`jzj1197dymop7rht9apfwhv0.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-jzj1197dymop7rht9apfwhv0.entryPoints": "https",
+   "traefik.http.routers.https-0-jzj1197dymop7rht9apfwhv0.rule": "Host(`teslasphere.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-jzj1197dymop7rht9apfwhv0.entryPoints": "https",
+   "traefik.http.routers.https-1-jzj1197dymop7rht9apfwhv0.rule": "Host(`jzj1197dymop7rht9apfwhv0.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002b",
+  "Names": [
+   "/mons1zl74trdqqrnoh31jwde"
+  ],
+  "Image": "ghcr.io/tursodatabase/libsql-server:latest",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "PrivatePort": 5001,
+    "Type": "tcp"
+   },
+   {
+    "PrivatePort": 8080,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "mons1zl74trdqqrnoh31jwde",
+   "com.docker.compose.service": "mons1zl74trdqqrnoh31jwde",
+   "devforge.database.subType": "standalone-libsql",
+   "devforge.databaseId": "1",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.projectName": "zimaos",
+   "devforge.resourceName": "jeser-libsql",
+   "devforge.serviceName": "jeser-libsql",
+   "devforge.type": "database"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002c",
+  "Names": [
+   "/musicgpt"
+  ],
+  "Image": "gabotechs/musicgpt:latest",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002d",
+  "Names": [
+   "/n1srcb613pwjq3k1x73fpw37-191714835765"
+  ],
+  "Image": "n1srcb613pwjq3k1x73fpw37:596a7db740304ce1cc8f9beaf97a8bc9956fdf50",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "n1srcb613pwjq3k1x73fpw37",
+   "com.docker.compose.service": "n1srcb613pwjq3k1x73fpw37-191714835765",
+   "devforge.applicationId": "1",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "n1srcb613pwjq3k1x73fpw37",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "starbasefr",
+   "devforge.serviceName": "starbasefr",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-n1srcb613pwjq3k1x73fpw37.entryPoints": "http",
+   "traefik.http.routers.http-0-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.com`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-n1srcb613pwjq3k1x73fpw37.entryPoints": "http",
+   "traefik.http.routers.http-1-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-2-n1srcb613pwjq3k1x73fpw37.entryPoints": "http",
+   "traefik.http.routers.http-2-n1srcb613pwjq3k1x73fpw37.rule": "Host(`n1srcb613pwjq3k1x73fpw37.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-3-n1srcb613pwjq3k1x73fpw37.entryPoints": "http",
+   "traefik.http.routers.http-3-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.jeser.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-n1srcb613pwjq3k1x73fpw37.entryPoints": "https",
+   "traefik.http.routers.https-0-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.com`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-n1srcb613pwjq3k1x73fpw37.entryPoints": "https",
+   "traefik.http.routers.https-1-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-2-n1srcb613pwjq3k1x73fpw37.entryPoints": "https",
+   "traefik.http.routers.https-2-n1srcb613pwjq3k1x73fpw37.rule": "Host(`n1srcb613pwjq3k1x73fpw37.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-3-n1srcb613pwjq3k1x73fpw37.entryPoints": "https",
+   "traefik.http.routers.https-3-n1srcb613pwjq3k1x73fpw37.rule": "Host(`starbasefr.jeser.app`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002e",
+  "Names": [
+   "/nvpair"
+  ],
+  "Image": "debian:bookworm-slim",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "nvpair",
+   "com.docker.compose.service": "nvpair",
+   "icon": "https://avatars.githubusercontent.com/u/1728152?s=200&v=4"
+  },
+  "HostConfig": {
+   "NetworkMode": "host",
+   "Runtime": "nvidia"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "host": {}
+   }
+  }
+ },
+ {
+  "Id": "000000000000000000000000000000000000000000000000000000000000002f",
+  "Names": [
+   "/ollama"
+  ],
+  "Image": "ollama/ollama:0.32.14",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 11434,
+    "PublicPort": 11435,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 11434,
+    "PublicPort": 11435,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "ollama-nvidia",
+   "com.docker.compose.service": "ollama",
+   "icon": "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/org.icewhale.ollamanvidia/assets/icon.svg"
+  },
+  "HostConfig": {
+   "NetworkMode": "ollama-nvidia_default",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "ollama-nvidia_default": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000030",
+  "Names": [
+   "/pr3pcdk6hl327eylvauh2iud-191313865529"
+  ],
+  "Image": "pr3pcdk6hl327eylvauh2iud:e47ef4536ed543442d7938f0aead65b56358b4eb",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "pr3pcdk6hl327eylvauh2iud",
+   "com.docker.compose.service": "pr3pcdk6hl327eylvauh2iud-191313865529",
+   "devforge.applicationId": "20",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "pr3pcdk6hl327eylvauh2iud",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "mf3d-filaments",
+   "devforge.serviceName": "mf3d-filaments",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-pr3pcdk6hl327eylvauh2iud.entryPoints": "http",
+   "traefik.http.routers.http-0-pr3pcdk6hl327eylvauh2iud.rule": "Host(`mf3d.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-pr3pcdk6hl327eylvauh2iud.entryPoints": "http",
+   "traefik.http.routers.http-1-pr3pcdk6hl327eylvauh2iud.rule": "Host(`pr3pcdk6hl327eylvauh2iud.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-pr3pcdk6hl327eylvauh2iud.entryPoints": "https",
+   "traefik.http.routers.https-0-pr3pcdk6hl327eylvauh2iud.rule": "Host(`mf3d.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-pr3pcdk6hl327eylvauh2iud.entryPoints": "https",
+   "traefik.http.routers.https-1-pr3pcdk6hl327eylvauh2iud.rule": "Host(`pr3pcdk6hl327eylvauh2iud.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000031",
+  "Names": [
+   "/qbittorrent"
+  ],
+  "Image": "ghcr.io/hotio/qbittorrent:release-5.0.4",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 8080,
+    "PublicPort": 8181,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 8080,
+    "PublicPort": 8181,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {
+   "com.docker.compose.project": "qbittorrent",
+   "com.docker.compose.service": "qbittorrent"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000032",
+  "Names": [
+   "/rustdesk-hbbr"
+  ],
+  "Image": "rustdesk/rustdesk-server:1",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21117,
+    "PublicPort": 21117,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21117,
+    "PublicPort": 21117,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21119,
+    "PublicPort": 21119,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21119,
+    "PublicPort": 21119,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000033",
+  "Names": [
+   "/rustdesk-hbbs"
+  ],
+  "Image": "rustdesk/rustdesk-server:1",
+  "State": "running",
+  "Status": "Up",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21115,
+    "PublicPort": 21115,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21115,
+    "PublicPort": 21115,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21116,
+    "PublicPort": 21116,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21116,
+    "PublicPort": 21116,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21116,
+    "PublicPort": 21116,
+    "Type": "udp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21116,
+    "PublicPort": 21116,
+    "Type": "udp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 21118,
+    "PublicPort": 21118,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 21118,
+    "PublicPort": 21118,
+    "Type": "tcp"
+   }
+  ],
+  "Labels": {},
+  "HostConfig": {
+   "NetworkMode": "bridge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000034",
+  "Names": [
+   "/t5dl8ku7r7wwtq190j274pbu-191218442771"
+  ],
+  "Image": "t5dl8ku7r7wwtq190j274pbu:6c2c976d12be964fafff6e07767fa99ffb323a9c",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "t5dl8ku7r7wwtq190j274pbu",
+   "com.docker.compose.service": "t5dl8ku7r7wwtq190j274pbu-191218442771",
+   "devforge.applicationId": "9",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "t5dl8ku7r7wwtq190j274pbu",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "macompta",
+   "devforge.serviceName": "macompta",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-t5dl8ku7r7wwtq190j274pbu.entryPoints": "http",
+   "traefik.http.routers.http-0-t5dl8ku7r7wwtq190j274pbu.rule": "Host(`t5dl8ku7r7wwtq190j274pbu.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-t5dl8ku7r7wwtq190j274pbu.entryPoints": "https",
+   "traefik.http.routers.https-0-t5dl8ku7r7wwtq190j274pbu.rule": "Host(`t5dl8ku7r7wwtq190j274pbu.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000035",
+  "Names": [
+   "/ua29he73au14lhiclxkwxvb6-191020588997"
+  ],
+  "Image": "ua29he73au14lhiclxkwxvb6:ea73d0d10f749da60a952ddaf21971d8baf0a5a4",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "ua29he73au14lhiclxkwxvb6",
+   "com.docker.compose.service": "ua29he73au14lhiclxkwxvb6-191020588997",
+   "devforge.applicationId": "7",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "ua29he73au14lhiclxkwxvb6",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "eventlist",
+   "devforge.serviceName": "eventlist",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-ua29he73au14lhiclxkwxvb6.entryPoints": "http",
+   "traefik.http.routers.http-0-ua29he73au14lhiclxkwxvb6.rule": "Host(`ua29he73au14lhiclxkwxvb6.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-ua29he73au14lhiclxkwxvb6.entryPoints": "https",
+   "traefik.http.routers.https-0-ua29he73au14lhiclxkwxvb6.rule": "Host(`ua29he73au14lhiclxkwxvb6.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000036",
+  "Names": [
+   "/uji97r70f1jaq9m7l9btm61d-191418035638"
+  ],
+  "Image": "uji97r70f1jaq9m7l9btm61d:4118f02890a7c5b4600e6a544bda39cb4790eb0f",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "uji97r70f1jaq9m7l9btm61d",
+   "com.docker.compose.service": "uji97r70f1jaq9m7l9btm61d-191418035638",
+   "coolify.deploymentId": "l76eo43nvcoftmaxh3ofjdje",
+   "devforge.applicationId": "10",
+   "devforge.deploymentId": "l76eo43nvcoftmaxh3ofjdje",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "uji97r70f1jaq9m7l9btm61d",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "popcorn-client",
+   "devforge.serviceName": "popcorn-client",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-uji97r70f1jaq9m7l9btm61d.entryPoints": "http",
+   "traefik.http.routers.http-0-uji97r70f1jaq9m7l9btm61d.rule": "Host(`client.popcornn.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-uji97r70f1jaq9m7l9btm61d.entryPoints": "http",
+   "traefik.http.routers.http-1-uji97r70f1jaq9m7l9btm61d.rule": "Host(`uji97r70f1jaq9m7l9btm61d.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-uji97r70f1jaq9m7l9btm61d.entryPoints": "https",
+   "traefik.http.routers.https-0-uji97r70f1jaq9m7l9btm61d.rule": "Host(`client.popcornn.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-uji97r70f1jaq9m7l9btm61d.entryPoints": "https",
+   "traefik.http.routers.https-1-uji97r70f1jaq9m7l9btm61d.rule": "Host(`uji97r70f1jaq9m7l9btm61d.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ },
+ {
+  "Id": "0000000000000000000000000000000000000000000000000000000000000037",
+  "Names": [
+   "/xuclselaiszdyfols1cqoe2t-191518009983"
+  ],
+  "Image": "xuclselaiszdyfols1cqoe2t:a3cec70333b7d3b193453eaed98ec2003e516637",
+  "State": "exited",
+  "Status": "exited",
+  "Ports": [],
+  "Labels": {
+   "com.docker.compose.project": "xuclselaiszdyfols1cqoe2t",
+   "com.docker.compose.service": "xuclselaiszdyfols1cqoe2t-191518009983",
+   "devforge.applicationId": "19",
+   "devforge.environmentName": "production",
+   "devforge.managed": "true",
+   "devforge.name": "xuclselaiszdyfols1cqoe2t",
+   "devforge.projectName": "zimaos",
+   "devforge.pullRequestId": "0",
+   "devforge.resourceName": "popcorn-web",
+   "devforge.serviceName": "popcorn-web",
+   "devforge.type": "application",
+   "devforge.version": "4.1.35",
+   "traefik.enable": "true",
+   "traefik.http.routers.http-0-xuclselaiszdyfols1cqoe2t.entryPoints": "http",
+   "traefik.http.routers.http-0-xuclselaiszdyfols1cqoe2t.rule": "Host(`popcornn.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.http-1-xuclselaiszdyfols1cqoe2t.entryPoints": "http",
+   "traefik.http.routers.http-1-xuclselaiszdyfols1cqoe2t.rule": "Host(`xuclselaiszdyfols1cqoe2t.briseteia.me`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-0-xuclselaiszdyfols1cqoe2t.entryPoints": "https",
+   "traefik.http.routers.https-0-xuclselaiszdyfols1cqoe2t.rule": "Host(`popcornn.app`) && PathPrefix(`/`)",
+   "traefik.http.routers.https-1-xuclselaiszdyfols1cqoe2t.entryPoints": "https",
+   "traefik.http.routers.https-1-xuclselaiszdyfols1cqoe2t.rule": "Host(`xuclselaiszdyfols1cqoe2t.briseteia.me`) && PathPrefix(`/`)"
+  },
+  "HostConfig": {
+   "NetworkMode": "devforge",
+   "Runtime": "runc"
+  },
+  "NetworkSettings": {
+   "Networks": {
+    "devforge": {}
+   }
+  }
+ }
+]

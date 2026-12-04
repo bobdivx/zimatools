@@ -134,6 +134,9 @@ function updateResults() {
     r("big-bear-pocketid", "ghcr.io/pocket-id/pocket-id:v2.7", "pinned"),
     r("ollama", "ollama/ollama:0.32.14", "up_to_date"),
     r("df-68e751f3-ec3", "df-68e751f3-ec3:latest", "untracked"),
+    r("devforge-traefik", "traefik:v3.6", "update_available"),
+    r("rustdesk-hbbs", "rustdesk/rustdesk-server:1", "update_available"),
+    r("rustdesk-hbbr", "rustdesk/rustdesk-server:1", "update_available"),
   ];
 }
 export function updates() {

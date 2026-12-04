@@ -1,4 +1,6 @@
 import { dockerMode, dockerSockAvailable, dockerSockJson } from "./dockerSock.js";
+import { groupApps } from "./appGroups.js";
+import { loadOverrides } from "./appGroupOverrides.js";
 import { DockerSSH } from "./dockerSSH.js";
 
 const GPU_NAME_RE = /(?:^|[\/_-])(?:ollama|whisper|comfy|stable-diffusion|invoke|ffmpeg|sdnext|automatic1111|musicgpt)(?:[\/_-]|\d|$)|popcornn-server/i;
@@ -18,6 +20,8 @@ export interface ZimaApp {
   runtime: string | null;
   gpu: boolean;
   labels: Record<string, string>;
+  /** noms des réseaux Docker (liste /containers/json) */
+  networks: string[];
   gpuClient: string;
   gpuPriority: number;
 }
@@ -97,6 +101,7 @@ interface DockerListItem {
   Status?: string;
   Ports?: unknown[];
   Labels?: Record<string, string>;
+  NetworkSettings?: { Networks?: Record<string, unknown> };
   HostConfig?: { Runtime?: string; DeviceRequests?: DockerDeviceRequest[] };
 }
 
@@ -172,6 +177,7 @@ function toApp(partial: {
   status: string;
   ports: string;
   labels: Record<string, string>;
+  networks?: string[];
   runtime: string | null;
   env?: string[];
   deviceRequests?: DockerDeviceRequest[];
@@ -193,9 +199,25 @@ function toApp(partial: {
     runtime: partial.runtime,
     gpu,
     labels: partial.labels,
+    networks: partial.networks ?? [],
     gpuClient: mapping.client,
     gpuPriority: mapping.priority,
   };
+}
+
+/** Conversion d'un élément de /containers/json (sans inspection) : sert aux tests sur fixture. */
+export function appFromListItem(c: DockerListItem): ZimaApp {
+  return toApp({
+    id: c.Id.slice(0, 12),
+    name: stripName((c.Names && c.Names[0]) || c.Id.slice(0, 12)),
+    image: c.Image || "",
+    state: c.State || "",
+    status: c.Status || "",
+    ports: formatPorts(c.Ports),
+    labels: c.Labels || {},
+    networks: Object.keys(c.NetworkSettings?.Networks || {}),
+    runtime: c.HostConfig?.Runtime || null,
+  });
 }
 
 async function listFromSock(): Promise<ZimaApp[]> {
@@ -225,6 +247,7 @@ async function listFromSock(): Promise<ZimaApp[]> {
         status: c.Status || "",
         ports: formatPorts(c.Ports),
         labels,
+        networks: Object.keys(c.NetworkSettings?.Networks || {}),
         runtime,
         env,
         deviceRequests,
@@ -301,5 +324,18 @@ export async function listContainersLegacy() {
       ports: a.ports,
     })),
     error: listed.error,
+  };
+}
+
+/** Liste des apps + regroupement (additif : chaque app reçoit `group`, la réponse reçoit `groups`). */
+export async function listAppsGrouped() {
+  const listed = await listApps();
+  const grouping = groupApps(listed.apps, loadOverrides());
+  const visible = listed.apps.filter((a) => !grouping.hidden.includes(a.name));
+  return {
+    ...listed,
+    apps: visible.map((a) => ({ ...a, group: grouping.byContainer[a.name] ?? null })),
+    groups: grouping.groups,
+    hiddenApps: grouping.hidden,
   };
 }

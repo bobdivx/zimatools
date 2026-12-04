@@ -48,6 +48,8 @@ describe("API dashboard", () => {
     ["POST", "/api/gpu/release"],
     ["POST", "/api/gpu/priority"],
     ["GET", "/api/apps"],
+    ["GET", "/api/apps/groups"],
+    ["PUT", "/api/apps/groups/overrides"],
     ["GET", "/api/apps/watchdog"],
     ["PATCH", "/api/apps/watchdog"],
     ["POST", "/api/apps/watchdog/run"],

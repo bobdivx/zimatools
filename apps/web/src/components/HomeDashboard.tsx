@@ -1,4 +1,5 @@
 import { iconSources } from "../lib/appIcons";
+import { buildViews, compareViews, isMulti } from "../lib/groups";
 import { t } from "../lib/i18n";
 import { useState } from "preact/hooks";
 import { href, jsonFetch } from "../lib/api";
@@ -10,7 +11,7 @@ import HomeWidgets from "./HomeWidgets";
 import { AnimatedNumber, AppIcon, CopyButton, Dot, EmptyState, ErrorBanner, Skeleton } from "./ui";
 
 export default function HomeDashboard() {
-  const { status, apps, appsMeta, samples, error } = useGpu();
+  const { status, apps, appGroups, appsMeta, samples, error } = useGpu();
   const [health, setHealth] = useState<any>(null);
   const [mcp, setMcp] = useState<any>(null);
 
@@ -23,7 +24,9 @@ export default function HomeDashboard() {
     setMcp(m);
   }, 10000);
 
-  const running = apps.filter((a) => a.running);
+  // Le dock montre des apps (groupes), pas 55 conteneurs : DevForge = une tuile avec son nombre de conteneurs.
+  const views = buildViews(apps, appGroups).sort(compareViews);
+  const running = views.filter((v) => v.group.running > 0);
   const mcpLoaded = health !== null || mcp !== null;
   const mcpUp = !!health?.ok && (mcp?.mcp?.reachable !== false || !!mcp?.mcp?.authRequired);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -56,7 +59,8 @@ export default function HomeDashboard() {
                   <span class="display text-2xl font-semibold">
                     <AnimatedNumber value={running.length} />
                   </span>
-                  <span class="muted text-sm">{t("running of {n}", { n: apps.length })}</span>
+                  <span class="muted text-sm">{t("running of {n}", { n: views.length })}</span>
+                  {apps.length > views.length && <span class="muted text-xs">· {t("{n} containers", { n: apps.length })}</span>}
                 </div>
               )}
             </div>
@@ -81,13 +85,14 @@ export default function HomeDashboard() {
             />
           ) : (
             <div class="app-dock mt-5">
-              {dock.map((a, i) => (
-                <a key={a.id} href={href("/apps")} class="dock-tile pop-in" style={{ "--i": String(i) } as any} title={a.title || a.name}>
+              {dock.map((v, i) => (
+                <a key={v.group.id} href={href("/apps") + (isMulti(v) ? `#g=${encodeURIComponent(v.group.id)}` : "")} class="dock-tile pop-in" style={{ "--i": String(i) } as any} title={isMulti(v) ? `${v.group.name} · ${t("{r}/{n} running", { r: v.group.running, n: v.group.total })}` : v.group.name}>
                   <span class="dock-icon-wrap">
-                    <AppIcon title={a.title || a.name} sources={iconSources(a)} />
-                    {a.gpu && <span class="dock-badge">GPU</span>}
+                    <AppIcon title={v.group.name} sources={iconSources(v.main)} />
+                    {v.rows.some((r) => r.app.gpu) && <span class="dock-badge">GPU</span>}
+                    {isMulti(v) && <span class="group-count num">{v.group.total}</span>}
                   </span>
-                  <span class="dock-name">{a.title || a.name}</span>
+                  <span class="dock-name">{v.group.name}</span>
                 </a>
               ))}
               {running.length > dock.length && (

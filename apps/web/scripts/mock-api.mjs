@@ -1,6 +1,7 @@
 // API factice pour développer / capturer l'UI sans NAS : `pnpm --filter @zimatools/web mock`
 // Écoute sur :8766 (cible du proxy de `astro dev`). Données GPU animées, SSE, apps, watchdog, MCP.
 import http from "node:http";
+import fs from "node:fs";
 import * as nas from "./mock-nas.mjs";
 
 const PORT = Number(process.env.MOCK_PORT || 8766);
@@ -8,6 +9,10 @@ const SCENARIO = process.env.MOCK_SCENARIO || "busy"; // busy | idle
 const AUTH = process.env.MOCK_AUTH || "in"; // in | out (simule un visiteur non connecté)
 const DELAY = Number(process.env.MOCK_DELAY || 0); // latence simulée en ms (pour voir les skeletons)
 const TOTAL = 12288;
+// MOCK_APPS=fixture : les vrais conteneurs du ZimaCube (55 + un popcornn-server synthétique), déjà regroupés.
+// MOCK_GROUPS=off : réponse sans `groups` (simule un ancien serveur).
+const FIXTURE = process.env.MOCK_APPS === "fixture" ? JSON.parse(fs.readFileSync(new URL("./fixtures/apps-zimacube.json", import.meta.url), "utf8")) : null;
+let groupOverrides = { groups: {}, containers: {} };
 
 const CASA = "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/";
 const apps = [
@@ -285,6 +290,15 @@ http.createServer(async (req, res) => {
     return json(res, { ok: true });
   }
   if (p === "/api/gpu/priority") return json(res, { ok: true });
+  if (p === "/api/apps" && FIXTURE) {
+    if (process.env.MOCK_GROUPS === "off") return json(res, { ok: true, source: "sock", apps: FIXTURE.apps.map(({ group, ...a }) => a) });
+    return json(res, { ok: true, source: "sock", ...FIXTURE });
+  }
+  if (p === "/api/apps/groups" && FIXTURE) return json(res, { ok: true, source: "sock", groups: FIXTURE.groups, hiddenApps: [], overrides: groupOverrides });
+  if (p === "/api/apps/groups/overrides" && m === "PUT") {
+    groupOverrides = await readBody(req); // maquette : enregistrée en mémoire, pas de regroupement à chaud
+    return json(res, { ok: true, overrides: groupOverrides });
+  }
   if (p === "/api/apps") return json(res, { ok: true, source: "sock", apps });
   if (p === "/api/docker/containers") return json(res, { stub: false, source: "sock", containers: apps });
   if (p === "/api/apps/watchdog") {
