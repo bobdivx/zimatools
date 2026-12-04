@@ -6,7 +6,7 @@ import { CATEGORIES, categoryOf, compareApps } from "../lib/appIcons";
 import { usePolling } from "../lib/motion";
 import AppTile, { type AppInfo, type UpdateHint } from "./AppTile";
 import WatchdogPanel, { type WatchdogMap } from "./WatchdogPanel";
-import { ErrorBanner, Skeleton, relTime } from "./ui";
+import { EmptyState, ErrorBanner, Skeleton, relTime } from "./ui";
 
 type FilterId = "all" | "running" | "stopped" | "gpu";
 type GroupId = "state" | "category";
@@ -197,11 +197,21 @@ export default function AppsGrid() {
       {!data ? (
         <div class="app-grid" aria-busy="true">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} class="h-[70px] !rounded-[18px]" />
+            <Skeleton key={i} class="h-[76px] !rounded-[20px]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div class="card-z muted text-center fade-in">{t("No application matches.")}</div>
+        <div class="card-z">
+          {query ? (
+            <EmptyState icon="search" title={t("No application matches.")} hint={t("Try another name, or clear the search.")}>
+              <button type="button" class="btn btn-sm mt-1" onClick={() => setQuery("")}>
+                {t("Clear search")}
+              </button>
+            </EmptyState>
+          ) : (
+            <EmptyState icon="apps" title={t("No application here")} hint={t("Apps installed from the ZimaOS App Store show up automatically.")} />
+          )}
+        </div>
       ) : (
         <div class="grid gap-7">
           {sections

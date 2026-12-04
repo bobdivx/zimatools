@@ -11,6 +11,7 @@ import {
 } from "chart.js";
 import type { GpuSample } from "../lib/gpu";
 import { prefersReducedMotion } from "../lib/motion";
+import { cssVar } from "../lib/theme";
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip);
 
@@ -80,11 +81,11 @@ export default function LiveChart({ samples, series, yMax, unit = "", height = 1
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(20,24,32,0.95)",
-            borderColor: "rgba(255,255,255,0.12)",
+            backgroundColor: cssVar("--tooltip-bg", "rgba(20,24,32,0.95)"),
+            borderColor: cssVar("--line-2", "rgba(255,255,255,0.12)"),
             borderWidth: 1,
-            titleColor: "#9aa3b2",
-            bodyColor: "#e9ecf1",
+            titleColor: cssVar("--muted", "#9aa3b2"),
+            bodyColor: cssVar("--text", "#e9ecf1"),
             padding: 10,
             cornerRadius: 10,
             displayColors: true,
@@ -96,19 +97,37 @@ export default function LiveChart({ samples, series, yMax, unit = "", height = 1
           x: {
             grid: { display: false },
             border: { display: false },
-            ticks: { color: "#6b7585", font: { size: 10 }, maxTicksLimit: 4, maxRotation: 0 },
+            ticks: { color: cssVar("--chart-tick", "#6b7585"), font: { size: 11 }, maxTicksLimit: 4, maxRotation: 0 },
           },
           y: {
             min: 0,
             max: yMax,
-            grid: { color: "rgba(255,255,255,0.045)" },
+            grid: { color: cssVar("--chart-grid", "rgba(255,255,255,0.045)") },
             border: { display: false },
-            ticks: { color: "#6b7585", font: { size: 10 }, maxTicksLimit: 4, callback: (v) => `${v}${unit}` },
+            ticks: { color: cssVar("--chart-tick", "#6b7585"), font: { size: 11 }, maxTicksLimit: 4, callback: (v) => `${v}${unit}` },
           },
         },
       },
     });
+    // Bascule clair / sombre : recolore axes et infobulle sans recréer le graphe.
+    const onMode = () => {
+      const c = chart.current as any;
+      if (!c) return;
+      const tick = cssVar("--chart-tick", "#6b7585");
+      c.options.scales.x.ticks.color = tick;
+      c.options.scales.y.ticks.color = tick;
+      c.options.scales.y.grid.color = cssVar("--chart-grid", "rgba(255,255,255,0.045)");
+      Object.assign(c.options.plugins.tooltip, {
+        backgroundColor: cssVar("--tooltip-bg"),
+        borderColor: cssVar("--line-2"),
+        titleColor: cssVar("--muted"),
+        bodyColor: cssVar("--text"),
+      });
+      c.update("none");
+    };
+    window.addEventListener("zt-mode", onMode);
     return () => {
+      window.removeEventListener("zt-mode", onMode);
       chart.current?.destroy();
       chart.current = null;
     };

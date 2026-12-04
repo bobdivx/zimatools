@@ -8,10 +8,10 @@ import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
 import LiveChart, { type Series } from "./LiveChart";
 import { AppIcon, Disclosure, ErrorBanner, Skeleton, Toasts, toast } from "./ui";
 
-const TEMP_SERIES: Series[] = [{ label: t("Temperature"), color: "#f5b042", fill: true, get: (s) => s.temp }];
+const TEMP_SERIES: Series[] = [{ label: t("Temperature"), color: "#ffb020", fill: true, get: (s) => s.temp }];
 const MEM_SERIES: Series[] = [
-  { label: t("Used"), color: "#4da3ff", fill: true, get: (s) => s.used },
-  { label: t("Reserved"), color: "#f5b042", dashed: true, get: (s) => s.reserved },
+  { label: t("Used"), color: "#3d7bff", fill: true, get: (s) => s.used },
+  { label: t("Reserved"), color: "#ffb020", dashed: true, get: (s) => s.reserved },
 ];
 
 export default function GpuPanel() {
@@ -193,11 +193,11 @@ export default function GpuPanel() {
               <div>
                 <div class="legend mb-2">
                   <span>
-                    <i style={{ background: "#4da3ff" }} />
+                    <i style={{ background: "#3d7bff" }} />
                     {t("Used")}
                   </span>
                   <span>
-                    <i style={{ background: "#f5b042" }} />
+                    <i style={{ background: "#ffb020" }} />
                     {t("Reserved")}
                   </span>
                 </div>
@@ -206,7 +206,7 @@ export default function GpuPanel() {
               <div>
                 <div class="legend mb-2">
                   <span>
-                    <i style={{ background: "#f5b042" }} />
+                    <i style={{ background: "#ffb020" }} />
                     {t("Temperature")}
                   </span>
                 </div>

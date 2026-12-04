@@ -22,15 +22,26 @@ export default function StorageAlerts() {
 
   return (
     <section class={`storage-alert storage-alert-${worst === "critical" ? "bad" : "warn"} reveal`} style={{ "--i": "0" } as any} aria-label={title}>
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <h2 class="font-semibold text-base">{title}</h2>
-        <a href={href("/disks")} class="link-arrow">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="alert-ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="display font-semibold text-[1.05rem] leading-tight">{title}</h2>
+            <p class="text-xs muted mt-0.5">{t("{n} issue(s) found by the disk check", { n: notices.length })}</p>
+          </div>
+        </div>
+        <a href={href("/disks")} class="btn btn-sm">
           {t("Open Disks")} <span aria-hidden="true">→</span>
         </a>
       </div>
-      <ul class="grid gap-4 mt-3">
+      <ul class="grid gap-2.5 mt-4 md:grid-cols-2">
         {notices.map((n) => (
-          <li key={n.id} class="grid gap-1">
+          <li key={n.id} class="alert-item grid gap-1.5 content-start">
             <div class="flex flex-wrap items-center gap-2">
               <span class={`chip ${n.severity === "critical" ? "bad" : "warn"}`}>
                 {t(n.severity === "critical" ? "Critical" : "Warning")}
@@ -46,8 +57,11 @@ export default function StorageAlerts() {
             <p class="text-sm leading-relaxed">
               {(n.problems || []).map((p) => t(p.key, p.vars)).join(" ")}
             </p>
-            <p class="text-sm leading-relaxed">{t(n.risk.key, n.risk.vars)}</p>
-            <p class="text-sm leading-relaxed font-medium">{t(n.action.key, n.action.vars)}</p>
+            <p class="text-sm leading-relaxed muted">{t(n.risk.key, n.risk.vars)}</p>
+            <p class="alert-action text-sm leading-relaxed">
+              <span aria-hidden="true">→</span>
+              <span>{t(n.action.key, n.action.vars)}</span>
+            </p>
           </li>
         ))}
       </ul>

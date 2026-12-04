@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @plugin "daisyui" {
-  themes: zima --default;
+  themes: zima --default, zima-light;
 }
 
 @plugin "daisyui/theme" {
@@ -9,25 +9,56 @@
   default: true;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #161a22;
-  --color-base-200: #12151b;
-  --color-base-300: #0c0e13;
-  --color-base-content: #e9ecf1;
-  --color-primary: #3b82f6;
+  --color-base-100: #17191d;
+  --color-base-200: #111316;
+  --color-base-300: #0a0b0d;
+  --color-base-content: #f2f3f5;
+  --color-primary: #3d7bff;
   --color-primary-content: #ffffff;
-  --color-secondary: #4da3ff;
-  --color-secondary-content: #071018;
-  --color-accent: #4da3ff;
-  --color-accent-content: #071018;
-  --color-neutral: #232833;
-  --color-neutral-content: #cfd6e0;
-  --color-info: #4da3ff;
+  --color-secondary: #e9ebee;
+  --color-secondary-content: #0a0b0d;
+  --color-accent: #3d7bff;
+  --color-accent-content: #ffffff;
+  --color-neutral: #24272c;
+  --color-neutral-content: #d6d9de;
+  --color-info: #5b93ff;
   --color-success: #34d399;
-  --color-warning: #f5b042;
+  --color-warning: #ffb020;
   --color-error: #f87171;
-  --radius-box: 1.25rem;
-  --radius-selector: 0.85rem;
-  --radius-field: 0.8rem;
+  --radius-box: 1.5rem;
+  --radius-selector: 1rem;
+  --radius-field: 0.9rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "zima-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f4f6;
+  --color-base-300: #e6e8eb;
+  --color-base-content: #111214;
+  --color-primary: #0057ff;
+  --color-primary-content: #ffffff;
+  --color-secondary: #111214;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0057ff;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1d1f23;
+  --color-neutral-content: #f2f3f5;
+  --color-info: #0057ff;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --radius-box: 1.5rem;
+  --radius-selector: 1rem;
+  --radius-field: 0.9rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -36,22 +67,98 @@
 }
 
 /* ───────────────────────── Tokens ───────────────────────── */
+/* Visual language inspired by ZimaOS (monochrome silk wallpaper, frosted glass, very round
+   tiles, one blue accent). All values and drawings here are our own — no IceWhale asset is used. */
 :root {
-  --bg: #0b0d12;
-  --panel: #10131a;
-  --surface: rgba(255, 255, 255, 0.035);
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --text: #e9ecf1;
-  --muted: #8b95a5;
-  --accent: #4da3ff;
-  --accent-deep: #2563eb;
+  color-scheme: dark;
+  --bg: #060708;
+  --wallpaper: url("../assets/silk-dark.svg");
+  --panel: #101215;
+  --surface: var(--surface);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --glass: rgba(20, 22, 26, 0.56);
+  --glass-2: rgba(30, 33, 38, 0.66);
+  --glass-strong: rgba(16, 18, 21, 0.84);
+  --glass-hi: var(--surface-2);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --field: var(--field);
+  --track: rgba(255, 255, 255, 0.08);
+  --text: #f2f3f5;
+  --text-strong: #ffffff;
+  --muted: #979ca5;
+  --accent: #3d7bff;
+  --accent-deep: #0057ff;
+  --accent-soft: rgba(61, 123, 255, 0.16);
+  --accent-line: rgba(61, 123, 255, 0.34);
+  --accent-ink: #9bbcff;
   --ok: #34d399;
-  --warn: #f5b042;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --ok-ink: var(--ok-ink);
+  --warn: #ffb020;
+  --warn-soft: rgba(255, 176, 32, 0.13);
+  --warn-line: rgba(255, 176, 32, 0.34);
+  --warn-ink: #fcd34d;
   --bad: #f87171;
+  --bad-soft: var(--bad-soft);
+  --bad-line: rgba(248, 113, 113, 0.4);
+  --bad-ink: var(--bad-ink);
+  --icon-bg: linear-gradient(150deg, #2b2f36, #1b1e23);
+  --icon-ink: #e6e9ee;
+  --shadow: 0 1px 0 var(--glass-hi) inset, 0 18px 50px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 1px 0 var(--glass-hi) inset, 0 8px 22px rgba(0, 0, 0, 0.32);
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-tick: #7c828c;
+  --tooltip-bg: rgba(18, 20, 24, 0.96);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius: 22px;
+  --radius: 26px;
+  --radius-md: 20px;
+  --radius-sm: 14px;
+  --blur: 24px;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-mode="light"] {
+  color-scheme: light;
+  --bg: #e9ebee;
+  --wallpaper: url("../assets/silk-light.svg");
+  --panel: #ffffff;
+  --surface: rgba(17, 18, 20, 0.035);
+  --surface-2: rgba(17, 18, 20, 0.065);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-2: rgba(255, 255, 255, 0.8);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --line: rgba(17, 18, 20, 0.08);
+  --line-2: rgba(17, 18, 20, 0.15);
+  --field: rgba(255, 255, 255, 0.75);
+  --track: rgba(17, 18, 20, 0.08);
+  --text: #141518;
+  --text-strong: #000000;
+  --muted: #5f646c;
+  --accent: #0057ff;
+  --accent-deep: #0047d6;
+  --accent-soft: rgba(0, 87, 255, 0.1);
+  --accent-line: rgba(0, 87, 255, 0.28);
+  --accent-ink: #0047d6;
+  --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.11);
+  --ok-ink: #15803d;
+  --warn: #d97706;
+  --warn-soft: rgba(245, 158, 11, 0.13);
+  --warn-line: rgba(217, 119, 6, 0.34);
+  --warn-ink: #92400e;
+  --bad: #dc2626;
+  --bad-soft: rgba(220, 38, 38, 0.09);
+  --bad-line: rgba(220, 38, 38, 0.32);
+  --bad-ink: #b91c1c;
+  --icon-bg: linear-gradient(150deg, #ffffff, #eceef1);
+  --icon-ink: #1d1f23;
+  --shadow: 0 1px 0 var(--glass-hi) inset, 0 18px 44px rgba(30, 34, 40, 0.12);
+  --shadow-sm: 0 1px 0 var(--glass-hi) inset, 0 6px 18px rgba(30, 34, 40, 0.08);
+  --chart-grid: rgba(17, 18, 20, 0.07);
+  --chart-tick: #7a7f87;
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
 }
 
 * {
@@ -70,16 +177,37 @@ body {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 520px at 85% -8%, rgba(59, 130, 246, 0.13), transparent 62%),
-    radial-gradient(700px 480px at -5% 105%, rgba(99, 102, 241, 0.08), transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
+}
+
+/* Fond "soie" (dessin original ZimaTools) + trame de points discrète, fixe derrière le verre. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background: var(--wallpaper) center / cover no-repeat, var(--bg);
+}
+body::after {
+  background-image: radial-gradient(var(--line) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 70%);
 }
 
 h1,
 h2,
 h3 {
   letter-spacing: -0.015em;
+}
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
 }
 
 .num {
@@ -112,7 +240,7 @@ h3 {
   align-items: center;
   gap: 10px;
   padding: 2px 8px;
-  color: #fff;
+  color: var(--text-strong);
   text-decoration: none;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -156,11 +284,11 @@ h3 {
 
 .zima-nav a:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--surface);
 }
 
 .zima-nav a.active {
-  color: #fff;
+  color: var(--text-strong);
 }
 
 /* pastille active : glisse d'une page à l'autre grâce aux view transitions */
@@ -170,8 +298,8 @@ h3 {
   inset: 0;
   z-index: 0;
   border-radius: 13px;
-  background: rgba(77, 163, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(77, 163, 255, 0.22);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
   view-transition-name: nav-pill;
 }
 
@@ -319,7 +447,7 @@ h3 {
 }
 .gauge .track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.06);
+  stroke: var(--track);
 }
 .gauge .arc {
   fill: none;
@@ -341,7 +469,7 @@ h3 {
   gap: 10px;
 }
 .stat {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 12px 14px;
@@ -372,20 +500,20 @@ h3 {
   color: var(--text);
 }
 .chip.ok {
-  background: rgba(52, 211, 153, 0.12);
-  color: #6ee7b7;
+  background: var(--ok-soft);
+  color: var(--ok-ink);
 }
 .chip.warn {
-  background: rgba(245, 176, 66, 0.14);
-  color: #fcd34d;
+  background: var(--warn-soft);
+  color: var(--warn-ink);
 }
 .chip.bad {
-  background: rgba(248, 113, 113, 0.14);
-  color: #fca5a5;
+  background: var(--bad-soft);
+  color: var(--bad-ink);
 }
 .chip.accent {
-  background: rgba(77, 163, 255, 0.14);
-  color: #93c5fd;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }
 
 /* ───────────────────────── Buttons ───────────────────────── */
@@ -404,7 +532,7 @@ h3 {
   display: inline-flex;
   padding: 3px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface);
   border: 1px solid var(--line);
   gap: 2px;
   max-width: 100%;
@@ -428,9 +556,9 @@ h3 {
 }
 .segmented button[aria-pressed="true"],
 .segmented button[aria-selected="true"] {
-  color: #fff;
-  background: rgba(77, 163, 255, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(77, 163, 255, 0.28);
+  color: var(--text-strong);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .segmented .n {
   margin-left: 6px;
@@ -503,7 +631,7 @@ h3 {
   outline: none;
 }
 .app-card.holder {
-  border-color: rgba(245, 176, 66, 0.5);
+  border-color: var(--warn-line);
   box-shadow: 0 0 0 1px rgba(245, 176, 66, 0.15), 0 8px 30px rgba(245, 176, 66, 0.08);
 }
 .app-card.off .app-icon {
@@ -518,13 +646,13 @@ h3 {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(145deg, #2a3140, #1e2430);
+  background: var(--icon-bg);
   display: grid;
   place-items: center;
   overflow: hidden;
   font-weight: 700;
   font-size: 0.85rem;
-  color: #cfe3ff;
+  color: var(--icon-ink);
   flex-shrink: 0;
 }
 .app-icon img {
@@ -622,7 +750,7 @@ h3 {
 }
 
 .code-block {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px 14px;
@@ -631,13 +759,13 @@ h3 {
   line-height: 1.55;
   overflow-x: auto;
   white-space: pre;
-  color: #d5deea;
+  color: var(--text);
   max-width: 100%;
   margin: 0;
 }
 
 .field {
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 10px 12px;
@@ -649,7 +777,7 @@ h3 {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 6px 6px 6px 14px;
@@ -661,7 +789,7 @@ h3 {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.85rem;
-  color: #9ccbff;
+  color: var(--accent-ink);
 }
 
 .stepper {
@@ -691,7 +819,7 @@ h3 {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent);
-  background: rgba(77, 163, 255, 0.12);
+  background: var(--accent-soft);
 }
 
 /* ───────────────────────── Charts ───────────────────────── */
@@ -725,14 +853,14 @@ h3 {
   position: relative;
   overflow: hidden;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
 }
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  background: linear-gradient(90deg, transparent, var(--surface-2), transparent);
   animation: shimmer 1.5s infinite;
 }
 @keyframes shimmer {
@@ -759,14 +887,14 @@ h3 {
   padding: 11px 16px;
   border-radius: 14px;
   font-size: 0.88rem;
-  background: rgba(28, 33, 44, 0.92);
+  background: var(--glass-strong);
   border: 1px solid var(--line-2);
   backdrop-filter: blur(14px);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   animation: toast-in 0.4s var(--ease) both;
 }
 .toast.err {
-  border-color: rgba(248, 113, 113, 0.5);
+  border-color: var(--bad-line);
 }
 .toast.out {
   animation: toast-out 0.25s ease forwards;
@@ -928,7 +1056,7 @@ h3 {
     gap: 0;
     border: 1px solid var(--line-2);
     border-radius: 22px;
-    background: rgba(18, 21, 28, 0.82);
+    background: var(--glass-strong);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
@@ -1068,7 +1196,7 @@ html[data-auth="unconfigured"] .page-head {
 }
 .lang-switch button[aria-pressed="true"] {
   background: var(--surface-2);
-  color: #fff;
+  color: var(--text-strong);
 }
 .zima-sidebar .lang-switch {
   margin-top: auto;
@@ -1082,4 +1210,687 @@ html[data-auth="unconfigured"] .page-head {
   .zima-sidebar .lang-switch {
     display: none;
   }
+}
+
+/* ═════════════════════ ZimaOS-style design layer ═════════════════════
+   Inspired by the ZimaOS WebUI (glass panels on a silk wallpaper, squircle app tiles,
+   270° ring gauges, monochrome + one blue accent). Own implementation and drawings. */
+
+/* Shell : barre latérale en verre flottante */
+.zima-shell {
+  gap: 0;
+}
+.zima-sidebar {
+  margin: 14px 0 14px 14px;
+  height: calc(100vh - 28px);
+  top: 14px;
+  width: 228px;
+  padding: 20px 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  box-shadow: var(--shadow);
+}
+.zima-logo {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.08rem;
+}
+.zima-logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--text-strong);
+  color: var(--bg);
+  box-shadow: var(--shadow-sm);
+}
+.zima-logo-mark svg path {
+  stroke: currentColor;
+}
+.zima-logo-mark svg circle {
+  fill: var(--accent);
+}
+.zima-nav-label {
+  padding: 0 12px;
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 650;
+}
+.zima-nav {
+  gap: 3px;
+}
+.zima-nav a {
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-weight: 560;
+}
+.zima-nav a:hover {
+  background: var(--surface-2);
+}
+.zima-nav a .nav-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.zima-nav a .nav-ico svg {
+  width: 17px;
+  height: 17px;
+}
+.zima-nav a.active {
+  color: var(--text-strong);
+}
+.zima-nav a.active::before {
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.zima-nav a.active .nav-ico {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px var(--accent-line);
+}
+.zima-nav a.active svg {
+  color: #fff;
+}
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+.zima-sidebar .sidebar-foot .lang-switch {
+  margin: 0;
+}
+.zima-main {
+  max-width: 1240px;
+  padding: 36px 40px 64px;
+}
+
+/* Titres */
+.page-head h1 {
+  font-size: 2.05rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-strong);
+}
+.page-sub {
+  font-size: 0.97rem;
+}
+
+/* Cartes : verre dépoli, très arrondies */
+.card-z {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  box-shadow: var(--shadow);
+}
+.card-z.hoverable:hover {
+  background: var(--glass-2);
+}
+.stat {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 2px 12px;
+}
+.section-title h2 {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+/* Boutons */
+.btn-primary {
+  box-shadow: 0 8px 20px var(--accent-line);
+}
+.btn-ghost:hover {
+  background: var(--surface-2);
+}
+.segmented {
+  background: var(--surface);
+}
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"] {
+  color: var(--text-strong);
+  background: var(--glass-2);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+}
+.lang-switch button[aria-pressed="true"] {
+  color: var(--text-strong);
+  background: var(--glass-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* Bouton de thème (auto / clair / sombre) */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.theme-toggle:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Icônes d'app : squircle façon ZimaOS */
+.app-icon {
+  border-radius: 14px;
+  box-shadow: 0 1px 0 var(--glass-hi) inset, 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.app-icon.has-img {
+  background: linear-gradient(150deg, #ffffff, #eef0f3);
+}
+.app-card.off .app-icon.has-img {
+  background: #d4d7dc;
+}
+.app-card {
+  background: var(--glass);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  box-shadow: var(--shadow-sm);
+}
+.app-card:hover,
+.app-card:focus-visible {
+  background: var(--glass-2);
+}
+.app-card.holder {
+  border-color: var(--warn-line);
+  box-shadow: 0 0 0 1px var(--warn-soft), var(--shadow-sm);
+}
+
+/* Dock d'apps (accueil) : grandes tuiles icône + nom, comme le bureau ZimaOS */
+.app-dock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 14px 10px;
+}
+.dock-tile {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 4px 8px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--text);
+  min-width: 0;
+  transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.dock-tile:hover {
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+.dock-tile .app-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 1rem;
+}
+.dock-tile .app-icon.has-img {
+  padding: 10px;
+}
+.dock-tile .dock-name {
+  font-size: 0.78rem;
+  font-weight: 550;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dock-tile .dock-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--panel);
+}
+.dock-icon-wrap {
+  position: relative;
+}
+
+/* Widgets d'accueil (horloge, CPU, mémoire, stockage) */
+.widget-grid {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.widget {
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 176px;
+}
+.widget .w-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.widget .w-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.widget .w-ico svg {
+  width: 16px;
+  height: 16px;
+}
+.clock-time {
+  font-family: var(--font-display);
+  font-size: 3.1rem;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+}
+.status-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Jauge anneau 270° : arc en dégradé + graduations de seuil */
+.zring {
+  position: relative;
+  width: 100%;
+  max-width: 132px;
+  aspect-ratio: 1;
+  margin: 4px auto 0;
+}
+.zring.lg {
+  max-width: 220px;
+}
+.zring svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.zring .r-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-linecap: round;
+}
+.zring .r-arc {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s var(--ease);
+}
+.zring .r-tick {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.zring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding-top: 4px;
+}
+.zring-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.zring-label {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.zring-sub {
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  bottom: 2px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.zring-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.zring-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+/* Barre de capacité */
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #6aa0ff);
+  transition: width 0.9s var(--ease);
+}
+.meter.warn > span {
+  background: linear-gradient(90deg, #f59e0b, var(--warn));
+}
+.meter.bad > span {
+  background: linear-gradient(90deg, #ef4444, var(--bad));
+}
+progress.progress {
+  background: var(--track);
+}
+
+/* Bannière d'alerte stockage : carte en verre avec rail coloré + icône */
+.storage-alert {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  padding: 18px 20px 18px 24px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.storage-alert::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--warn);
+}
+.storage-alert::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, var(--warn-soft), transparent 55%);
+}
+.storage-alert > * {
+  position: relative;
+  z-index: 1;
+}
+.storage-alert-warn {
+  border-color: var(--warn-line);
+}
+.storage-alert-bad {
+  border-color: var(--bad-line);
+}
+.storage-alert-bad::before {
+  background: var(--bad);
+}
+.storage-alert-bad::after {
+  background: linear-gradient(100deg, var(--bad-soft), transparent 55%);
+}
+.alert-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.storage-alert-bad .alert-ico {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.alert-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.alert-action {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.banner {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-line);
+  color: var(--warn-ink);
+  border-radius: var(--radius-sm);
+}
+
+/* États vides */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 34px 20px;
+  color: var(--muted);
+}
+.empty-state .empty-ico {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.empty-state .empty-ico svg {
+  width: 28px;
+  height: 28px;
+}
+.empty-state h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Toasts & divers */
+.toast {
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.skeleton {
+  background: var(--surface-2);
+}
+.skeleton::after {
+  background: linear-gradient(90deg, transparent, var(--glass-hi), transparent);
+}
+.zima-logo-mark,
+.app-icon {
+  flex-shrink: 0;
+}
+.logout-btn {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+}
+
+/* Mode clair : quelques couleurs codées en dur dans DaisyUI / composants */
+html[data-mode="light"] .text-white {
+  color: var(--text-strong);
+}
+html[data-mode="light"] .app-icon.has-img {
+  box-shadow: 0 0 0 1px var(--line), 0 4px 12px rgba(30, 34, 40, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .zima-sidebar {
+    width: 76px;
+    padding: 18px 10px;
+  }
+  .zima-sidebar .zima-logo span:not(.zima-logo-mark),
+  .zima-nav-label,
+  .zima-nav a .nav-text {
+    display: none;
+  }
+  .zima-sidebar .zima-logo {
+    justify-content: center;
+    font-size: 0;
+  }
+  .zima-nav a {
+    justify-content: center;
+    padding: 8px;
+  }
+  .sidebar-foot {
+    flex-direction: column;
+  }
+}
+@media (max-width: 720px) {
+  .zima-sidebar {
+    margin: 0;
+    top: auto;
+    width: auto;
+    height: auto;
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .zima-sidebar .zima-logo,
+  .sidebar-foot {
+    display: none;
+  }
+  .zima-nav a .nav-text {
+    display: block;
+  }
+  .zima-nav a {
+    padding: 6px 2px;
+    gap: 3px;
+    font-size: 0.66rem;
+    border-radius: 18px;
+  }
+  .zima-nav a .nav-ico {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+  }
+  .zima-nav a.active::before {
+    background: transparent;
+    box-shadow: none;
+  }
+  .zima-brand-bar {
+    gap: 8px;
+    padding: 14px 16px 0;
+  }
+  .zima-brand-bar .lang-switch {
+    margin-left: auto;
+  }
+  .page-head h1 {
+    font-size: 1.7rem;
+  }
+  .widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .widget {
+    min-height: 0;
+    padding: 14px;
+  }
+  .widget.wide {
+    grid-column: 1 / -1;
+  }
+  .clock-time {
+    font-size: 2.5rem;
+  }
+  .app-dock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 4px;
+  }
+  .dock-tile .app-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+  .storage-alert {
+    padding: 16px 14px 16px 18px;
+    border-radius: 22px;
+  }
+  .card-z {
+    border-radius: 22px;
+  }
+}
+
+.chart-wait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.chart-box {
+  border-radius: 14px;
+}
+.app-card .app-icon:not(.sm) {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
 }

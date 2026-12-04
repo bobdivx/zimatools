@@ -1,5 +1,6 @@
 import { t } from "../lib/i18n";
 import LangSwitch from "./LangSwitch";
+import ThemeToggle from "./ThemeToggle";
 
 interface Props {
   pathname?: string;
@@ -80,20 +81,24 @@ export default function Nav({ pathname = "/" }: Props) {
             <circle cx="12" cy="12" r="2.4" fill="#fff" />
           </svg>
         </span>
-        ZimaTools
+        <span>ZimaTools</span>
       </a>
+      <div class="zima-nav-label">{t("Menu")}</div>
       <nav class="zima-nav">
         {items.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
             <a href={item.href} class={active ? "active" : ""} aria-current={active ? "page" : undefined}>
-              {item.icon}
-              {t(item.label)}
+              <span class="nav-ico">{item.icon}</span>
+              <span class="nav-text">{t(item.label)}</span>
             </a>
           );
         })}
       </nav>
-      <LangSwitch />
+      <div class="sidebar-foot">
+        <LangSwitch />
+        <ThemeToggle />
+      </div>
     </aside>
   );
 }

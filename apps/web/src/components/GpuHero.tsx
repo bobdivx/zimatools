@@ -9,7 +9,7 @@ import { appForClient, type GpuSample, type Lease } from "../lib/gpu";
 const gib = (mib: number) => mib / 1024;
 
 const SERIES: Series[] = [
-  { label: "VRAM", color: "#4da3ff", fill: true, get: (s) => (s.total > 0 ? (s.used / s.total) * 100 : null) },
+  { label: "VRAM", color: "#3d7bff", fill: true, get: (s) => (s.total > 0 ? (s.used / s.total) * 100 : null) },
   { label: t("GPU load"), color: "#a78bfa", get: (s) => s.util },
 ];
 
@@ -147,7 +147,7 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
         <div class="flex items-center justify-between mb-2">
           <div class="legend">
             <span>
-              <i style={{ background: "#4da3ff" }} />
+              <i style={{ background: "#3d7bff" }} />
               VRAM
             </span>
             <span>
@@ -160,7 +160,10 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
         {samples.length > 1 ? (
           <LiveChart samples={samples} series={SERIES} yMax={100} unit="%" height={compact ? 140 : 170} />
         ) : (
-          <Skeleton class="w-full" style={{ height: compact ? "140px" : "170px" }} />
+          <div class="chart-wait" style={{ height: compact ? "140px" : "170px" }}>
+            <Skeleton class="absolute inset-0 !rounded-[16px]" />
+            <span class="relative text-xs muted">{t("Collecting live samples…")}</span>
+          </div>
         )}
       </div>
     </section>
