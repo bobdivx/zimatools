@@ -395,4 +395,10 @@ export const FR: Record<string, string> = {
   "{n} container is hidden.": "{n} conteneur est masqué.",
   "{n} containers are hidden.": "{n} conteneurs sont masqués.",
   "Show them": "Les afficher",
+  "Details": "Détails",
+  "Updates": "Mises à jour",
+  "Groups": "Groupes",
+  "available": "disponibles",
+  "GPU page": "Page GPU",
+  "Applications page": "Page Applications",
 };
