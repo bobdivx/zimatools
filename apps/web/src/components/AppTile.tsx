@@ -18,6 +18,8 @@ export interface AppInfo {
   gpu?: boolean;
   gpuClient?: string;
   gpuPriority?: number;
+  /** groupe auquel le serveur rattache ce conteneur (additif, absent sur un ancien serveur) */
+  group?: { id: string; name: string; section: string; label: string; main: boolean } | null;
 }
 
 export type UpdateHint = "updated" | "error";
@@ -34,6 +36,9 @@ interface Props {
   /** last update job for this app */
   job?: UpdateJob;
   onUpdate?: (app: AppInfo) => void;
+  /** sous-app d'un groupe : nom affiché (ex. nom d'app DevForge) et origine du rattachement */
+  label?: string;
+  via?: "label" | "inferred" | "override" | "auto";
 }
 
 function shortPort(ports: string) {
@@ -42,7 +47,8 @@ function shortPort(ports: string) {
 }
 
 /** Tuile d'app : titre + état ; les détails (image, ports, statut) s'ouvrent au clic. */
-export default function AppTile({ app, holder, updateHint, index = 0, update, job, onUpdate }: Props) {
+export default function AppTile({ app, holder, updateHint, index = 0, update, job, onUpdate, label, via }: Props) {
+  const shown = label || app.title || app.name;
   const running = job?.status === "running";
   const available = update?.state === "update_available";
   const [open, setOpen] = useState(false);
@@ -63,9 +69,9 @@ export default function AppTile({ app, holder, updateHint, index = 0, update, jo
       }}
     >
       <div class="flex items-center gap-3">
-        <AppIcon title={app.title || app.name} sources={iconSources(app)} />
+        <AppIcon title={shown} sources={iconSources(app)} />
         <div class="min-w-0 flex-1">
-          <div class="app-title font-semibold leading-tight">{app.title || app.name}</div>
+          <div class="app-title font-semibold leading-tight">{shown}</div>
           <div class="app-meta text-xs muted mt-1">
             <span class={`dot ${app.running ? "ok" : ""}`} />
             <span class="num">{sub}</span>
@@ -102,6 +108,12 @@ export default function AppTile({ app, holder, updateHint, index = 0, update, jo
           <dd>{app.status || app.state}</dd>
           <dt>{t("Name")}</dt>
           <dd>{app.name}</dd>
+          {via && via !== "auto" && (
+            <>
+              <dt>{t("Grouping")}</dt>
+              <dd>{t(via === "inferred" ? "inferred from the name and the devforge network (no label)" : via === "override" ? "set manually" : "from the container labels")}</dd>
+            </>
+          )}
           {update && (
             <>
               <dt>{t("Update")}</dt>

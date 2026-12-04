@@ -4,7 +4,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { DEFAULT_GPU_WAIT_MS, gpuArbiter, type GpuEventName, type GpuEventPayload } from "./lib/gpuArbiter.js";
-import { listApps, listContainersLegacy } from "./lib/zimaApps.js";
+import { listApps, listAppsGrouped, listContainersLegacy } from "./lib/zimaApps.js";
+import { loadOverrides, saveOverrides } from "./lib/appGroupOverrides.js";
 import { DockerSSH } from "./lib/dockerSSH.js";
 import { dockerMode } from "./lib/dockerSock.js";
 import { imageWatchdog, verifyWebhookSecret } from "./lib/imageWatchdog.js";
@@ -321,8 +322,20 @@ export function createHttpApp() {
   });
 
   app.get("/api/apps", async (c) => {
-    const listed = await listApps();
+    // Additif : chaque app a `group`, la réponse a `groups` (voir /api/apps/groups).
+    const listed = await listAppsGrouped();
     return c.json(listed);
+  });
+
+  app.get("/api/apps/groups", async (c) => {
+    const listed = await listAppsGrouped();
+    return c.json({ ok: listed.ok, source: listed.source, error: listed.error, groups: listed.groups, hiddenApps: listed.hiddenApps, overrides: loadOverrides() });
+  });
+
+  app.put("/api/apps/groups/overrides", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as unknown;
+    if (!body || typeof body !== "object") return c.json({ ok: false, error: "JSON object expected" }, 400);
+    return c.json({ ok: true, overrides: saveOverrides(body) });
   });
 
   app.get("/api/apps/watchdog", (c) => {

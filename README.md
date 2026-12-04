@@ -10,7 +10,7 @@ One GPU, shared fairly between your media server, Ollama and your AI agents — 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0" /></a>
   <img src="https://img.shields.io/badge/ZimaOS-1.8%2B-0a84ff" alt="ZimaOS 1.8+" />
-  <img src="https://img.shields.io/badge/MCP-36_tools-8b5cf6" alt="36 MCP tools" />
+  <img src="https://img.shields.io/badge/MCP-37_tools-8b5cf6" alt="37 MCP tools" />
   <img src="https://img.shields.io/badge/package-native_sysext_module-22c55e" alt="native module" />
 </p>
 
@@ -27,7 +27,7 @@ One GPU, shared fairly between your media server, Ollama and your AI agents — 
 A ZimaCube with one NVIDIA card quickly becomes a battlefield: Jellyfin/Popcorn transcodes, Ollama loads a 7B model, an agent starts an image job — and somebody runs out of VRAM. ZimaTools sits next to ZimaOS and fixes that:
 
 - 🎛️ **GPU arbiter** — apps *ask* for the GPU (lease with VRAM, priority and TTL). Media playback wins over LLMs, LLMs win over background agents, and nobody crashes on an out-of-memory error.
-- 🤖 **MCP server (36 tools)** — files, Docker containers and app updates with rollback, GPU, disk/RAID health, hardware sensors, config backups and self-update, exposed over Streamable HTTP with OAuth. Plug it into Grok, Cursor, Claude Desktop/Code or any MCP client.
+- 🤖 **MCP server (37 tools)** — files, Docker containers and app updates with rollback, GPU, disk/RAID health, hardware sensors, config backups and self-update, exposed over Streamable HTTP with OAuth. Plug it into Grok, Cursor, Claude Desktop/Code or any MCP client.
 - 💽 **NAS health** — SMART and RAID status without waking sleeping disks, space per volume, temperatures, top processes and containers, one-click app updates with automatic rollback, Docker config snapshots. See [`docs/nas-health.md`](docs/nas-health.md).
 - 📊 **Dashboard** — live GPU/VRAM gauge and graph, who holds the GPU, who waits, running apps, image-update watchdog, Disks and Hardware pages. Opens as a tile on the ZimaOS dashboard.
 - 📦 **Native ZimaOS module** — a single `zimatools.raw` systemd-sysext image (like ZimaOS-Terminal or ZimaScope). No Docker app, survives reboots, self-healing watchdog.
@@ -107,12 +107,13 @@ claude mcp add --transport http zimatools http://<nas>:8484/mcp \
 
 `GET /mcp` in a browser shows a setup page with copy-paste snippets.
 
-### The 36 tools
+### The 37 tools
 
 | Area | Tools |
 |---|---|
 | GPU | `gpu.status`, `gpu.acquire`, `gpu.release`, `gpu.queue_list`, `gpu.set_priority` |
 | Docker | `list_docker_containers_zimaos`, `get_docker_container_info_zimaos`, `get_docker_container_logs_zimaos`, `start_…`, `stop_…`, `restart_docker_container_zimaos` |
+| App groups | `apps.groups` (read-only) — containers grouped into apps, see [`docs/app-groups.md`](docs/app-groups.md) |
 | App updates | `apps.update_check` (read-only), `apps.update_apply` (destructive, `confirm=true`, automatic rollback) |
 | Config backup | `docker_config.backup`, `docker_config.list_backups` (read-only), `docker_config.restore` (dry-run by default, `confirm=true` to apply) |
 | Disks | `disks.health`, `disks.smart`, `disks.raid`, `disks.power_state`, `disks.usage`, `disks.alerts` (all read-only) |
