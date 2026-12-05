@@ -16,6 +16,8 @@
  *   3. a consistent copy of the database (VACUUM INTO) + a JSON manifest of the exact row, in the ZimaTools data dir;
  *   4. explicit confirm=true.
  * It never runs mdadm, never mounts/unmounts, never touches a disk or any data. Restore re-inserts the saved row.
+ * The row is changed while zimaos-local-storage is stopped (it keeps RAID state in memory and saves it back),
+ * then the service is started again and the row is checked once more.
  */
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -75,8 +77,10 @@ export interface VolumeEntry {
   reasons: string[];
   removable: boolean;
   blockers: string[];
-  /** keys of other entries with the same name */
+  /** keys of other entries with the same name (or the same md UUID) */
   duplicates: string[];
+  /** for a stale same-UUID duplicate: key of the row that owns the live array */
+  owner?: string;
 }
 
 export interface StaleReport {
@@ -100,6 +104,10 @@ export interface StaleDeps {
   readText?: (p: string) => Promise<string>;
   now?: () => Date;
   backupDir?: string;
+  /** systemctl wrapper for zimaos-local-storage (tests). Returns true on success. */
+  service?: (action: "stop" | "start" | "is-active") => Promise<boolean>;
+  /** ms to wait after restarting zimaos-local-storage before checking the row did not come back (default 8000). */
+  settleMs?: number;
 }
 
 // ───────────────────────── helpers ─────────────────────────
@@ -313,9 +321,81 @@ function memberStatuses(row: RaidRow, uuid: string, live: LiveState): MemberStat
     });
 }
 
+/**
+ * Rows of `raids` that share the same md UUID. Seen on ZimaOS 1.8.x (Discord, Dec 2026): after a reboot the same array
+ * came back as /dev/md1 and ZimaOS added a second row with the SAME uuid; the old row (/dev/md0) stays, shows
+ * "Disks missed" and cannot be removed from the UI ("Precheck failed"). The owner is the only row whose md device
+ * carries that UUID right now; every other row with that UUID is a stale duplicate. No unique owner → nothing is removable.
+ */
+function sameUuidOwners(rows: RaidRow[], live: LiveState): Map<string, { owner: RaidRow | null; size: number }> {
+  const groups = new Map<string, RaidRow[]>();
+  for (const r of rows) {
+    const u = normUuid(r.uuid);
+    if (u) groups.set(u, [...(groups.get(u) || []), r]);
+  }
+  const out = new Map<string, { owner: RaidRow | null; size: number }>();
+  for (const [u, g] of groups) {
+    if (g.length < 2) continue;
+    const holders = g.filter((r) => r.path && live.mdByPath.get(r.path) === u);
+    const paths = new Set(holders.map((r) => r.path));
+    // two rows with the same uuid AND the same path cannot be told apart safely
+    out.set(u, { owner: holders.length === 1 && paths.size === 1 ? holders[0] : null, size: g.length });
+  }
+  return out;
+}
+
+function analyzeSameUuidDuplicate(row: RaidRow, owner: RaidRow, live: LiveState): VolumeEntry {
+  const uuid = normUuid(row.uuid);
+  const reasons: string[] = ["duplicate_uuid"];
+  const blockers: string[] = [];
+  const pathUuid = row.path ? live.mdByPath.get(row.path) : undefined;
+  if (!row.path) blockers.push("no_path");
+  else if (row.path === owner.path) blockers.push("duplicate_uuid_ambiguous");
+  else if (pathUuid === undefined) reasons.push("md_missing");
+  else if (pathUuid === null) blockers.push("md_inactive");
+  else if (pathUuid !== uuid) reasons.push("path_reused");
+  // the mount point is usually shared with the owner: only its OWN device mounted there blocks
+  const src = row.mount_point ? live.mounts.get(row.mount_point) : undefined;
+  if (src !== undefined) {
+    if (row.path && src === row.path) blockers.push("mounted");
+    else if (owner.path && src === owner.path) reasons.push("mount_point_shared");
+    else {
+      const su = sourceUuid(src, live);
+      if (su == null) blockers.push("mount_unverified");
+      else if (su === uuid) reasons.push("mount_point_shared");
+      else reasons.push("mount_point_reused");
+    }
+  }
+  const members = memberStatuses(row, uuid, live);
+  // disks carrying this uuid belong to the owner row: expected, not a blocker
+  if (members.some((m) => m.claim === "unknown")) blockers.push("member_disk_unclassified");
+  if (!live.ok) blockers.push("live_scan_failed");
+  return {
+    key: `raid:${row.id}`,
+    kind: "raid" as const,
+    table: "raids" as const,
+    id: Number(row.id),
+    name: String(row.name || ""),
+    uuid: String(row.uuid || ""),
+    path: row.path || null,
+    mountPoint: row.mount_point || null,
+    level: row.level == null ? null : Number(row.level),
+    members,
+    status: "ghost",
+    reasons,
+    removable: blockers.length === 0,
+    blockers,
+    duplicates: [`raid:${owner.id}`],
+    owner: `raid:${owner.id}`,
+  };
+}
+
 export function analyzeRaids(rows: RaidRow[], live: LiveState): VolumeEntry[] {
+  const owners = sameUuidOwners(rows, live);
   return rows.map((row) => {
     const uuid = normUuid(row.uuid);
+    const grp = uuid ? owners.get(uuid) : undefined;
+    if (grp?.owner && grp.owner !== row) return analyzeSameUuidDuplicate(row, grp.owner, live);
     const reasons: string[] = [];
     const blockers: string[] = [];
     const uuidLive = Boolean(uuid) && (live.mdUuids.has(uuid) || live.fsUuids.has(uuid));
@@ -337,6 +417,7 @@ export function analyzeRaids(rows: RaidRow[], live: LiveState): VolumeEntry[] {
     if (members.length && members.every((m) => m.claim === "absent")) reasons.push("members_absent");
     if (members.some((m) => m.claim === "other")) reasons.push("members_reused");
     if (!live.ok) blockers.push("live_scan_failed");
+    if (grp && !grp.owner) blockers.push("duplicate_uuid_ambiguous");
 
     const status: VolumeEntry["status"] = !uuidLive && mount !== "self" && !members.some((m) => m.claim === "this") && uuid ? "ghost" : "live";
     return {
@@ -407,7 +488,7 @@ export function markDuplicates(entries: VolumeEntry[]): VolumeEntry[] {
   for (const group of byName.values()) {
     if (group.length < 2) continue;
     for (const e of group) {
-      e.duplicates = group.filter((x) => x !== e).map((x) => x.key);
+      e.duplicates = [...new Set([...e.duplicates, ...group.filter((x) => x !== e).map((x) => x.key)])];
       if (e.status === "ghost" && !e.reasons.includes("duplicate_name")) e.reasons.unshift("duplicate_name");
     }
   }
@@ -512,6 +593,36 @@ export interface RemovalPreview {
 
 export class StaleRefused extends Error {}
 
+const LS_UNIT = "zimaos-local-storage.service";
+
+/** zimaos-local-storage keeps RAID state in memory and saves it back (GORM Save = update, or insert when the row is
+ *  gone), so the row is changed while the service is stopped, then the service is started again. */
+async function defaultService(action: "stop" | "start" | "is-active", exec: Exec = hostExec): Promise<boolean> {
+  const r = await exec("systemctl", action === "is-active" ? ["is-active", "--quiet", LS_UNIT] : [action, LS_UNIT], { timeoutMs: 60_000 });
+  return r.code === 0;
+}
+
+/** Stops zimaos-local-storage (if it runs), runs `fn`, then starts it again — even if `fn` throws. */
+async function withStorageServiceStopped<T>(deps: StaleDeps, fn: () => T | Promise<T>): Promise<{ result: T; serviceRestarted: boolean; serviceWasActive: boolean }> {
+  const svc = deps.service ?? ((a) => defaultService(a, deps.exec));
+  const wasActive = await svc("is-active");
+  if (wasActive && !(await svc("stop"))) throw new StaleRefused(`could not stop ${LS_UNIT}: nothing was changed`);
+  let result: T;
+  try {
+    result = await fn();
+  } finally {
+    if (wasActive) await svc("start");
+  }
+  let restarted = !wasActive;
+  if (wasActive) {
+    for (let i = 0; i < 20 && !restarted; i++) {
+      restarted = await svc("is-active");
+      if (!restarted) await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  return { result: result!, serviceRestarted: restarted, serviceWasActive: wasActive };
+}
+
 function stamp(d: Date) {
   return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z").replace("T", "-");
 }
@@ -527,7 +638,10 @@ function maskRow(row: Record<string, unknown>) {
 export async function removeStaleVolume(
   input: { key: string; uuid: string; confirm?: boolean; dryRun?: boolean },
   deps: StaleDeps = {},
-): Promise<RemovalPreview | { ok: true; backupId: string; dbCopy: string; removed: VolumeEntry; after: string[] }> {
+): Promise<
+  | RemovalPreview
+  | { ok: true; backupId: string; dbCopy: string; removed: VolumeEntry; after: string[]; serviceRestarted: boolean; cameBack: boolean; warning?: string }
+> {
   const report = await scanStaleVolumes(deps);
   if (!report.available) throw new StaleRefused(report.reason || "ghost-volume scan unavailable");
   const entry = report.entries.find((e) => e.key === input.key);
@@ -548,12 +662,14 @@ export async function removeStaleVolume(
   }
   if (!row || normUuid(String(row.uuid || "")) !== normUuid(entry.uuid)) throw new StaleRefused("row changed since the scan: refresh and try again");
 
+  const q = (v: unknown) => `'${String(v ?? "").replace(/'/g, "''")}'`;
+  const byPath = entry.table === "raids";
   const sql =
     action === "delete"
-      ? `DELETE FROM "${entry.table}" WHERE id = ${entry.id} AND uuid = '${String(row.uuid).replace(/'/g, "''")}'`
-      : `UPDATE "o_disk" SET is_deleted = 1 WHERE id = ${entry.id} AND uuid = '${String(row.uuid).replace(/'/g, "''")}'`;
+      ? `DELETE FROM "${entry.table}" WHERE id = ${entry.id} AND uuid = ${q(row.uuid)}${byPath ? ` AND path IS ${row.path == null ? "NULL" : q(row.path)}` : ""}`
+      : `UPDATE "o_disk" SET is_deleted = 1 WHERE id = ${entry.id} AND uuid = ${q(row.uuid)}`;
   const after = [
-    "Reload the ZimaOS Storage page (Ctrl+F5). If the ghost is still listed, restart the NAS once: ZimaOS reads its volume list from this database.",
+    "Reload the ZimaOS Storage page (Ctrl+F5). ZimaTools restarts the ZimaOS storage service itself, so a NAS reboot should not be needed.",
     "Nothing else changes: no RAID, disk, mount or file is touched.",
   ];
   const preview: RemovalPreview = {
@@ -562,7 +678,9 @@ export async function removeStaleVolume(
     row,
     actions: [
       `Copy ${db} to ${path.join(backupRoot(deps), "<id>", "local-storage.db")} (consistent sqlite copy) and save this row in manifest.json`,
+      `Stop ${LS_UNIT} for a few seconds`,
       sql,
+      `Start ${LS_UNIT} again and check that the row did not come back`,
     ],
     guarantees: [
       "Only this one database row is changed; it is checked again just before the change.",
@@ -588,22 +706,56 @@ export async function removeStaleVolume(
     }
     const manifest: RemovalManifest = { id, at: now.toISOString(), db, dbCopy, zimaosVersion: report.zimaosVersion, entry, table: entry.table, action, row };
     writePrivateFile(path.join(dir, "manifest.json"), JSON.stringify(manifest, null, 2));
-    conn.exec("BEGIN IMMEDIATE");
-    try {
-      const res =
-        action === "delete"
-          ? conn.prepare(`DELETE FROM "${entry.table}" WHERE id = ? AND uuid = ?`).run(entry.id, String(row.uuid))
-          : conn.prepare(`UPDATE "o_disk" SET is_deleted = 1 WHERE id = ? AND uuid = ?`).run(entry.id, String(row.uuid));
-      if (Number(res.changes) !== 1) throw new StaleRefused(`expected to change 1 row, would change ${res.changes}: rolled back`);
-      conn.exec("COMMIT");
-    } catch (e) {
-      conn.exec("ROLLBACK");
-      throw e;
-    }
   } finally {
     conn.close();
   }
-  return { ok: true, backupId: id, dbCopy, removed: entry, after };
+
+  const svc = await withStorageServiceStopped(deps, async () => {
+    const c = await openDb(db, false);
+    try {
+      c.exec("BEGIN IMMEDIATE");
+      try {
+        // re-read under the lock: the service may have rewritten the row before it stopped
+        const cur = c.prepare(`SELECT * FROM "${entry.table}" WHERE id = ?`).get(entry.id) as Record<string, unknown> | undefined;
+        if (!cur || normUuid(String(cur.uuid || "")) !== normUuid(String(row.uuid)) || (byPath && String(cur.path ?? "") !== String(row.path ?? "")))
+          throw new StaleRefused("row changed while ZimaOS was saving its state: nothing removed, refresh and try again");
+        const res =
+          action === "delete"
+            ? byPath
+              ? c.prepare(`DELETE FROM "raids" WHERE id = ? AND uuid = ? AND path IS ?`).run(entry.id, String(row.uuid), (row.path ?? null) as any)
+              : c.prepare(`DELETE FROM "${entry.table}" WHERE id = ? AND uuid = ?`).run(entry.id, String(row.uuid))
+            : c.prepare(`UPDATE "o_disk" SET is_deleted = 1 WHERE id = ? AND uuid = ?`).run(entry.id, String(row.uuid));
+        if (Number(res.changes) !== 1) throw new StaleRefused(`expected to change 1 row, would change ${res.changes}: rolled back`);
+        c.exec("COMMIT");
+      } catch (e) {
+        c.exec("ROLLBACK");
+        throw e;
+      }
+    } finally {
+      c.close();
+    }
+  });
+
+  // Did ZimaOS put it back on start (it re-imports arrays from mdadm / .zimaos_storage.json at startup)?
+  if (svc.serviceWasActive) await new Promise((r) => setTimeout(r, deps.settleMs ?? 8000));
+  const check = await openDb(db, true);
+  let cameBack = false;
+  try {
+    const rows = check.prepare(`SELECT * FROM "${entry.table}" WHERE uuid = ?`).all(String(row.uuid)) as Record<string, unknown>[];
+    cameBack = rows.some((r) =>
+      entry.table === "o_disk"
+        ? !Number(r.is_deleted || 0)
+        : Number(r.id) === entry.id || (String(r.path ?? "") === String(row.path ?? "") && String(r.path ?? "") !== ""),
+    );
+  } finally {
+    check.close();
+  }
+  const warning = !svc.serviceRestarted
+    ? `${LS_UNIT} did not come back after the change: restart the NAS.`
+    : cameBack
+      ? "ZimaOS added this entry back when its storage service started. Nothing else was changed; send the ZimaTools diagnostics so this case can be handled."
+      : undefined;
+  return { ok: true, backupId: id, dbCopy, removed: entry, after, serviceRestarted: svc.serviceRestarted, cameBack, warning };
 }
 
 export function listStaleBackups(deps: StaleDeps = {}): Array<Pick<RemovalManifest, "id" | "at" | "table" | "action" | "restoredAt"> & { name: string; uuid: string; key: string }> {
@@ -639,6 +791,15 @@ export async function restoreStaleVolume(input: { backupId: string; confirm?: bo
   const db = await resolveDbPath(deps);
   if (path.resolve(db) !== path.resolve(m.db)) throw new StaleRefused(`backup was made for ${m.db}, current database is ${db}`);
   const cols = Object.keys(m.row);
+  if (input.confirm === true) {
+    const { result } = await withStorageServiceStopped(deps, () => restoreRow(m, file, db, cols, true, deps));
+    return result;
+  }
+  return restoreRow(m, file, db, cols, false, deps);
+}
+
+async function restoreRow(m: RemovalManifest, file: string, db: string, cols: string[], confirm: boolean, deps: StaleDeps) {
+  const input = { confirm };
   const conn = await openDb(db, input.confirm !== true);
   try {
     const current = conn.prepare(`SELECT * FROM "${m.table}" WHERE id = ?`).get(m.entry.id) as Record<string, unknown> | undefined;
@@ -682,6 +843,10 @@ export const REASON_TEXT: Record<string, string> = {
   member_disk_present: "A connected disk still belongs to this array",
   member_disk_unclassified: "A connected disk of this array cannot be identified",
   live_scan_failed: "The live disk scan failed",
+  duplicate_uuid: "Another entry has the same RAID UUID and owns the running array",
+  mount_point_shared: "Its folder is mounted by the real array (the other entry)",
+  duplicate_uuid_ambiguous: "Several entries share this RAID UUID and the real one cannot be told apart",
+  no_path: "No md device recorded: cannot be checked safely",
 };
 
 /** Builds a LiveState from a plain snapshot (fixtures, mock server). */

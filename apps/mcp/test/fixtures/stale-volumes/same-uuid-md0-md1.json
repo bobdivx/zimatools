@@ -1,0 +1,19 @@
+{
+ "source": "Discord / IceWhale case (ZimaOS 1.8.x, Dec 2026): RAID 1 'Safe-Storage' came back as /dev/md1 and ZimaOS added a second row with the SAME md UUID; the old /dev/md0 row shows 'Disks missed' and 'Precheck failed'. Fixed by hand with DELETE FROM raids WHERE id=1 AND path='/dev/md0'.",
+ "db": {
+  "raids": [
+   { "id": 1, "name": "Safe-Storage", "uuid": "aa11bb22:cc33dd44:ee55ff66:77889900", "uuids": "", "path": "/dev/md0", "mount_point": "/media/Safe-Storage", "level": 1, "shortage": 1, "devices": "/dev/sda /dev/sdb", "serials": "", "is_default": 0, "disk_number": 2, "reshape": 0, "dev_size": 0, "status": "", "members": "[{\"s\":\"SER-A\",\"m\":\"WDC WD40EFPX\"},{\"s\":\"SER-B\",\"m\":\"WDC WD40EFPX\"}]", "fs_type": "btrfs" },
+   { "id": 2, "name": "Safe-Storage", "uuid": "aa11bb22:cc33dd44:ee55ff66:77889900", "uuids": "", "path": "/dev/md1", "mount_point": "/media/Safe-Storage", "level": 1, "shortage": 0, "devices": "/dev/sda /dev/sdb", "serials": "", "is_default": 0, "disk_number": 2, "reshape": 0, "dev_size": 0, "status": "ok", "members": "[{\"s\":\"SER-A\",\"m\":\"WDC WD40EFPX\"},{\"s\":\"SER-B\",\"m\":\"WDC WD40EFPX\"}]", "fs_type": "btrfs" }
+  ],
+  "o_disk": []
+ },
+ "live": {
+  "mdByPath": { "/dev/md1": "aa11bb22-cc33-dd44-ee55-ff6677889900" },
+  "byUuid": ["5f0e7a2c-0000-4000-8000-000000000001"],
+  "mountinfo": "103 1 0:0 / /media rw - ext4 /dev/nvme0n1p8 rw\n115 1 0:0 / /media/Safe-Storage rw - btrfs /dev/md1 rw\n116 1 0:0 / /DATA/.media/Safe-Storage rw - btrfs /dev/md1 rw",
+  "lsblk": { "blockdevices": [
+   { "name": "sda", "uuid": "aa11bb22-cc33-dd44-ee55-ff6677889900", "fstype": "linux_raid_member", "type": "disk", "serial": "SER-A", "children": [ { "name": "md1", "uuid": "5f0e7a2c-0000-4000-8000-000000000001", "fstype": "btrfs", "type": "raid1", "serial": null } ] },
+   { "name": "sdb", "uuid": "aa11bb22-cc33-dd44-ee55-ff6677889900", "fstype": "linux_raid_member", "type": "disk", "serial": "SER-B", "children": [ { "name": "md1", "uuid": "5f0e7a2c-0000-4000-8000-000000000001", "fstype": "btrfs", "type": "raid1", "serial": null } ] }
+  ] }
+ }
+}

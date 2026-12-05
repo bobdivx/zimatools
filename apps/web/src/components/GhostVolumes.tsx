@@ -50,7 +50,8 @@ function GhostCard({ g, scan, onDone }: { g: Entry; scan: Scan; onDone: (msg: st
     try {
       const r = await jsonFetch("/api/storage/stale-volumes/remove", { method: "POST", body: JSON.stringify({ key: g.key, uuid: g.uuid, confirm: true }) });
       if (r.ok === false) throw new Error(r.error);
-      onDone(t("Ghost volume removed. Backup {id} kept: you can restore it below.", { id: r.backupId }));
+      const msg = t("Ghost volume removed. Backup {id} kept: you can restore it below.", { id: r.backupId });
+      onDone(r.cameBack ? `${msg} ${t("Warning: ZimaOS added this entry back when its storage service restarted.")}` : msg);
     } catch (e: any) {
       setErr(e?.message || String(e));
     }
@@ -184,7 +185,7 @@ export function GhostVolumes() {
         <p class="text-xs muted mt-1.5">
           <a class="link" href="https://github.com/bobdivx/zimatools/blob/main/docs/stale-volumes.md" target="_blank" rel="noreferrer">{t("How it works and its limits")}</a>
         </p>
-        {notice && <p class="mt-2 text-success">{notice} {t("Reload the ZimaOS Storage page; if the ghost is still listed, restart the NAS once.")}</p>}
+        {notice && <p class="mt-2 text-success">{notice} {t("ZimaOS storage service restarted. Reload the ZimaOS Storage page (Ctrl+F5).")}</p>}
       </div>
       {scan.ghosts.length > 0 && (
         <div class="grid gap-3 md:grid-cols-2">

@@ -7,7 +7,7 @@ class StorageStaleVolumesTool extends MCPTool<{ include_live?: boolean }> {
   title = "Find ghost volumes";
   annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   description =
-    "Read-only. Finds ghost volumes of ZimaOS 1.8+: entries of the ZimaOS storage database (local-storage.db, tables raids and o_disk) whose RAID/filesystem UUID, md device or disks no longer exist, typically the duplicate left behind after a RAID was recreated. " +
+    "Read-only. Finds ghost volumes of ZimaOS 1.8+: entries of the ZimaOS storage database (local-storage.db, tables raids and o_disk) whose RAID/filesystem UUID, md device or disks no longer exist, typically the duplicate left behind after a RAID was recreated, or a second row with the same md UUID after the array came back under another /dev/mdX. " +
     "Each entry lists why it is a ghost, whether it can be removed safely and, if not, what blocks it (mounted, UUID present, a disk still carries the array…). Also lists previous removals that can be restored. Changes nothing.";
   schema = { include_live: { type: z.boolean().optional(), description: "Also return live volumes (default false)." } };
   async execute(input: { include_live?: boolean }) {

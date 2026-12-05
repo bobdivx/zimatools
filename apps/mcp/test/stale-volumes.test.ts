@@ -27,7 +27,9 @@ const DDL = [
   "CREATE TABLE `raids` (`id` integer,`name` text,`uuid` text,`uuids` text,`path` text,`mount_point` text,`level` integer,`shortage` numeric,`devices` text,`serials` text,`is_default` numeric,`disk_number` integer,`reshape` numeric,`dev_size` integer,`status` text,`members` text,`fs_type` text,PRIMARY KEY (`id`))",
 ];
 
-function setup(fixture: string, mutate?: (f: any) => void) {
+function setup(fixture: string, mutate?: (f: any) => void, onService?: (action: string, dbPath: string) => void) {
+  const calls: string[] = [];
+  let serviceUp = true;
   const f = load(fixture);
   mutate?.(f);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zt-stale-"));
@@ -49,6 +51,14 @@ function setup(fixture: string, mutate?: (f: any) => void) {
     backupDir: path.join(dir, "backups"),
     readText: async (p) => (p === "/etc/os-release" ? 'VERSION_ID="1.8.1"\n' : fs.readFileSync(p, "utf8")),
     now: () => new Date((clock += 1000)),
+    service: async (a) => {
+      calls.push(a);
+      if (a === "is-active") return serviceUp;
+      serviceUp = a === "start";
+      onService?.(a, dbPath);
+      return true;
+    },
+    settleMs: 0,
   };
   const rows = (table: string) => {
     const c = new DatabaseSync(dbPath, { readOnly: true });
@@ -58,7 +68,7 @@ function setup(fixture: string, mutate?: (f: any) => void) {
       c.close();
     }
   };
-  return { f, dir, dbPath, deps, rows };
+  return { f, dir, dbPath, deps, rows, calls };
 }
 
 test("parsers: uuid normalisation, DBPath, mountinfo escapes", () => {
@@ -141,7 +151,7 @@ test("remove: dry-run by default, then backup + exactly one row, restore puts it
 
   const preview: any = await removeStaleVolume({ key: "raid:1", uuid }, deps);
   assert.equal(preview.dryRun, true);
-  assert.match(preview.actions[1], /^DELETE FROM "raids" WHERE id = 1 AND uuid = '0badc0de/);
+  assert.match(preview.actions[2], /^DELETE FROM "raids" WHERE id = 1 AND uuid = '0badc0de/);
   assert.deepEqual(rows("raids"), before, "dry-run changed nothing");
 
   await assert.rejects(removeStaleVolume({ key: "raid:1", uuid: "351978ec:c534f56d:73a89291:e74a2a11", confirm: true }, deps), StaleRefused);
@@ -201,4 +211,80 @@ test("no database (Docker install / other OS): unavailable, nothing to remove", 
   assert.equal(r.available, false);
   assert.match(r.reason!, /not found/);
   await assert.rejects(removeStaleVolume({ key: "raid:1", uuid: "x", confirm: true }, { dbPath: "/nonexistent/x.db" }), StaleRefused);
+});
+
+test("same md UUID on two rows (md0 stale, md1 live): the md0 row is a removable ghost, the md1 row is kept", async () => {
+  const { deps, rows } = setup("same-uuid-md0-md1.json");
+  const r = await scanStaleVolumes(deps);
+  const stale = r.entries.find((e) => e.key === "raid:1")!;
+  const owner = r.entries.find((e) => e.key === "raid:2")!;
+  assert.equal(stale.status, "ghost");
+  assert.equal(stale.removable, true, stale.blockers.join());
+  assert.equal(stale.owner, "raid:2");
+  for (const why of ["duplicate_uuid", "md_missing", "mount_point_shared"]) assert.ok(stale.reasons.includes(why), why);
+  assert.equal(owner.status, "live");
+  assert.equal(owner.removable, false);
+  assert.deepEqual(r.ghosts.map((g) => g.key), ["raid:1"]);
+
+  const preview: any = await removeStaleVolume({ key: "raid:1", uuid: stale.uuid }, deps);
+  assert.ok(preview.actions.some((a: string) => a.includes("AND path IS '/dev/md0'")));
+  assert.ok(preview.actions.some((a: string) => a.startsWith("Stop zimaos-local-storage")));
+  assert.equal(rows("raids").length, 2);
+});
+
+test("same-uuid removal deletes only the md0 row, with the storage service stopped, and restore puts it back", async () => {
+  let rowsWhileStopped = -1;
+  const { deps, rows, calls } = setup("same-uuid-md0-md1.json", undefined, (a, dbPath) => {
+    if (a !== "stop") return;
+    const c = new DatabaseSync(dbPath, { readOnly: true });
+    rowsWhileStopped = (c.prepare("SELECT COUNT(*) AS n FROM raids").get() as any).n;
+    c.close();
+  });
+  const done: any = await removeStaleVolume({ key: "raid:1", uuid: "aa11bb22:cc33dd44:ee55ff66:77889900", confirm: true }, deps);
+  assert.equal(done.ok, true);
+  assert.equal(done.cameBack, false);
+  assert.equal(done.serviceRestarted, true);
+  assert.equal(rowsWhileStopped, 2);
+  assert.deepEqual(calls.filter((c) => c !== "is-active"), ["stop", "start"]);
+  assert.deepEqual(rows("raids").map((x) => [x.id, x.path]), [[2, "/dev/md1"]]);
+  const again = await scanStaleVolumes(deps);
+  assert.equal(again.ghosts.length, 0);
+  await restoreStaleVolume({ backupId: done.backupId, confirm: true }, deps);
+  assert.deepEqual(rows("raids").map((x) => [x.id, x.path]), [[1, "/dev/md0"], [2, "/dev/md1"]]);
+  assert.deepEqual(calls.filter((c) => c !== "is-active"), ["stop", "start", "stop", "start"]);
+});
+
+test("same-uuid guards: ambiguous owner, stale row's own device mounted, service that will not stop", async () => {
+  const f = load("same-uuid-md0-md1.json");
+  // both rows on the same md path: cannot tell them apart
+  const samePath = f.db.raids.map((r: any) => ({ ...r, path: "/dev/md1" }));
+  let entries = analyzeRaids(samePath, liveStateFromSnapshot(f.live));
+  assert.ok(entries.every((e) => !e.removable));
+  assert.ok(entries.every((e) => e.blockers.includes("duplicate_uuid_ambiguous")));
+  // no row holds the uuid on its own path: nothing is removable
+  entries = analyzeRaids(f.db.raids, liveStateFromSnapshot({ ...f.live, mdByPath: { "/dev/md5": "aa11bb22-cc33-dd44-ee55-ff6677889900" } }));
+  assert.ok(entries.every((e) => !e.removable));
+  // the stale row's own device is what is mounted: refused
+  const mi = f.live.mountinfo.replace("/media/Safe-Storage rw - btrfs /dev/md1", "/media/Safe-Storage rw - btrfs /dev/md0");
+  entries = analyzeRaids(f.db.raids, liveStateFromSnapshot({ ...f.live, mdByPath: { ...f.live.mdByPath, "/dev/md0": null }, mountinfo: mi }));
+  const stale = entries.find((e) => e.id === 1)!;
+  assert.equal(stale.removable, false);
+  assert.ok(stale.blockers.includes("mounted") || stale.blockers.includes("md_inactive"));
+
+  const { deps, rows } = setup("same-uuid-md0-md1.json");
+  deps.service = async (a) => a === "is-active";
+  await assert.rejects(removeStaleVolume({ key: "raid:1", uuid: "aa11bb22:cc33dd44:ee55ff66:77889900", confirm: true }, deps), /could not stop/);
+  assert.equal(rows("raids").length, 2);
+});
+
+test("removal reports when ZimaOS puts the row back on start", async () => {
+  const { deps } = setup("same-uuid-md0-md1.json", undefined, (a, dbPath) => {
+    if (a !== "start") return;
+    const c = new DatabaseSync(dbPath);
+    c.prepare("INSERT INTO raids (id, name, uuid, path, mount_point, members) VALUES (3, 'Safe-Storage', 'aa11bb22:cc33dd44:ee55ff66:77889900', '/dev/md0', '/media/Safe-Storage', '[]')").run();
+    c.close();
+  });
+  const done: any = await removeStaleVolume({ key: "raid:1", uuid: "aa11bb22:cc33dd44:ee55ff66:77889900", confirm: true }, deps);
+  assert.equal(done.cameBack, true);
+  assert.match(done.warning, /added this entry back/);
 });

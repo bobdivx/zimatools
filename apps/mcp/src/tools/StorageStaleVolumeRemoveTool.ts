@@ -15,7 +15,7 @@ class StorageStaleVolumeRemoveTool extends MCPTool<Input> {
   annotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
   description =
     "Removes ONE ghost volume entry found by storage.stale_volumes from the ZimaOS storage database. DEFAULT IS A PREVIEW: shows the exact row and SQL. " +
-    "With confirm=true it re-checks the live system, refuses if the volume is mounted, its UUID is present or one of its disks still carries the array, copies local-storage.db to the ZimaTools data folder, then deletes only that row (single-disk entries use ZimaOS' own is_deleted flag). " +
+    "With confirm=true it re-checks the live system, refuses if the volume is mounted, its UUID is present or one of its disks still carries the array, copies local-storage.db to the ZimaTools data folder, stops zimaos-local-storage, deletes only that row by id + uuid + md path (single-disk entries use ZimaOS' own is_deleted flag), starts the service again and reports if ZimaOS put the row back. " +
     "Never touches RAID, disks, mounts or files. restore_backup_id puts a removed entry back (preview unless confirm=true).";
   schema = {
     key: { type: z.string().optional(), description: "Entry key from storage.stale_volumes (e.g. raid:1)." },
