@@ -1,0 +1,328 @@
+{
+ "source": "Discord case (ZimaOS 1.8.1): RAID 0 'Media' failed and was recreated on the same 3 disks; the old row stayed. Built from the real ZimaCube snapshot, serials masked.",
+ "db": {
+  "raids": [
+   {
+    "id": 1,
+    "name": "Media",
+    "uuid": "0badc0de:5eed1234:feedf00d:00c0ffee",
+    "uuids": "",
+    "path": "/dev/md0",
+    "mount_point": "/media/Media",
+    "level": 0,
+    "shortage": 0,
+    "devices": "/dev/sdd /dev/sdf /dev/sde",
+    "serials": "",
+    "is_default": 0,
+    "disk_number": 3,
+    "reshape": 0,
+    "dev_size": 0,
+    "status": "",
+    "members": "[{\"i\":4,\"u\":\"4c09fdcb-9be5-d410-3a93-5d6b40e2d20c\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-004\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":6,\"u\":\"17609b7d-fea6-7e12-941a-34f01081face\",\"m\":\"ST2000VN004-2E4164\",\"s\":\"SER-006\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":5,\"u\":\"e0019d57-4d57-db68-872c-354c15f77a7d\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-005\",\"z\":2000397852160,\"r\":true,\"t\":\"sata\"}]",
+    "fs_type": "btrfs"
+   },
+   {
+    "id": 2,
+    "name": "Documents",
+    "uuid": "7ec82e2f:c48d8ecf:d61e08b0:2b780055",
+    "uuids": "",
+    "path": "/dev/md1",
+    "mount_point": "/media/Documents",
+    "level": 1,
+    "shortage": 0,
+    "devices": "/dev/nvme1n1 /dev/nvme4n1",
+    "serials": "",
+    "is_default": 0,
+    "disk_number": 2,
+    "reshape": 0,
+    "dev_size": 1000069595136,
+    "status": "",
+    "members": "[{\"i\":85,\"u\":\"1c769204-0594-ba9a-00f0-0a5b525fe4ad\",\"m\":\"WD Blue SN580 1TB\",\"s\":\"SER-008\",\"z\":1000204886016,\"r\":false,\"t\":\"nvme\"},{\"i\":84,\"u\":\"84775178-deda-add0-e65a-9e3bc4f422c1\",\"m\":\"KINGSTON SNV3S1000G\",\"s\":\"SER-011\",\"z\":1000204886016,\"r\":false,\"t\":\"nvme\"}]",
+    "fs_type": "btrfs"
+   },
+   {
+    "id": 3,
+    "name": "Backup",
+    "uuid": "8df2bfeb:4242a67f:5f951588:27fb88e8",
+    "uuids": "",
+    "path": "/dev/md2",
+    "mount_point": "/media/Backup",
+    "level": 5,
+    "shortage": 0,
+    "devices": "/dev/sda /dev/sdc /dev/sdb",
+    "serials": "",
+    "is_default": 0,
+    "disk_number": 3,
+    "reshape": 0,
+    "dev_size": 1000069398528,
+    "status": "ok",
+    "members": "[{\"i\":1,\"u\":\"31a5867b-4d16-7d73-1c5a-f61b5b145302\",\"m\":\"ST1000DM010-2EP102\",\"s\":\"SER-001\",\"z\":1000204886016,\"r\":true,\"t\":\"sata\"},{\"i\":3,\"u\":\"5a95935a-8bf8-a11d-c10c-80511f0d0c4d\",\"m\":\"WDC WD10EFRX-68FYTN0\",\"s\":\"SER-003\",\"z\":1000204886016,\"r\":true,\"t\":\"sata\"},{\"i\":2,\"u\":\"5a4ce818-cceb-72d7-93c1-d4516cfada5f\",\"m\":\"ST1000DM010-2EP102\",\"s\":\"SER-002\",\"z\":1000204886016,\"r\":true,\"t\":\"sata\"}]",
+    "fs_type": "btrfs"
+   },
+   {
+    "id": 4,
+    "name": "Media",
+    "uuid": "351978ec:c534f56d:73a89291:e74a2a11",
+    "uuids": "",
+    "path": "/dev/md0",
+    "mount_point": "/media/Media",
+    "level": 0,
+    "shortage": 0,
+    "devices": "/dev/sdd /dev/sdf /dev/sde",
+    "serials": "",
+    "is_default": 0,
+    "disk_number": 3,
+    "reshape": 0,
+    "dev_size": 0,
+    "status": "",
+    "members": "[{\"i\":4,\"u\":\"4c09fdcb-9be5-d410-3a93-5d6b40e2d20c\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-004\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":6,\"u\":\"17609b7d-fea6-7e12-941a-34f01081face\",\"m\":\"ST2000VN004-2E4164\",\"s\":\"SER-006\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":5,\"u\":\"e0019d57-4d57-db68-872c-354c15f77a7d\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-005\",\"z\":2000397852160,\"r\":true,\"t\":\"sata\"}]",
+    "fs_type": "btrfs"
+   }
+  ],
+  "o_disk": [
+   {
+    "id": 4,
+    "uuid": "38f8a8d5-a98f-4c6f-b101-e0488bd13d03",
+    "mount_point": "/media/Docker",
+    "created_at": 1786895864,
+    "is_deleted": 0
+   },
+   {
+    "id": 5,
+    "uuid": "849d6a1d-9dcf-41a3-a47c-fdc234c94dcb",
+    "mount_point": "/media/Cache",
+    "created_at": 1786895865,
+    "is_deleted": 0
+   }
+  ]
+ },
+ "live": {
+  "mdByPath": {
+   "/dev/md0": "351978ec-c534-f56d-73a8-9291e74a2a11",
+   "/dev/md1": "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+   "/dev/md2": "8df2bfeb-4242-a67f-5f95-158827fb88e8"
+  },
+  "byUuid": [
+   "1bdbb530-f7f2-4320-9e7d-9dbd66e80a16",
+   "351978ec-c534-f56d-73a8-9291e74a2a11",
+   "38f8a8d5-a98f-4c6f-b101-e0488bd13d03",
+   "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+   "849d6a1d-9dcf-41a3-a47c-fdc234c94dcb",
+   "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+   "93999d3a-ef57-4f55-8fcc-27aa65943161",
+   "D198-F77F"
+  ],
+  "mountinfo": "100 1 0:0 / /mnt/overlay rw,relatime shared:1 - ext4 /dev/nvme0n1p7 rw\n102 1 0:0 / /mnt/boot rw,relatime shared:1 - vfat /dev/nvme0n1p1 rw\n103 1 0:0 / /media rw,relatime shared:1 - ext4 /dev/nvme0n1p8 rw\n104 1 0:0 / /DATA rw,relatime shared:1 - ext4 /dev/nvme0n1p8 rw\n105 1 0:0 / /media/Cache rw,relatime shared:1 - btrfs /dev/nvme2n1 rw\n106 1 0:0 / /DATA/.media/Cache rw,relatime shared:1 - btrfs /dev/nvme2n1 rw\n107 1 0:0 / /media/Docker rw,relatime shared:1 - btrfs /dev/nvme3n1 rw\n108 1 0:0 / /DATA/.media/Docker rw,relatime shared:1 - btrfs /dev/nvme3n1 rw\n109 1 0:0 / /media/Documents rw,relatime shared:1 - btrfs /dev/md1 rw\n110 1 0:0 / /var/lib/casaos_data/.media/Documents rw,relatime shared:1 - btrfs /dev/md1 rw\n111 1 0:0 / /DATA/.media/Documents rw,relatime shared:1 - btrfs /dev/md1 rw\n112 1 0:0 / /media/Backup rw,relatime shared:1 - btrfs /dev/md2 rw\n113 1 0:0 / /var/lib/casaos_data/.media/Backup rw,relatime shared:1 - btrfs /dev/md2 rw\n114 1 0:0 / /DATA/.media/Backup rw,relatime shared:1 - btrfs /dev/md2 rw\n115 1 0:0 / /media/Media rw,relatime shared:1 - btrfs /dev/md0 rw\n116 1 0:0 / /var/lib/casaos_data/.media/Media rw,relatime shared:1 - btrfs /dev/md0 rw\n117 1 0:0 / /DATA/.media/Media rw,relatime shared:1 - btrfs /dev/md0 rw\n118 1 0:0 / /media/google_drive_e5d7f9d5550f rw,relatime shared:1 - fuse.rclone google_drive_e5d7f9d5550f: rw\n119 1 0:0 / /DATA/.media/google_drive_e5d7f9d5550f rw,relatime shared:1 - fuse.rclone google_drive_e5d7f9d5550f: rw",
+  "lsblk": {
+   "blockdevices": [
+    {
+     "name": "sda",
+     "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-001",
+     "children": [
+      {
+       "name": "md2",
+       "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+       "fstype": "btrfs",
+       "type": "raid5",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "sdb",
+     "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-002",
+     "children": [
+      {
+       "name": "md2",
+       "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+       "fstype": "btrfs",
+       "type": "raid5",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "sdc",
+     "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-003",
+     "children": [
+      {
+       "name": "md2",
+       "uuid": "8df2bfeb-4242-a67f-5f95-158827fb88e8",
+       "fstype": "btrfs",
+       "type": "raid5",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "sdd",
+     "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-004",
+     "children": [
+      {
+       "name": "md0",
+       "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+       "fstype": "btrfs",
+       "type": "raid0",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "sde",
+     "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-005",
+     "children": [
+      {
+       "name": "md0",
+       "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+       "fstype": "btrfs",
+       "type": "raid0",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "sdf",
+     "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-006",
+     "children": [
+      {
+       "name": "md0",
+       "uuid": "351978ec-c534-f56d-73a8-9291e74a2a11",
+       "fstype": "btrfs",
+       "type": "raid0",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "nvme2n1",
+     "uuid": "849d6a1d-9dcf-41a3-a47c-fdc234c94dcb",
+     "fstype": "btrfs",
+     "type": "disk",
+     "serial": "SER-007"
+    },
+    {
+     "name": "nvme1n1",
+     "uuid": "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-008",
+     "children": [
+      {
+       "name": "md1",
+       "uuid": "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+       "fstype": "btrfs",
+       "type": "raid1",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "nvme3n1",
+     "uuid": "38f8a8d5-a98f-4c6f-b101-e0488bd13d03",
+     "fstype": "btrfs",
+     "type": "disk",
+     "serial": "SER-009"
+    },
+    {
+     "name": "nvme0n1",
+     "uuid": null,
+     "fstype": null,
+     "type": "disk",
+     "serial": "SER-010",
+     "children": [
+      {
+       "name": "nvme0n1p1",
+       "uuid": "D198-F77F",
+       "fstype": "vfat",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p2",
+       "uuid": null,
+       "fstype": "squashfs",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p3",
+       "uuid": null,
+       "fstype": "squashfs",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p4",
+       "uuid": null,
+       "fstype": "squashfs",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p5",
+       "uuid": null,
+       "fstype": "squashfs",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p6",
+       "uuid": null,
+       "fstype": null,
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p7",
+       "uuid": "93999d3a-ef57-4f55-8fcc-27aa65943161",
+       "fstype": "ext4",
+       "type": "part",
+       "serial": null
+      },
+      {
+       "name": "nvme0n1p8",
+       "uuid": "1bdbb530-f7f2-4320-9e7d-9dbd66e80a16",
+       "fstype": "ext4",
+       "type": "part",
+       "serial": null
+      }
+     ]
+    },
+    {
+     "name": "nvme4n1",
+     "uuid": "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+     "fstype": "linux_raid_member",
+     "type": "disk",
+     "serial": "SER-011",
+     "children": [
+      {
+       "name": "md1",
+       "uuid": "7ec82e2f-c48d-8ecf-d61e-08b02b780055",
+       "fstype": "btrfs",
+       "type": "raid1",
+       "serial": null
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

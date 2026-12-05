@@ -4,6 +4,7 @@ import { jsonFetch } from "../lib/api";
 import { usePolling } from "../lib/motion";
 import { bytes, hours, pctTone, severityTone } from "../lib/format";
 import { Collapse, Dot, ErrorBanner, Skeleton, relTime } from "./ui";
+import { GhostVolumes } from "./GhostVolumes";
 
 type Alert = { severity: "info" | "warning" | "critical"; kind: string; target: string; message: string };
 type Disk = {
@@ -218,8 +219,10 @@ export default function DisksPanel() {
           </ul>
         )}
         {!data.tools.smartctl && <p class="text-xs muted mt-3">{t("smartctl is not installed on this host: SMART health is unavailable.")}</p>}
-        <p class="text-xs muted mt-3">{t("Read-only: ZimaTools never writes to a disk and does not wake drives that are spun down.")}</p>
+        <p class="text-xs muted mt-3">{t("Read-only: ZimaTools never writes to your data disks and does not wake drives that are spun down.")}</p>
       </section>
+
+      <GhostVolumes />
 
       {data.arrays.length > 0 && (
         <section class="grid gap-3 reveal" style={{ "--i": "1" } as any}>

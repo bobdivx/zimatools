@@ -163,7 +163,7 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
   {
     id: "storage",
     title: "Disks",
-    description: "Read-only disk health: SMART, RAID, HDD spin state, space per mount and threshold alerts.",
+    description: "Disk health (read-only): SMART, RAID, HDD spin state, space and alerts — plus a guarded fix for ghost volumes.",
     tools: [
       {
         name: "disks.health",
@@ -199,6 +199,18 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
         name: "disks.alerts",
         className: "DisksAlerts",
         summary: "Only the storage problems, by severity, with the threshold that triggered them.",
+        enabled: true,
+      },
+      {
+        name: "storage.stale_volumes",
+        className: "StorageStaleVolumes",
+        summary: "Ghost volumes left in ZimaOS after a RAID was recreated (duplicates, missing UUID or disks).",
+        enabled: true,
+      },
+      {
+        name: "storage.stale_volume_remove",
+        className: "StorageStaleVolumeRemove",
+        summary: "Preview, then remove one ghost entry (confirm=true) after a database backup; restorable.",
         enabled: true,
       },
     ],
