@@ -55,3 +55,7 @@ It never runs `mdadm`, mounts or unmounts anything, writes to a disk, or touches
 ## Manual rollback
 
 If anything looks wrong, use Restore in the card (or `storage.stale_volume_remove` with `restore_backup_id` and `confirm=true`). Restore also stops and restarts `zimaos-local-storage`. As a last resort, stop `zimaos-local-storage`, copy `storage-backups/<id>/local-storage.db` back to `/var/lib/casaos/db/local-storage.db`, and start the service again.
+
+## Credits
+
+Thanks to Memz (IceWhale Discord community helper) for diagnosing the duplicate RAID rows sharing the same UUID in local-storage.db, and to The Count of Sesame Street and Porus for reporting it.
