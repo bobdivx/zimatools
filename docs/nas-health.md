@@ -5,6 +5,7 @@ This release adds four groups of tools. They are exposed through MCP, through th
 | Group | MCP tools | Writes to the NAS? |
 |---|---|---|
 | Disks & RAID | `disks.health`, `disks.smart`, `disks.raid`, `disks.power_state`, `disks.usage`, `disks.alerts` | No (read-only) |
+| Ghost volumes | `storage.stale_volumes`, `storage.stale_volume_remove` | Only one orphan row of the ZimaOS storage database, after preview + backup + `confirm=true` ([details](stale-volumes.md)) |
 | Hardware | `hardware.info`, `hardware.sensors`, `hardware.top_processes`, `hardware.top_containers` | No (read-only) |
 | App updates | `apps.update_check` (read-only), `apps.update_apply` (destructive, `confirm=true`) | Yes, only with `confirm=true` |
 | Config backup | `docker_config.backup`, `docker_config.list_backups`, `docker_config.restore` (dry-run unless `confirm=true`) | Backup: data folder only. Restore: only with `confirm=true` |

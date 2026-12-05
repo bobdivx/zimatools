@@ -13,6 +13,15 @@ const TOTAL = 12288;
 // MOCK_GROUPS=off : réponse sans `groups` (simule un ancien serveur).
 const FIXTURE = process.env.MOCK_APPS === "fixture" ? JSON.parse(fs.readFileSync(new URL("./fixtures/apps-zimacube.json", import.meta.url), "utf8")) : null;
 let groupOverrides = { groups: {}, containers: {} };
+// Volumes fantômes : MOCK_GHOSTS=recreated (défaut, RAID 0 recréé, sortie réelle de la lib) | none
+const GHOST = JSON.parse(fs.readFileSync(new URL("./fixtures/stale-volumes-recreated.json", import.meta.url), "utf8"));
+const ghostState = { removed: process.env.MOCK_GHOSTS === "none", backups: [] };
+function ghostScan() {
+  const s = structuredClone(GHOST.scan);
+  s.at = new Date().toISOString();
+  if (ghostState.removed) { s.entries = s.entries.filter((e) => e.status !== "ghost"); s.ghosts = []; }
+  return { ...s, backups: ghostState.backups };
+}
 
 const CASA = "https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/apps/";
 const apps = [
@@ -315,6 +324,22 @@ http.createServer(async (req, res) => {
     return json(res, { ok: true, ...wd, webhookUrl: "http://10.1.0.58:8484/api/apps/webhook" });
   }
   if (p === "/api/disks") return json(res, nas.disksReport(SCENARIO));
+  if (p === "/api/storage/stale-volumes") return json(res, ghostScan());
+  if (p === "/api/storage/stale-volumes/preview" && m === "POST") return json(res, GHOST.preview);
+  if (p === "/api/storage/stale-volumes/remove" && m === "POST") {
+    const b = await readBody(req);
+    if (b.confirm !== true) return json(res, { ok: false, refused: true, error: "confirm=true is required" }, 400);
+    const g = GHOST.scan.ghosts[0];
+    const id = "20261205-101500Z-raid1";
+    ghostState.removed = true;
+    ghostState.backups = [{ id, at: new Date().toISOString(), table: "raids", action: "delete", name: g.name, uuid: g.uuid, key: g.key }];
+    return json(res, { ok: true, backupId: id, dbCopy: `/DATA/AppData/zimatools/storage-backups/${id}/local-storage.db`, removed: g, after: GHOST.preview.after });
+  }
+  if (p === "/api/storage/stale-volumes/restore" && m === "POST") {
+    ghostState.removed = false;
+    ghostState.backups = ghostState.backups.map((b) => ({ ...b, restoredAt: new Date().toISOString() }));
+    return json(res, { ok: true });
+  }
   if (p === "/api/hardware") return json(res, nas.hardware());
   if (p === "/api/hardware/processes") return json(res, nas.processes(url.searchParams.get("sort")));
   if (p === "/api/hardware/containers") return json(res, nas.containers(url.searchParams.get("sort")));

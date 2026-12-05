@@ -1,0 +1,383 @@
+{
+ "scan": {
+  "available": true,
+  "db": "/var/lib/casaos/db/local-storage.db",
+  "zimaosVersion": "1.8.1",
+  "schema": {
+   "raids": true,
+   "oDisk": true
+  },
+  "liveErrors": [],
+  "entries": [
+   {
+    "key": "raid:1",
+    "kind": "raid",
+    "table": "raids",
+    "id": 1,
+    "name": "Media",
+    "uuid": "0badc0de:5eed1234:feedf00d:00c0ffee",
+    "path": "/dev/md0",
+    "mountPoint": "/media/Media",
+    "level": 0,
+    "members": [
+     {
+      "serial": "SER-004",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sdd"
+     },
+     {
+      "serial": "SER-006",
+      "model": "ST2000VN004-2E4164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sdf"
+     },
+     {
+      "serial": "SER-005",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sde"
+     }
+    ],
+    "status": "ghost",
+    "reasons": [
+     "duplicate_name",
+     "uuid_missing",
+     "path_reused",
+     "mount_point_reused",
+     "members_reused"
+    ],
+    "removable": true,
+    "blockers": [],
+    "duplicates": [
+     "raid:4"
+    ]
+   },
+   {
+    "key": "raid:2",
+    "kind": "raid",
+    "table": "raids",
+    "id": 2,
+    "name": "Documents",
+    "uuid": "7ec82e2f:c48d8ecf:d61e08b0:2b780055",
+    "path": "/dev/md1",
+    "mountPoint": "/media/Documents",
+    "level": 1,
+    "members": [
+     {
+      "serial": "SER-008",
+      "model": "WD Blue SN580 1TB",
+      "present": true,
+      "claim": "this",
+      "device": "nvme1n1"
+     },
+     {
+      "serial": "SER-011",
+      "model": "KINGSTON SNV3S1000G",
+      "present": true,
+      "claim": "this",
+      "device": "nvme4n1"
+     }
+    ],
+    "status": "live",
+    "reasons": [],
+    "removable": false,
+    "blockers": [
+     "uuid_present",
+     "mounted",
+     "member_disk_present"
+    ],
+    "duplicates": []
+   },
+   {
+    "key": "raid:3",
+    "kind": "raid",
+    "table": "raids",
+    "id": 3,
+    "name": "Backup",
+    "uuid": "8df2bfeb:4242a67f:5f951588:27fb88e8",
+    "path": "/dev/md2",
+    "mountPoint": "/media/Backup",
+    "level": 5,
+    "members": [
+     {
+      "serial": "SER-001",
+      "model": "ST1000DM010-2EP102",
+      "present": true,
+      "claim": "this",
+      "device": "sda"
+     },
+     {
+      "serial": "SER-003",
+      "model": "WDC WD10EFRX-68FYTN0",
+      "present": true,
+      "claim": "this",
+      "device": "sdc"
+     },
+     {
+      "serial": "SER-002",
+      "model": "ST1000DM010-2EP102",
+      "present": true,
+      "claim": "this",
+      "device": "sdb"
+     }
+    ],
+    "status": "live",
+    "reasons": [],
+    "removable": false,
+    "blockers": [
+     "uuid_present",
+     "mounted",
+     "member_disk_present"
+    ],
+    "duplicates": []
+   },
+   {
+    "key": "raid:4",
+    "kind": "raid",
+    "table": "raids",
+    "id": 4,
+    "name": "Media",
+    "uuid": "351978ec:c534f56d:73a89291:e74a2a11",
+    "path": "/dev/md0",
+    "mountPoint": "/media/Media",
+    "level": 0,
+    "members": [
+     {
+      "serial": "SER-004",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "this",
+      "device": "sdd"
+     },
+     {
+      "serial": "SER-006",
+      "model": "ST2000VN004-2E4164",
+      "present": true,
+      "claim": "this",
+      "device": "sdf"
+     },
+     {
+      "serial": "SER-005",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "this",
+      "device": "sde"
+     }
+    ],
+    "status": "live",
+    "reasons": [],
+    "removable": false,
+    "blockers": [
+     "uuid_present",
+     "mounted",
+     "member_disk_present"
+    ],
+    "duplicates": [
+     "raid:1"
+    ]
+   },
+   {
+    "key": "disk:4",
+    "kind": "disk",
+    "table": "o_disk",
+    "id": 4,
+    "name": "Docker",
+    "uuid": "38f8a8d5-a98f-4c6f-b101-e0488bd13d03",
+    "path": null,
+    "mountPoint": "/media/Docker",
+    "level": null,
+    "members": [],
+    "status": "live",
+    "reasons": [],
+    "removable": false,
+    "blockers": [
+     "uuid_present",
+     "mounted"
+    ],
+    "duplicates": []
+   },
+   {
+    "key": "disk:5",
+    "kind": "disk",
+    "table": "o_disk",
+    "id": 5,
+    "name": "Cache",
+    "uuid": "849d6a1d-9dcf-41a3-a47c-fdc234c94dcb",
+    "path": null,
+    "mountPoint": "/media/Cache",
+    "level": null,
+    "members": [],
+    "status": "live",
+    "reasons": [],
+    "removable": false,
+    "blockers": [
+     "uuid_present",
+     "mounted"
+    ],
+    "duplicates": []
+   }
+  ],
+  "ghosts": [
+   {
+    "key": "raid:1",
+    "kind": "raid",
+    "table": "raids",
+    "id": 1,
+    "name": "Media",
+    "uuid": "0badc0de:5eed1234:feedf00d:00c0ffee",
+    "path": "/dev/md0",
+    "mountPoint": "/media/Media",
+    "level": 0,
+    "members": [
+     {
+      "serial": "SER-004",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sdd"
+     },
+     {
+      "serial": "SER-006",
+      "model": "ST2000VN004-2E4164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sdf"
+     },
+     {
+      "serial": "SER-005",
+      "model": "ST2000DM001-1CH164",
+      "present": true,
+      "claim": "other",
+      "claimedBy": "raid 351978ec",
+      "device": "sde"
+     }
+    ],
+    "status": "ghost",
+    "reasons": [
+     "duplicate_name",
+     "uuid_missing",
+     "path_reused",
+     "mount_point_reused",
+     "members_reused"
+    ],
+    "removable": true,
+    "blockers": [],
+    "duplicates": [
+     "raid:4"
+    ]
+   }
+  ],
+  "at": "2026-12-05T08:42:55.437Z",
+  "reasonText": {
+   "duplicate_name": "Another volume has the same name",
+   "uuid_missing": "Its RAID/filesystem UUID no longer exists on this NAS",
+   "md_missing": "Its md device no longer exists",
+   "path_reused": "Its md device now belongs to another (new) array",
+   "mount_point_reused": "Its folder is now used by another volume",
+   "members_absent": "None of its disks is connected",
+   "members_reused": "Its disks now belong to another array",
+   "no_uuid": "No UUID recorded: cannot be checked safely",
+   "uuid_present": "Its UUID is present: this volume is real",
+   "md_inactive": "Its md device exists but its state cannot be read",
+   "mounted": "It is mounted",
+   "mount_unverified": "Its folder is mounted and the device cannot be verified",
+   "member_disk_present": "A connected disk still belongs to this array",
+   "member_disk_unclassified": "A connected disk of this array cannot be identified",
+   "live_scan_failed": "The live disk scan failed"
+  }
+ },
+ "preview": {
+  "dryRun": true,
+  "entry": {
+   "key": "raid:1",
+   "kind": "raid",
+   "table": "raids",
+   "id": 1,
+   "name": "Media",
+   "uuid": "0badc0de:5eed1234:feedf00d:00c0ffee",
+   "path": "/dev/md0",
+   "mountPoint": "/media/Media",
+   "level": 0,
+   "members": [
+    {
+     "serial": "SER-004",
+     "model": "ST2000DM001-1CH164",
+     "present": true,
+     "claim": "other",
+     "claimedBy": "raid 351978ec",
+     "device": "sdd"
+    },
+    {
+     "serial": "SER-006",
+     "model": "ST2000VN004-2E4164",
+     "present": true,
+     "claim": "other",
+     "claimedBy": "raid 351978ec",
+     "device": "sdf"
+    },
+    {
+     "serial": "SER-005",
+     "model": "ST2000DM001-1CH164",
+     "present": true,
+     "claim": "other",
+     "claimedBy": "raid 351978ec",
+     "device": "sde"
+    }
+   ],
+   "status": "ghost",
+   "reasons": [
+    "duplicate_name",
+    "uuid_missing",
+    "path_reused",
+    "mount_point_reused",
+    "members_reused"
+   ],
+   "removable": true,
+   "blockers": [],
+   "duplicates": [
+    "raid:4"
+   ]
+  },
+  "row": {
+   "id": 1,
+   "name": "Media",
+   "uuid": "0badc0de:5eed1234:feedf00d:00c0ffee",
+   "uuids": "",
+   "path": "/dev/md0",
+   "mount_point": "/media/Media",
+   "level": 0,
+   "shortage": 0,
+   "devices": "/dev/sdd /dev/sdf /dev/sde",
+   "serials": "",
+   "is_default": 0,
+   "disk_number": 3,
+   "reshape": 0,
+   "dev_size": 0,
+   "status": "",
+   "members": "[{\"i\":4,\"u\":\"4c09fdcb-9be5-d410-3a93-5d6b40e2d20c\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-004\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":6,\"u\":\"17609b7d-fea6-7e12-941a-34f01081face\",\"m\":\"ST2000VN004-2E4164\",\"s\":\"SER-006\",\"z\":2000398934016,\"r\":true,\"t\":\"sata\"},{\"i\":5,\"u\":\"e0019d57-4d57-db68-872c-354c15f77a7d\",\"m\":\"ST2000DM001-1CH164\",\"s\":\"SER-005\",\"z\":2000397852160,\"r\":true,\"t\":\"sata\"}]",
+   "fs_type": "btrfs"
+  },
+  "actions": [
+   "Copy /var/lib/casaos/db/local-storage.db to /DATA/AppData/zimatools/storage-backups/<id>/local-storage.db (consistent sqlite copy) and save this row in manifest.json",
+   "DELETE FROM \"raids\" WHERE id = 1 AND uuid = '0badc0de:5eed1234:feedf00d:00c0ffee'"
+  ],
+  "guarantees": [
+   "Only this one database row is changed; it is checked again just before the change.",
+   "Refused if the volume is mounted, its UUID is present, or one of its disks still carries this array.",
+   "Restore puts the exact row back from the backup."
+  ],
+  "after": [
+   "Reload the ZimaOS Storage page (Ctrl+F5). If the ghost is still listed, restart the NAS once: ZimaOS reads its volume list from this database.",
+   "Nothing else changes: no RAID, disk, mount or file is touched."
+  ]
+ }
+}

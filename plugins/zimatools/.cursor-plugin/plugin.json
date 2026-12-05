@@ -1,6 +1,6 @@
 {
   "name": "zimatools",
-  "description": "Manage your ZimaOS NAS from your AI agent: files, Docker containers and a fair-share GPU arbiter (37 MCP tools).",
+  "description": "Manage your ZimaOS NAS from your AI agent: files, Docker containers and a fair-share GPU arbiter (39 MCP tools).",
   "version": "0.1.0",
   "author": { "name": "Mathieu JESER (bobdivx)" },
   "homepage": "https://github.com/bobdivx/zimatools",

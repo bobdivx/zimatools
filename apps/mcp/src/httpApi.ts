@@ -35,6 +35,7 @@ import { hardwareInfo, readHwmon, topContainers, topProcesses } from "./lib/nas/
 import { cachedUpdates, checkUpdates, getJob, recentJobs, startAppUpdate, UpdateRefused } from "./lib/appUpdates.js";
 import { protectionList, saveProtectionList } from "./lib/appProtection.js";
 import { createBackup, listBackups, restoreBackup } from "./lib/configBackup.js";
+import { listStaleBackups, REASON_TEXT, removeStaleVolume, restoreStaleVolume, scanStaleVolumes, StaleRefused } from "./lib/staleVolumes.js";
 
 function requestHostname(c: { req: { header: (name: string) => string | undefined } }): string {
   const origin = c.req.header("origin") || c.req.header("referer") || "";
@@ -441,6 +442,46 @@ export function createHttpApp() {
     if (!disk) return c.json({ ok: false, error: "unknown disk" }, 404);
     const p = await powerState(disk);
     return c.json({ device: disk.path, kind: disk.kind, model: disk.model, power: p.state, smart: await readSmart(disk, { power: p.state, withAttributes: true }) });
+  });
+
+  // ── Ghost volumes (ZimaOS storage database): scan, preview, remove (confirm), restore ──
+  app.get("/api/storage/stale-volumes", async (c) => {
+    try {
+      const r = await scanStaleVolumes();
+      return c.json({ ...r, reasonText: REASON_TEXT, backups: listStaleBackups() });
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  const staleError = (c: any, e: any) => c.json({ ok: false, refused: e instanceof StaleRefused, error: e?.message || String(e) }, e instanceof StaleRefused ? 400 : 500);
+
+  app.post("/api/storage/stale-volumes/preview", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { key?: string; uuid?: string };
+    try {
+      return c.json(await removeStaleVolume({ key: String(body.key || ""), uuid: String(body.uuid || ""), dryRun: true }));
+    } catch (e: any) {
+      return staleError(c, e);
+    }
+  });
+
+  app.post("/api/storage/stale-volumes/remove", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { key?: string; uuid?: string; confirm?: boolean };
+    if (body.confirm !== true) return c.json({ ok: false, refused: true, error: "confirm=true is required" }, 400);
+    try {
+      return c.json(await removeStaleVolume({ key: String(body.key || ""), uuid: String(body.uuid || ""), confirm: true }));
+    } catch (e: any) {
+      return staleError(c, e);
+    }
+  });
+
+  app.post("/api/storage/stale-volumes/restore", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { backupId?: string; confirm?: boolean };
+    try {
+      return c.json(await restoreStaleVolume({ backupId: String(body.backupId || ""), confirm: body.confirm === true }));
+    } catch (e: any) {
+      return staleError(c, e);
+    }
   });
 
   let hwCache: { at: number; body: unknown } | null = null;
