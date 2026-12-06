@@ -35,6 +35,7 @@ import { hardwareInfo, readHwmon, topContainers, topProcesses } from "./lib/nas/
 import { cachedUpdates, checkUpdates, getJob, recentJobs, startAppUpdate, UpdateRefused } from "./lib/appUpdates.js";
 import { protectionList, saveProtectionList } from "./lib/appProtection.js";
 import { createBackup, listBackups, restoreBackup } from "./lib/configBackup.js";
+import { createSelfUpdateService, type SelfUpdateService } from "./lib/selfUpdateHttp.js";
 import { listStaleBackups, REASON_TEXT, removeStaleVolume, restoreStaleVolume, scanStaleVolumes, StaleRefused } from "./lib/staleVolumes.js";
 
 function requestHostname(c: { req: { header: (name: string) => string | undefined } }): string {
@@ -159,8 +160,9 @@ function sseVisible(filter: string | undefined, event: GpuEventName, payload: Gp
   return false;
 }
 
-export function createHttpApp() {
+export function createHttpApp(deps: { selfUpdate?: SelfUpdateService } = {}) {
   const app = new Hono();
+  const selfUpdate = deps.selfUpdate ?? createSelfUpdateService();
   const origin = process.env.API_CORS_ORIGIN || "*";
 
   app.use(
@@ -505,6 +507,22 @@ export function createHttpApp() {
       ctCache = { at: Date.now(), key: sort, body: await topContainers({ sortBy: sort, limit: Number(c.req.query("limit")) || 12 }) };
     }
     return c.json(ctCache.body);
+  });
+
+  // ── Mise à jour du module ZimaTools lui-même (même logique que zimatools.update_check / update_apply) ──
+  app.get("/api/self-update/check", async (c) => {
+    c.header("cache-control", "no-store");
+    try {
+      return c.json(await selfUpdate.check(c.req.query("refresh") === "1"));
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, 500);
+    }
+  });
+
+  app.post("/api/self-update/apply", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { version?: unknown; confirm?: unknown };
+    const out = await selfUpdate.apply(body);
+    return c.json(out.body, out.status);
   });
 
   app.get("/api/apps/updates", (c) => c.json({ ...cachedUpdates(), protection: protectionList(), jobs: recentJobs(10) }));

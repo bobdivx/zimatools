@@ -2016,3 +2016,21 @@ a.home-teaser:focus-visible {
   flex-wrap: wrap;
   gap: 2px;
 }
+
+/* Mise à jour du module : point dans la nav, bandeau d'accueil */
+.nav-ico {
+  position: relative;
+}
+.su-dot {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-primary, #3b82f6);
+  box-shadow: 0 0 0 2px var(--color-base-100, #060708);
+}
+.su-banner {
+  border-color: color-mix(in oklab, var(--color-primary, #3b82f6) 45%, transparent);
+}

@@ -7,6 +7,7 @@ import { usePolling } from "../lib/motion";
 import type { UpdatesPayload } from "../lib/appUpdates";
 import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
 import StorageAlerts from "./StorageAlerts";
+import SelfUpdate from "./SelfUpdate";
 import HomeWidgets from "./HomeWidgets";
 import { AnimatedNumber, CopyButton, Dot, ErrorBanner, Skeleton } from "./ui";
 
@@ -46,6 +47,8 @@ export default function HomeDashboard() {
   return (
     <div class="grid gap-5">
       <ErrorBanner error={error} />
+
+      <SelfUpdate variant="banner" />
 
       <StorageAlerts />
 

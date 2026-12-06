@@ -73,6 +73,8 @@ describe("API dashboard", () => {
     ["POST", "/api/storage/stale-volumes/preview"],
     ["POST", "/api/storage/stale-volumes/remove"],
     ["POST", "/api/storage/stale-volumes/restore"],
+    ["GET", "/api/self-update/check"],
+    ["POST", "/api/self-update/apply"],
   ] as const;
 
   for (const [method, path] of closed) {
