@@ -3,6 +3,7 @@ import { t } from "../lib/i18n";
 import { href, jsonFetch } from "../lib/api";
 import { usePolling } from "../lib/motion";
 import ConnectClients from "./ConnectClients";
+import SelfUpdate from "./SelfUpdate";
 import { Chevron, Collapse, CopyButton, Disclosure, Dot, ErrorBanner, Skeleton } from "./ui";
 
 type Tab = "grok" | "cursor";
@@ -117,6 +118,8 @@ export default function McpPanel() {
           </>
         )}
       </section>
+
+      <SelfUpdate />
 
       <section class="card-z reveal" style={{ "--i": "1" } as any}>
         <div class="flex flex-wrap items-center justify-between gap-3">

@@ -14,6 +14,8 @@ import { pipeline } from "node:stream/promises";
 export const MODULE_TAG_PREFIX = "module-v";
 export const ASSET_RAW = "zimatools.raw";
 export const ASSET_SUMS = "SHA256SUMS";
+/** Empreinte seule de zimatools.raw, publiée à côté de l'image (même format que SHA256SUMS). */
+export const ASSET_RAW_SHA = `${ASSET_RAW}.sha256`;
 /** Un job « actif » dont le statut n'a pas bougé depuis ce délai est considéré comme mort. */
 export const STALE_AFTER_MS = 20 * 60 * 1000;
 export const JOB_RUNTIME_MAX_SEC = 900;
@@ -286,6 +288,22 @@ async function downloadText(url: string, fetcher: Fetcher): Promise<string> {
   const text = await res.text();
   if (text.length > 64 * 1024) throw new UpdateError("fichier SHA256SUMS anormalement gros");
   return text;
+}
+
+/**
+ * Lit `zimatools.raw.sha256` publié avec la release (source indépendante de SHA256SUMS).
+ * null si la release ne le contient pas (404) ; UpdateError si illisible ou réseau KO.
+ */
+export async function fetchPublishedSha256(cfg: UpdateConfig, tag: string, fetcher: Fetcher = fetch as Fetcher): Promise<string | null> {
+  const url = assetUrl(cfg, tag, ASSET_RAW_SHA);
+  const res = await fetcher(url, { signal: AbortSignal.timeout(30_000), redirect: "follow" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new UpdateError(`téléchargement impossible (${res.status}) : ${url}`);
+  const text = await res.text();
+  if (text.length > 64 * 1024) throw new UpdateError(`fichier ${ASSET_RAW_SHA} anormalement gros`);
+  const h = parseSha256Sums(text, ASSET_RAW);
+  if (!h) throw new UpdateError(`${ASSET_RAW_SHA} ne contient pas d'empreinte pour ${ASSET_RAW}.`);
+  return h;
 }
 
 /** Télécharge `url` dans `dest` (via .part), renvoie le SHA-256 calculé en flux. */

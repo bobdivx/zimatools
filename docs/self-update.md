@@ -1,7 +1,28 @@
 # Self-update of the ZimaOS module
 
-ZimaTools can update **itself** from an MCP client (Grok, Cursor, Claude…) — no SSH, no PC in the loop.
-Two tools, both only available in the native ZimaOS module (`ZIMATOOLS_RUNTIME=zimaos-module`):
+ZimaTools can update **itself** from its web dashboard or from an MCP client (Grok, Cursor, Claude…) — no SSH, no PC in the loop.
+Only available in the native ZimaOS module (`ZIMATOOLS_RUNTIME=zimaos-module`). With Docker, pull the new image instead.
+
+> **Coming from 0.6.1 or older?** Those versions have no update button. Run the installer once more over SSH
+> (`curl -fsSL https://raw.githubusercontent.com/bobdivx/zimatools/main/install.sh | sudo bash`): it installs the latest
+> release over the current one, keeps `/DATA/AppData/zimatools` and only restarts the service. From 0.7.0 on, the button is enough.
+
+## From the web dashboard (0.7.0+)
+
+- **Home** shows a "ZimaTools vX available" banner when a newer published release exists, and the **MCP** menu entry gets a dot. The **MCP** page has a "ZimaTools version" card (installed version, "Up to date" / "vX available", release notes link, **Check now**).
+- **Update ZimaTools** opens a confirmation (what happens, ~1 min restart, automatic rollback). On confirm the UI calls `POST /api/self-update/apply {version, confirm:true}`, then polls `/health` every 3 s while the service restarts and reads `lastUpdate` again: it shows success (and reloads the page), **rolled back** (the previous version is running again, with the job message) or failed. After 10 min without an answer it asks you to reload.
+- HTTP routes (admin session, static token or ZimaOS token, like every sensitive `/api/*` route; `401` otherwise):
+
+  | Route | What it does |
+  |---|---|
+  | `GET /api/self-update/check` | Same payload as `zimatools.update_check`. The GitHub answer is cached 10 min (anonymous API limit: 60 req/h); `?refresh=1` forces a new read. `lastUpdate` is always fresh. |
+  | `POST /api/self-update/apply` | Body `{version, confirm:true}`; `400` without `confirm === true`. Reads `zimatools.raw.sha256` from the release and passes it as `sha256` to the same `applyUpdate()` as `zimatools.update_apply`: it must match `SHA256SUMS`, then the downloaded image. A release without `zimatools.raw.sha256` falls back to `SHA256SUMS` alone. Refusals return `400 {refused:true, error}`. |
+
+  The logic lives in `apps/mcp/src/lib/selfUpdate.ts`; `apps/mcp/src/lib/selfUpdateHttp.ts` only adds the cache, the published-hash lookup and the HTTP mapping.
+
+## From an MCP client
+
+Two tools:
 
 | Tool | Hints | What it does |
 |---|---|---|
@@ -89,5 +110,5 @@ Modules ≤ 0.2.0 still report `0.1.0` there, so for those the job trusts `VERSI
 
 ## Tests
 
-`pnpm test` covers version parsing/selection (semver, drafts, pre-releases), SHA-256 parsing/verification, the `update_apply` guard rails (confirm, runtime, downgrade, bad SHA leaves nothing behind, `systemd-run` args) and the real job script with fake `zpkg`/`systemctl`/`curl`: success, SHA mismatch, install failure, unhealthy new version, mis-named backup (the 2026-12-03 incident), re-download fallback, `rollback_failed`.
-**Not covered by CI:** a real `systemd-run` + `zpkg` + restart cycle on ZimaOS (see the PR description).
+`pnpm test` covers the HTTP routes (`test/self-update-http.test.ts`: auth, confirm, published hash vs `SHA256SUMS`, cache), version parsing/selection (semver, drafts, pre-releases), SHA-256 parsing/verification, the `update_apply` guard rails (confirm, runtime, downgrade, bad SHA leaves nothing behind, `systemd-run` args) and the real job script with fake `zpkg`/`systemctl`/`curl`: success, SHA mismatch, install failure, unhealthy new version, mis-named backup (the 2026-12-03 incident), re-download fallback, `rollback_failed`.
+**Not covered by CI:** a real `systemd-run` + `zpkg` + restart cycle on ZimaOS (see the PR description), and the browser flow of the button (no UI tests).

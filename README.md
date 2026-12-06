@@ -55,7 +55,7 @@ curl -fsSL https://raw.githubusercontent.com/bobdivx/zimatools/main/install.sh |
 
 The script downloads the latest module release, checks its SHA-256, installs it with `zpkg` and starts the service. Then open `http://<your-nas>:8484` (or the **ZimaTools** tile on the ZimaOS dashboard).
 
-> ⚠️ The first public module release is not out yet. Until then, build the image yourself (see [Build from source](#build-from-source)) and install it with `sudo ./install.sh --file module/artifacts/zimatools.raw`.
+Releases are published on [GitHub](https://github.com/bobdivx/zimatools/releases/latest) (`module-v*`, with `zimatools.raw` and its SHA-256). To install an image you built yourself (see [Build from source](#build-from-source)): `sudo ./install.sh --file module/artifacts/zimatools.raw`.
 
 | What | Where |
 |---|---|
@@ -65,6 +65,17 @@ The script downloads the latest module release, checks its SHA-256, installs it 
 | Admin password and static MCP token | `/DATA/AppData/zimatools/secrets.env` (generated on first start, root only) |
 | Optional settings | `/DATA/AppData/zimatools/zimatools.env` (e.g. `PUBLIC_BASE_URL=https://zimatools.example.com`) |
 | Uninstall (keeps data) | `curl -fsSL …/install.sh \| sudo bash -s -- --uninstall` |
+
+### Update ZimaTools
+
+- **From the dashboard (0.7.0 and later):** when a new release is out, the Home page shows a "ZimaTools vX available" banner (and a dot on **MCP** in the menu). Click **Update ZimaTools** and confirm. ZimaTools downloads the release, checks its SHA-256, backs up the installed version, restarts (about 1 min, the NAS and your apps keep running) and rolls back automatically if the new version does not start. The **MCP** page shows the installed version and a **Check now** button.
+- **From 0.6.1 or older:** the button does not exist yet, so run the install command once more over SSH. It installs the latest release over the current one, keeps your data and only restarts the ZimaTools service:
+
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/bobdivx/zimatools/main/install.sh | sudo bash
+  ```
+
+- **From an AI client:** `zimatools.update_check` then `zimatools.update_apply` (see [`docs/self-update.md`](docs/self-update.md)).
 
 Prefer Docker / CasaOS? The original compose install still works: see [docs/docker-install.md](docs/docker-install.md).
 
@@ -119,7 +130,7 @@ claude mcp add --transport http zimatools http://<nas>:8484/mcp \
 | Disks | `disks.health`, `disks.smart`, `disks.raid`, `disks.power_state`, `disks.usage`, `disks.alerts` (all read-only) |
 | Ghost volumes | `storage.stale_volumes` (read-only), `storage.stale_volume_remove` (preview, then `confirm=true` after a backup; restorable) — see [docs/stale-volumes.md](docs/stale-volumes.md) |
 | Hardware | `hardware.info`, `hardware.sensors`, `hardware.top_processes`, `hardware.top_containers` (all read-only) |
-| Self-update | `zimatools.update_check` (read-only), `zimatools.update_apply` (destructive, needs `confirm=true`) — see [`docs/self-update.md`](docs/self-update.md) |
+| Self-update | `zimatools.update_check` (read-only), `zimatools.update_apply` (destructive, needs `confirm=true`) — also available as the **Update ZimaTools** button in the dashboard; see [`docs/self-update.md`](docs/self-update.md) |
 | Files | `list_allowed_directories_zimaos`, `list_directory_zimaos`, `read_file_from_zimaos`, `write_file_zimaos`, `edit_file_zimaos`, `create_directory_zimaos`, `search_file_zimaos`, `get_file_info_zimaos` |
 
 File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools use the local Docker socket. Disk, RAID, hardware, update and backup tools are documented in [`docs/nas-health.md`](docs/nas-health.md).

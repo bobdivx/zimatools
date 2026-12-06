@@ -1,6 +1,7 @@
 import { t } from "../lib/i18n";
 import LangSwitch from "./LangSwitch";
 import ThemeToggle from "./ThemeToggle";
+import { SelfUpdateDot } from "./SelfUpdate";
 
 interface Props {
   pathname?: string;
@@ -89,7 +90,10 @@ export default function Nav({ pathname = "/" }: Props) {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
             <a href={item.href} class={active ? "active" : ""} aria-current={active ? "page" : undefined}>
-              <span class="nav-ico">{item.icon}</span>
+              <span class="nav-ico">
+                {item.icon}
+                {item.href === "/mcp" && <SelfUpdateDot />}
+              </span>
               <span class="nav-text">{t(item.label)}</span>
             </a>
           );

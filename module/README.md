@@ -188,7 +188,15 @@ dans `zimatools.env`, et `port` dans le lanceur de tuile).
 | Template Agent App Hana | non fait (pas de spec) |
 | arm64 | `ARCH=arm64 module/build.sh` possible, non testé |
 
-## Mise à jour depuis le serveur MCP
+## Mise à jour
+
+- **Depuis l'interface (0.7.0 et plus)** : bandeau « ZimaTools vX available » sur l'accueil, point sur **MCP** dans le menu,
+  bouton **Update ZimaTools** (avec confirmation) sur l'accueil et la page MCP. Routes `GET /api/self-update/check` et
+  `POST /api/self-update/apply` (session admin ou jeton), même logique que `zimatools.update_apply`.
+- **Depuis 0.6.1 ou avant** : pas de bouton, relancer une dernière fois l'installeur en SSH
+  (`curl -fsSL https://raw.githubusercontent.com/bobdivx/zimatools/main/install.sh | sudo bash`) ; les données sont gardées.
+
+### Depuis le serveur MCP
 
 Outils `zimatools.update_check` / `zimatools.update_apply` : voir [`docs/self-update.md`](../docs/self-update.md)
 (job détaché `systemd-run`, sauvegarde, SHA-256, retour arrière automatique). **Piège zpkg** : toute image passée à
