@@ -1,8 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import McpPanel from "../components/McpPanel";
+import SystemExecPanel from "../components/SystemExecPanel";
 ---
 
 <Layout title="ZimaTools — MCP" heading="MCP server" headingFr="Serveur MCP" sub="Connect Grok, Cursor or any MCP client to your NAS." subFr="Connecte Grok, Cursor ou tout client MCP à ton NAS.">
   <McpPanel client:only="preact" />
+  <SystemExecPanel client:only="preact" />
 </Layout>

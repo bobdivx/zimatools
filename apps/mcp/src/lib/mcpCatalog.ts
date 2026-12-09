@@ -286,7 +286,7 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
   {
     id: "system",
     title: "ZimaTools",
-    description: "Check for and apply updates of the ZimaTools ZimaOS module itself.",
+    description: "Updates of the ZimaTools module itself, and admin-enabled shell commands on the NAS.",
     tools: [
       {
         name: "zimatools.update_check",
@@ -298,6 +298,18 @@ export const MCP_CATEGORIES: McpToolCategory[] = [
         name: "zimatools.update_apply",
         className: "ZimatoolsUpdateApply",
         summary: "Downloads, verifies (SHA-256), backs up and installs a release; detached job with automatic rollback.",
+        enabled: true,
+      },
+      {
+        name: "system.exec",
+        className: "SystemExec",
+        summary: "Runs a shell command on the NAS (root optional). Off until the admin enables it; confirm, timeout, deny list, audit log.",
+        enabled: true,
+      },
+      {
+        name: "system.exec_status",
+        className: "SystemExecStatus",
+        summary: "Status and output of a background command, or whether system.exec is enabled (read-only).",
         enabled: true,
       },
     ],
@@ -379,7 +391,7 @@ export async function probeMcpHttp(
 
 function categoryOf(name: string): McpToolCategoryId {
   if (name.startsWith("gpu.")) return "gpu";
-  if (name.startsWith("zimatools.")) return "system";
+  if (name.startsWith("zimatools.") || name.startsWith("system.")) return "system";
   if (name.startsWith("disks.")) return "storage";
   if (name.startsWith("hardware.")) return "hardware";
   if (name.startsWith("apps.") || name.includes("docker")) return "docker";
