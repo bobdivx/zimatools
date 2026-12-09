@@ -22,6 +22,25 @@ export interface Lease {
   preemptedFrom?: string;
 }
 
+/** GPU user seen by nvidia-smi (e.g. ZimaOS Movies, which has no acquire/release hook). */
+export interface DetectedGpuUser {
+  client: string;
+  label: string;
+  kind: "systemd" | "docker" | "process";
+  source: string | null;
+  vramMiB: number;
+  priority: number;
+  /** true when the client also holds a lease (then it is already listed with the holders) */
+  reserved: boolean;
+  /** lower priorities leave it room and wait for it */
+  yieldedTo: boolean;
+}
+
+/** Detected users that have no lease. */
+export function detectedUsers(status: any): DetectedGpuUser[] {
+  return ((status?.detected as DetectedGpuUser[] | undefined) || []).filter((d) => !d.reserved);
+}
+
 export const MAX_SAMPLES = 60;
 
 export function appHoldsLease(app: AppInfo, clients: string[]) {

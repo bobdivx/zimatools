@@ -12,7 +12,7 @@ class GpuSetPriorityTool extends MCPTool<GpuSetPriorityInput> {
   title = "Set GPU client priority";
   annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   description =
-    "Set a GPU client's priority (default: popcorn=100, ollama=50, agents=25). A higher priority preempts the lease.";
+    "Set a GPU client's priority (default: popcorn=100, movies=75, ollama=50, agents=25). A higher priority preempts the lease.";
 
   schema = {
     client: {
