@@ -140,7 +140,8 @@ File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools us
 <p align="center"><img src="docs/images/dashboard-gpu.png" alt="GPU page" width="640" /></p>
 
 - A client **acquires a lease**: `client`, optional `vramMiB`, `ttlSeconds`, `exclusive`.
-- Default priorities: `popcorn` (media) **100** › `ollama` **50** › `agents` **25** — change them at runtime with `gpu.set_priority` or `POST /api/gpu/priority`.
+- Default priorities: `popcorn` (media) **100** › `movies` **75** › `ollama` **50** › `agents` **25** — change them at runtime with `gpu.set_priority` or `POST /api/gpu/priority`.
+- **ZimaOS Movies** has no acquire/release hook: ZimaTools *detects* it through `nvidia-smi` and the lower priorities leave it VRAM and wait ([details](docs/gpu-movies.md)).
 - Priority ≥ 100 is **exclusive** (whole GPU). Lower priorities share VRAM as long as it fits.
 - A higher-priority request **preempts** lower leases; the others wait in a **queue** (ordered by priority, then arrival).
 - Leases expire (TTL), can be released explicitly, and every change is streamed as Server-Sent Events.

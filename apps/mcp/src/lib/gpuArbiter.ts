@@ -3,6 +3,7 @@ import { EventEmitter } from "node:events";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { accessSync, constants as fsConstants } from "node:fs";
+import { detectGpuConsumers, type DetectedConsumer } from "./nas/gpuConsumers.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -119,8 +120,14 @@ export type GpuEventPayload = Record<string, unknown> & {
   resources: GpuResources;
 };
 
+/**
+ * Popcorn > Movies > Ollama > agents.
+ * Movies (native ZimaOS app) has no acquire/release hook: it is detected from nvidia-smi
+ * (see nas/gpuConsumers.ts) and treated as an interactive consumer lower-priority clients yield to.
+ */
 const DEFAULT_PRIORITIES: Record<string, number> = {
   popcorn: 100,
+  movies: 75,
   ollama: 50,
   agents: 25,
 };
@@ -181,7 +188,36 @@ async function queryNvidiaSmi(): Promise<{ gpus: GpuInfo[]; stub: boolean; error
   }
 }
 
+/** VRAM kept free for each detected higher-priority consumer (NVENC/NVDEC sessions grow while transcoding). */
+export const DEFAULT_YIELD_HEADROOM_MIB = 768;
+const DEFAULT_WATCH_MS = 3000;
+
+export interface GpuArbiterOptions {
+  querySmi?: () => Promise<{ gpus: GpuInfo[]; stub: boolean; error?: string }>;
+  /** who is using the GPU without asking (default: nvidia-smi compute apps + cgroups) */
+  detectConsumers?: () => Promise<DetectedConsumer[]>;
+  /** detected clients that lower priorities must yield to (default: ZIMATOOLS_GPU_YIELD_TO or "movies") */
+  yieldTo?: string[];
+  headroomMiB?: number;
+  /** re-check interval while someone waits (0 = off, tests) */
+  watchMs?: number;
+}
+
+function envList(name: string, fallback: string[]): string[] {
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  return raw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
 export class GpuArbiter {
+  private consumers: DetectedConsumer[] = [];
+  private yieldTo: Set<string>;
+  private headroomMiB: number;
+  private watchMs: number;
+  private watchTimer: ReturnType<typeof setInterval> | null = null;
+  private querySmi: NonNullable<GpuArbiterOptions["querySmi"]>;
+  private probeConsumers: NonNullable<GpuArbiterOptions["detectConsumers"]>;
+
   private leases: Lease[] = [];
   private queue: QueueItem[] = [];
   private priorities: Record<string, number> = { ...DEFAULT_PRIORITIES };
@@ -202,8 +238,100 @@ export class GpuArbiter {
   };
   private lastSmiAt = 0;
 
-  constructor() {
+  constructor(opts: GpuArbiterOptions = {}) {
     this.bus.setMaxListeners(100);
+    this.querySmi = opts.querySmi ?? queryNvidiaSmi;
+    this.probeConsumers = opts.detectConsumers ?? (() => detectGpuConsumers());
+    this.yieldTo = new Set((opts.yieldTo ?? envList("ZIMATOOLS_GPU_YIELD_TO", ["movies"])).map((s) => s.toLowerCase()));
+    const envHeadroom = Number.parseInt(process.env.ZIMATOOLS_GPU_YIELD_HEADROOM_MIB || "", 10);
+    this.headroomMiB = opts.headroomMiB ?? (Number.isFinite(envHeadroom) && envHeadroom >= 0 ? envHeadroom : DEFAULT_YIELD_HEADROOM_MIB);
+    this.watchMs = opts.watchMs ?? DEFAULT_WATCH_MS;
+  }
+
+  /**
+   * Detected GPU users with a higher priority than `priority` that never took a lease
+   * (Movies has no hook). Lower priorities leave them room and wait for them to finish.
+   */
+  private externalYielders(client: string, priority: number): DetectedConsumer[] {
+    return this.consumers.filter(
+      (c) =>
+        this.yieldTo.has(c.client) &&
+        c.client !== client &&
+        this.getPriority(c.client) > priority &&
+        !this.leases.some((l) => l.client === c.client),
+    );
+  }
+
+  private externalReserveMiB(client: string, priority: number) {
+    return this.externalYielders(client, priority).length * this.headroomMiB;
+  }
+
+  private blockedByExternal(client: string, priority: number) {
+    return this.externalYielders(client, priority).length > 0;
+  }
+
+  /** free VRAM for a requester, minus the headroom owed to detected higher-priority consumers */
+  private freeFor(client: string, priority: number) {
+    return Math.max(0, this.freeForQueueMiB(client) - this.externalReserveMiB(client, priority));
+  }
+
+  /**
+   * An exclusive (whole-card) lease held by a lower priority than a detected consumer is advisory-preempted:
+   * it goes back to the queue and its client gets a "preempted" event. No process is touched.
+   */
+  private enforceYield() {
+    const victims: Array<{ lease: Lease; by: DetectedConsumer }> = [];
+    for (const c of this.consumers) {
+      if (!this.yieldTo.has(c.client) || this.leases.some((l) => l.client === c.client)) continue;
+      const p = this.getPriority(c.client);
+      for (const l of this.leases) {
+        if (l.exclusive && l.priority < p && !victims.some((v) => v.lease.id === l.id)) victims.push({ lease: l, by: c });
+      }
+    }
+    if (victims.length === 0) return;
+    const ids = new Set(victims.map((v) => v.lease.id));
+    this.leases = this.leases.filter((l) => !ids.has(l.id));
+    for (const { lease: previous, by } of victims) {
+      this.enqueue({ client: previous.client, priority: previous.priority, vramMiB: previous.vramMiB, exclusive: previous.exclusive });
+      this.emitGpu("preempted", { client: by.client, from: previous.client, lease: null, previous, reason: "external" });
+      this.emitGpu("queued", {
+        client: previous.client,
+        position: this.positionOf(previous.client),
+        holder: by.client,
+        vramNeeded: previous.vramMiB,
+        vramFree: this.freeForQueueMiB(),
+      });
+    }
+  }
+
+  private ensureWatch() {
+    if (this.watchMs <= 0 || this.watchTimer || this.queue.length === 0) return;
+    this.watchTimer = setInterval(() => {
+      if (this.queue.length === 0) {
+        this.stopWatch();
+        return;
+      }
+      this.lastSmiAt = 0;
+      void this.ensureSmi().then(() => this.expireIfNeeded()).catch(() => undefined);
+    }, this.watchMs);
+    this.watchTimer.unref?.();
+  }
+
+  private stopWatch() {
+    if (this.watchTimer) clearInterval(this.watchTimer);
+    this.watchTimer = null;
+  }
+
+  /** forces a fresh nvidia-smi + consumer probe (applies yield / moves the queue) */
+  async refresh() {
+    this.lastSmiAt = 0;
+    await this.ensureSmi();
+    this.expireIfNeeded();
+  }
+
+  /** stops the background re-check (tests / shutdown) */
+  dispose() {
+    this.stopWatch();
   }
 
   on(event: GpuEventName | "event", listener: (payload: GpuEventPayload) => void) {
@@ -340,8 +468,16 @@ export class GpuArbiter {
   private async ensureSmi() {
     const now = Date.now();
     if (now - this.lastSmiAt < SMI_CACHE_MS && this.lastSmiAt > 0) return;
-    this.lastSmi = await queryNvidiaSmi();
+    const [smi, consumers] = await Promise.all([
+      this.querySmi(),
+      this.probeConsumers().catch(() => [] as DetectedConsumer[]),
+    ]);
+    this.lastSmi = smi;
+    this.consumers = consumers;
     this.lastSmiAt = Date.now();
+    // A consumer appeared (yield) or left (the queue may move on).
+    this.enforceYield();
+    this.promoteQueue();
   }
 
   private expireIfNeeded() {
@@ -377,6 +513,7 @@ export class GpuArbiter {
     };
     this.queue.push(queued);
     this.sortQueue();
+    this.ensureWatch();
     return queued;
   }
 
@@ -407,6 +544,7 @@ export class GpuArbiter {
   }
 
   private canGrant(item: { exclusive: boolean; vramMiB: number; client: string; priority: number }) {
+    if (this.blockedByExternal(item.client, item.priority) && item.exclusive) return false;
     if (item.exclusive) {
       if (this.leases.length === 0) return true;
       return this.leases.every((l) => l.priority < item.priority);
@@ -414,11 +552,11 @@ export class GpuArbiter {
     if (this.leases.some((l) => l.exclusive && l.priority >= item.priority)) return false;
     const exclusiveBlocker = this.leases.find((l) => l.exclusive);
     if (exclusiveBlocker && exclusiveBlocker.priority >= item.priority) return false;
-    return this.freeForQueueMiB(item.client) >= item.vramMiB || this.canPreemptForVram(item);
+    return this.freeFor(item.client, item.priority) >= item.vramMiB || this.canPreemptForVram(item);
   }
 
   private canPreemptForVram(item: { vramMiB: number; client: string; priority: number }) {
-    let free = this.freeForQueueMiB(item.client);
+    let free = this.freeFor(item.client, item.priority);
     if (free >= item.vramMiB) return true;
     const victims = this.leases
       .filter((l) => l.client !== item.client && l.priority < item.priority)
@@ -444,7 +582,7 @@ export class GpuArbiter {
         if (l.priority < opts.priority) victims.push(l);
       }
     } else {
-      let free = this.freeForQueueMiB(opts.requester);
+      let free = this.freeFor(opts.requester, opts.priority);
       const candidates = this.leases
         .filter((l) => l.client !== opts.requester && l.priority < opts.priority)
         .sort((a, b) => a.priority - b.priority || b.vramMiB - a.vramMiB);
@@ -551,7 +689,7 @@ export class GpuArbiter {
       const needPreempt =
         exclusive
           ? this.leases.length > 0
-          : this.leases.some((l) => l.exclusive) || this.freeForQueueMiB(key) < vramMiB;
+          : this.leases.some((l) => l.exclusive) || this.freeFor(key, priority) < vramMiB;
       const victims = needPreempt
         ? this.preemptHolders({
             requester: key,
@@ -560,8 +698,8 @@ export class GpuArbiter {
             exclusive,
           })
         : [];
-      if (exclusive && this.leases.length > 0) return null;
-      if (!exclusive && (this.leases.some((l) => l.exclusive) || this.freeForQueueMiB(key) < vramMiB)) {
+      if (exclusive && (this.leases.length > 0 || this.blockedByExternal(key, priority))) return null;
+      if (!exclusive && (this.leases.some((l) => l.exclusive) || this.freeFor(key, priority) < vramMiB)) {
         return null;
       }
       const lease = this.grantLease({
@@ -701,9 +839,20 @@ export class GpuArbiter {
     });
   }
 
+  /** GPU users seen by nvidia-smi, with their place in the priority order (Movies has no hook). */
+  detected() {
+    return this.consumers.map((c) => ({
+      ...c,
+      priority: this.getPriority(c.client),
+      reserved: this.leases.some((l) => l.client === c.client),
+      yieldedTo: this.yieldTo.has(c.client) && !this.leases.some((l) => l.client === c.client),
+    }));
+  }
+
   queueList() {
     this.expireIfNeeded();
     return {
+      detected: this.detected(),
       lease: this.primaryLease,
       leases: [...this.leases],
       reservations: this.reservations(),
@@ -732,9 +881,12 @@ export class GpuArbiter {
       freeForQueueMiB: this.freeForQueueMiB(),
       queue: [...this.queue],
       priorities: { ...this.priorities },
+      detected: this.detected(),
+      yieldTo: [...this.yieldTo],
+      yieldHeadroomMiB: this.headroomMiB,
       model: hasExclusive ? "exclusive-lease" : "shared-reservations",
       notes:
-        "Popcorn (100) ou exclusive=true prend toute la carte. Sinon reservations partagees (defaut 2048 MiB, ou le reste libre). nvidia-smi est stub si absent.",
+        "Popcorn (100) ou exclusive=true prend toute la carte. Sinon reservations partagees (defaut 2048 MiB, ou le reste libre). Movies (75) n'a pas de hook : detecte via nvidia-smi, les priorites plus basses lui laissent de la VRAM et attendent. nvidia-smi est stub si absent.",
     };
   }
 }

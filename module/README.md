@@ -107,7 +107,7 @@ démarre pas.
 - **Docker** : `/var/run/docker.sock` en direct (service root). `ZIMATOOLS_DOCKER_MODE=sock` par défaut ;
   `auto` ou `ssh` réactivent l'ancien chemin SSH (`ZIMAOS_SSH_PASSWORD`) — fallback optionnel.
 - **GPU** : `nvidia-smi` cherché dans `NVIDIA_SMI_PATH`, `/usr/bin`, `/usr/local/bin`, `/opt/nvidia/bin`,
-  puis le PATH ; absent → GPU « stub », l'arbitre (Popcorn > Ollama > agents DevForge) continue.
+  puis le PATH ; absent → GPU « stub », l'arbitre (Popcorn > Movies > Ollama > agents DevForge) continue. Movies (app native ZimaOS, sans hook) est détecté via `nvidia-smi` : voir `docs/gpu-movies.md`.
 - **Auth ZimaOS** : `ZIMATOOLS_ZIMAOS_AUTH=1`. Un jeton de session ZimaOS (en-tête `Authorization`
   brut comme CasaOS, ou `Bearer`) est validé auprès de `GET {ZIMAOS_API_BASE}/v1/users/current`
   (cache 60 s). La tuile ouvre `http://<nas>:8484/#zimaos_token=…` ; l'UI échange ce jeton contre le
