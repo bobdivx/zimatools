@@ -36,6 +36,7 @@ import { cachedUpdates, checkUpdates, getJob, recentJobs, startAppUpdate, Update
 import { protectionList, saveProtectionList } from "./lib/appProtection.js";
 import { createBackup, listBackups, restoreBackup } from "./lib/configBackup.js";
 import { createSelfUpdateService, type SelfUpdateService } from "./lib/selfUpdateHttp.js";
+import * as sysExec from "./lib/systemExec.js";
 import { listStaleBackups, REASON_TEXT, removeStaleVolume, restoreStaleVolume, scanStaleVolumes, StaleRefused } from "./lib/staleVolumes.js";
 
 function requestHostname(c: { req: { header: (name: string) => string | undefined } }): string {
@@ -507,6 +508,55 @@ export function createHttpApp(deps: { selfUpdate?: SelfUpdateService } = {}) {
       ctCache = { at: Date.now(), key: sort, body: await topContainers({ sortBy: sort, limit: Number(c.req.query("limit")) || 12 }) };
     }
     return c.json(ctCache.body);
+  });
+
+  // ── system.exec : réglages (session admin du dashboard UNIQUEMENT), audit et jobs ──
+  // Les jetons Bearer (OAuth MCP, jeton statique) peuvent lire mais jamais activer : un agent ne peut pas s'auto-autoriser.
+  app.get("/api/system/exec/settings", (c) => {
+    c.header("cache-control", "no-store");
+    const s = sysExec.loadSettings();
+    return c.json({
+      ...s,
+      defaultDenyPatterns: sysExec.DEFAULT_DENY_PATTERNS,
+      canEdit: adminCookieValid(c.req.header("cookie")),
+      runtime: process.env.ZIMATOOLS_RUNTIME || "docker",
+      runsAsRoot: typeof process.getuid === "function" && process.getuid() === 0,
+      limits: { defaultTimeoutSec: sysExec.DEFAULT_TIMEOUT_SEC, maxTimeoutSec: sysExec.MAX_TIMEOUT_SEC, maxOutputBytes: sysExec.MAX_OUTPUT_BYTES },
+    });
+  });
+
+  app.put("/api/system/exec/settings", async (c) => {
+    c.header("cache-control", "no-store");
+    if (!adminCookieValid(c.req.header("cookie"))) {
+      return c.json({ ok: false, error: "admin_session_required", error_description: "Réservé à la session admin du dashboard (pas aux jetons MCP/API)." }, 403);
+    }
+    const body = (await c.req.json().catch(() => ({}))) as { enabled?: unknown; denyPatterns?: unknown; confirm?: unknown };
+    if (body.enabled === true && body.confirm !== true) return c.json({ ok: false, error: "confirm_required" }, 400);
+    if (body.denyPatterns !== undefined && !Array.isArray(body.denyPatterns)) return c.json({ ok: false, error: "denyPatterns must be an array" }, 400);
+    try {
+      const saved = sysExec.saveSettings(
+        {
+          enabled: typeof body.enabled === "boolean" ? body.enabled : undefined,
+          denyPatterns: Array.isArray(body.denyPatterns) ? body.denyPatterns.map(String) : undefined,
+        },
+        "admin (dashboard)",
+      );
+      return c.json({ ok: true, settings: saved });
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, e instanceof sysExec.SettingsError ? 400 : 500);
+    }
+  });
+
+  app.get("/api/system/exec/audit", (c) => {
+    c.header("cache-control", "no-store");
+    return c.json({ entries: sysExec.readAudit(Number(c.req.query("limit")) || 200) });
+  });
+
+  app.get("/api/system/exec/jobs", (c) => c.json({ jobs: sysExec.recentJobs(20) }));
+
+  app.get("/api/system/exec/jobs/:id", (c) => {
+    const job = sysExec.getJob(c.req.param("id"));
+    return job ? c.json(job) : c.json({ ok: false, error: "unknown job" }, 404);
   });
 
   // ── Mise à jour du module ZimaTools lui-même (même logique que zimatools.update_check / update_apply) ──

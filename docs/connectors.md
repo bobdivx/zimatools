@@ -1,6 +1,6 @@
 # Connect ZimaTools to your AI client
 
-ZimaTools exposes its 39 tools (files, Docker, app updates, config backups, disks, hardware, GPU, self-update) as a standard [MCP](https://modelcontextprotocol.io) server over **Streamable HTTP** at `/mcp`. Every client below uses the same endpoint; only the way you register it differs.
+ZimaTools exposes its 41 tools (files, Docker, app updates, config backups, disks, hardware, GPU, self-update) as a standard [MCP](https://modelcontextprotocol.io) server over **Streamable HTTP** at `/mcp`. Every client below uses the same endpoint; only the way you register it differs.
 
 > ZimaTools runs on **your** NAS, so there is no shared cloud URL. Replace the placeholders everywhere:
 >
@@ -172,6 +172,6 @@ Source: [Codex configuration](https://github.com/openai/codex/blob/main/docs/con
 |---|---|
 | [MCP Registry](https://registry.modelcontextprotocol.io) | [`server.json`](../server.json) (remote, URL template variable for your own host). Validate with `mcp-publisher validate`. |
 | Cursor / Grok Bot plugin marketplace | [`plugins/zimatools`](../plugins/zimatools) plus [`.cursor-plugin/marketplace.json`](../.cursor-plugin/marketplace.json). |
-| Claude connectors directory | Tool `title` and `readOnlyHint` / `destructiveHint` annotations are set on all 39 tools; privacy policy in [`docs/privacy.md`](privacy.md). |
+| Claude connectors directory | Tool `title` and `readOnlyHint` / `destructiveHint` annotations are set on all 41 tools; privacy policy in [`docs/privacy.md`](privacy.md). |
 
 Because every instance has its own address, these listings describe how to connect; they do not point at a shared server.

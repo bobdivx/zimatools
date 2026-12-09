@@ -27,7 +27,7 @@ One GPU, shared fairly between your media server, Ollama and your AI agents — 
 A ZimaCube with one NVIDIA card quickly becomes a battlefield: Jellyfin/Popcorn transcodes, Ollama loads a 7B model, an agent starts an image job — and somebody runs out of VRAM. ZimaTools sits next to ZimaOS and fixes that:
 
 - 🎛️ **GPU arbiter** — apps *ask* for the GPU (lease with VRAM, priority and TTL). Media playback wins over LLMs, LLMs win over background agents, and nobody crashes on an out-of-memory error.
-- 🤖 **MCP server (39 tools)** — files, Docker containers and app updates with rollback, GPU, disk/RAID health, hardware sensors, config backups and self-update, exposed over Streamable HTTP with OAuth. Plug it into Grok, Cursor, Claude Desktop/Code or any MCP client.
+- 🤖 **MCP server (41 tools)** — files, Docker containers and app updates with rollback, GPU, disk/RAID health, hardware sensors, config backups, self-update and (off by default, admin-enabled) shell commands, exposed over Streamable HTTP with OAuth. Plug it into Grok, Cursor, Claude Desktop/Code or any MCP client.
 - 💽 **NAS health** — SMART and RAID status without waking sleeping disks, space per volume, temperatures, top processes and containers, one-click app updates with automatic rollback, Docker config snapshots. See [`docs/nas-health.md`](docs/nas-health.md).
 - 📊 **Dashboard** — live GPU/VRAM gauge and graph, who holds the GPU, who waits, running apps, image-update watchdog, Disks and Hardware pages. Opens as a tile on the ZimaOS dashboard.
 - 📦 **Native ZimaOS module** — a single `zimatools.raw` systemd-sysext image (like ZimaOS-Terminal or ZimaScope). No Docker app, survives reboots, self-healing watchdog.
@@ -118,7 +118,7 @@ claude mcp add --transport http zimatools http://<nas>:8484/mcp \
 
 `GET /mcp` in a browser shows a setup page with copy-paste snippets.
 
-### The 39 tools
+### The 41 tools
 
 | Area | Tools |
 |---|---|
@@ -131,6 +131,7 @@ claude mcp add --transport http zimatools http://<nas>:8484/mcp \
 | Ghost volumes | `storage.stale_volumes` (read-only), `storage.stale_volume_remove` (preview, then `confirm=true` after a backup; restorable) — see [docs/stale-volumes.md](docs/stale-volumes.md) |
 | Hardware | `hardware.info`, `hardware.sensors`, `hardware.top_processes`, `hardware.top_containers` (all read-only) |
 | Self-update | `zimatools.update_check` (read-only), `zimatools.update_apply` (destructive, needs `confirm=true`) — also available as the **Update ZimaTools** button in the dashboard; see [`docs/self-update.md`](docs/self-update.md) |
+| Commands | `system.exec` (destructive; **off by default**, only the admin can enable it from the dashboard; `confirm=true`, optional root, timeout, deny list, audit log), `system.exec_status` (read-only) — see [`docs/system-exec.md`](docs/system-exec.md) |
 | Files | `list_allowed_directories_zimaos`, `list_directory_zimaos`, `read_file_from_zimaos`, `write_file_zimaos`, `edit_file_zimaos`, `create_directory_zimaos`, `search_file_zimaos`, `get_file_info_zimaos` |
 
 File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools use the local Docker socket. Disk, RAID, hardware, update and backup tools are documented in [`docs/nas-health.md`](docs/nas-health.md).
