@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { iconSources } from "../lib/appIcons";
 import { t } from "../lib/i18n";
 import { jsonFetch } from "../lib/api";
-import { appForClient, appHoldsLease, useGpu, type Lease } from "../lib/gpu";
+import { appForClient, appHoldsLease, detectedUsers, useGpu, type Lease } from "../lib/gpu";
 import type { AppInfo } from "./AppTile";
 import GpuHero, { GpuHeroSkeleton } from "./GpuHero";
 import LiveChart, { type Series } from "./LiveChart";
@@ -33,6 +33,7 @@ export default function GpuPanel() {
 
   const leases: Lease[] = status?.leases || (status?.lease ? [status.lease] : []);
   const queue: any[] = status?.queue || [];
+  const detected = detectedUsers(status);
   const clients = leases.map((l) => String(l.client));
   const picker = apps.filter((a) => a.gpu);
 
@@ -98,10 +99,10 @@ export default function GpuPanel() {
           <div class="mt-4 grid gap-6 md:grid-cols-2">
             <div>
               <div class="kicker mb-3">{t("Holders")}</div>
-              {leases.length === 0 ? (
+              {leases.length === 0 && detected.length === 0 ? (
                 <p class="text-sm muted">{t("The GPU is free.")}</p>
               ) : (
-                leases.map((l) => {
+                [...leases].map((l) => {
                   const app = appForClient(apps, l.client);
                   return (
                     <div class="row" key={l.id}>
@@ -125,6 +126,19 @@ export default function GpuPanel() {
                   );
                 })
               )}
+              {detected.map((d) => (
+                <div class="row" key={`det:${d.client}`}>
+                  <AppIcon title={d.label} sources={iconSources({ name: d.client, image: "" })} small />
+                  <div class="min-w-0 flex-1">
+                    <div class="font-medium truncate">{d.label}</div>
+                    <div class="text-xs muted num">
+                      {t("{n} MiB in use", { n: Math.round(d.vramMiB) })} · {t("priority")} {d.priority}
+                      {d.yieldedTo ? ` · ${t("lower priorities wait for it")}` : ""}
+                    </div>
+                  </div>
+                  <span class="chip">{t("detected, no reservation")}</span>
+                </div>
+              ))}
             </div>
             <div>
               <div class="kicker mb-3">{t("Queue")}</div>
@@ -222,7 +236,7 @@ export default function GpuPanel() {
       <section class="card-z reveal" style={{ "--i": "4" } as any}>
         <Disclosure title={t("Advanced")} hint={t("arbiter priorities")}>
           <p class="text-sm muted mb-3">
-            {t("Popcorn (100) takes the place of Ollama (50) and agents (25). Only change if needed.")}
+            {t("Popcorn (100) takes the place of Movies (75), Ollama (50) and agents (25). Only change if needed.")}
           </p>
           <div class="flex flex-wrap items-end gap-2">
             <input

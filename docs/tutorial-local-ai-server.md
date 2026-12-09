@@ -69,7 +69,7 @@ curl -s http://<nas>:8484/api/gpu/status -H "Authorization: Bearer $TOKEN" | jq
 | Field | Meaning |
 |---|---|
 | `client` | Who asks (`popcorn`, `ollama`, `agents`, or any name) |
-| `priority` | 0–1000. Defaults: popcorn 100, ollama 50, agents 25, others low |
+| `priority` | 0–1000. Defaults: popcorn 100, movies 75 (detected, no hook — [details](gpu-movies.md)), ollama 50, agents 25, others low |
 | `vramMiB` | VRAM you need. Omitted → a small shared slice |
 | `exclusive` | Whole GPU. Implied for priority ≥ 100 |
 | `ttlSeconds` | Lease expiry, so a crashed client never blocks the GPU forever |

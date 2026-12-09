@@ -4,7 +4,7 @@ import LiveChart, { type Series } from "./LiveChart";
 import { AnimatedNumber, AppIcon, Dot, Skeleton } from "./ui";
 import { iconSources } from "../lib/appIcons";
 import { t } from "../lib/i18n";
-import { appForClient, type GpuSample, type Lease } from "../lib/gpu";
+import { appForClient, detectedUsers, type GpuSample, type Lease } from "../lib/gpu";
 
 const gib = (mib: number) => mib / 1024;
 
@@ -69,7 +69,8 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
   const reservedPct = total > 0 ? ((status.reservedMiB || 0) / total) * 100 : 0;
   const leases: Lease[] = status.leases || (status.lease ? [status.lease] : []);
   const queue: any[] = status.queue || [];
-  const busy = leases.length > 0;
+  const detected = detectedUsers(status);
+  const busy = leases.length > 0 || detected.some((d) => d.yieldedTo);
 
   // Accueil : uniquement le graphique + une ligne de chiffres (%, VRAM, temp).
   // Les baux, la file et la jauge restent sur la page GPU.
@@ -180,6 +181,17 @@ export default function GpuHero({ status, apps, samples, compact }: Props) {
                     </div>
                   );
                 })}
+                {detected.slice(0, 3).map((d) => (
+                  <div class="flex items-center gap-3 min-w-0" key={`det:${d.client}`}>
+                    <AppIcon title={d.label} sources={iconSources({ name: d.client, image: "" })} />
+                    <div class="min-w-0">
+                      <div class="font-semibold leading-tight truncate">{d.label}</div>
+                      <div class="text-sm muted mt-0.5 num">
+                        {t("{n} MiB in use", { n: Math.round(d.vramMiB) })} · {t("detected, no reservation")} · {t("priority")} {d.priority}
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <p class="text-[0.95rem]">{t("No application is reserving the GPU.")}</p>

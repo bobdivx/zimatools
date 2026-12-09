@@ -11,7 +11,7 @@ class GpuStatusTool extends MCPTool<GpuStatusInput> {
   title = "GPU status";
   annotations = { readOnlyHint: true, openWorldHint: false };
   description =
-    "ZimaTools GPU status: nvidia-smi (or stub), VRAM leases / reservations, free VRAM for the queue, wait queue and priorities (exclusive Popcorn > shared).";
+    "ZimaTools GPU status: nvidia-smi (or stub), VRAM leases / reservations, free VRAM for the queue, wait queue, priorities (exclusive Popcorn > shared) and detected GPU users without a lease such as ZimaOS Movies (detected[]).";
 
   schema = {
     dummy: {
