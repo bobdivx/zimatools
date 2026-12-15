@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { startHttpApi } from "./httpApi.js";
 import { startConnector } from "./oauth/app.js";
 import { APP_VERSION } from "./lib/version.js";
+import { rootsInfo } from "./lib/fsTools.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -11,12 +12,12 @@ const __dirname = dirname(__filename);
 const name = "zimatools";
 const version = APP_VERSION;
 
-if (!process.env.ZIMAOS_API_BASE) {
-  console.warn("[zimatools] ZIMAOS_API_BASE non defini — outils fichiers ZimaOS indisponibles.");
-}
-
-if (!process.env.ZIMAOS_API_TOKEN) {
-  console.warn("[zimatools] ZIMAOS_API_TOKEN non defini — outils fichiers ZimaOS indisponibles.");
+// Outils fichiers *_zimaos : accès direct au disque, limité aux racines autorisées (lib/fsTools.ts).
+// Plus besoin de ZIMAOS_API_TOKEN (les routes /v1/files… n'existent plus sur ZimaOS 1.8).
+{
+  const roots = rootsInfo();
+  const missing = roots.filter((r) => !r.exists).map((r) => r.path);
+  console.log(`[zimatools] outils fichiers : racines ${roots.map((r) => r.path).join(", ")}${missing.length ? ` (absentes : ${missing.join(", ")})` : ""}`);
 }
 
 const transportMode = (

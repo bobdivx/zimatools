@@ -132,9 +132,9 @@ claude mcp add --transport http zimatools http://<nas>:8484/mcp \
 | Hardware | `hardware.info`, `hardware.sensors`, `hardware.top_processes`, `hardware.top_containers` (all read-only) |
 | Self-update | `zimatools.update_check` (read-only), `zimatools.update_apply` (destructive, needs `confirm=true`) — also available as the **Update ZimaTools** button in the dashboard; see [`docs/self-update.md`](docs/self-update.md) |
 | Commands | `system.exec` (destructive; **off by default**, only the admin can enable it from the dashboard; `confirm=true`, optional root, timeout, deny list, audit log), `system.exec_status` (read-only) — see [`docs/system-exec.md`](docs/system-exec.md) |
-| Files | `list_allowed_directories_zimaos`, `list_directory_zimaos`, `read_file_from_zimaos`, `write_file_zimaos`, `edit_file_zimaos`, `create_directory_zimaos`, `search_file_zimaos`, `get_file_info_zimaos` |
+| Files | `list_allowed_directories_zimaos`, `list_directory_zimaos`, `read_file_from_zimaos`, `search_file_zimaos`, `get_file_info_zimaos` (read-only); `write_file_zimaos`, `edit_file_zimaos`, `create_directory_zimaos` (**off by default**, admin enables writing from the dashboard) — see [`docs/fs-tools.md`](docs/fs-tools.md) |
 
-File tools go through the ZimaOS files API (`ZIMAOS_API_TOKEN`); Docker tools use the local Docker socket. Disk, RAID, hardware, update and backup tools are documented in [`docs/nas-health.md`](docs/nas-health.md).
+File tools read the NAS disk directly, confined to allowed roots (default `/media` and `/DATA`), with no ZimaOS token; writing is **off by default** and only the admin can enable it from the dashboard — see [`docs/fs-tools.md`](docs/fs-tools.md). Docker tools use the local Docker socket. Disk, RAID, hardware, update and backup tools are documented in [`docs/nas-health.md`](docs/nas-health.md).
 
 ## The GPU arbiter in 60 seconds
 

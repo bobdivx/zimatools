@@ -86,7 +86,7 @@ services:
       API_PORT: "8766"
       API_CORS_ORIGIN: "*"
       ZIMAOS_API_BASE: http://127.0.0.1
-      ZIMAOS_API_TOKEN: ""
+      ZIMATOOLS_FS_ROOTS: /media:/DATA
       ZIMAOS_SSH_PASSWORD: ""
       # Issuer OAuth public (obligatoire derrière un proxy / Cloudflare)
       PUBLIC_BASE_URL: https://zimatools.jeser.app
@@ -131,7 +131,7 @@ x-casaos:
 
 Browsers get the setup page on `GET /mcp` (`Accept: text/html`). MCP clients (POST / session / SSE) are proxied to the MCP server.
 
-Optional env on `mcp`: set `ZIMAOS_API_TOKEN` (file tools) and `ZIMAOS_SSH_PASSWORD` (Docker tools).
+Optional env on `mcp`: `ZIMATOOLS_FS_ROOTS` (file tools, default `/media:/DATA` — mount those folders into the container, see [fs-tools.md](fs-tools.md)) and `ZIMAOS_SSH_PASSWORD` (Docker tools over SSH). `ZIMAOS_API_TOKEN` is no longer used.
 
 ### Port conflicts (“ports already in use”)
 
@@ -186,7 +186,7 @@ Requirements: Node.js 20+, pnpm 10 (`corepack enable`).
 git clone https://github.com/bobdivx/zimatools.git
 cd zimatools
 cp .env.example .env
-# fill ZIMAOS_API_BASE / ZIMAOS_API_TOKEN / SSH if needed
+# fill ZIMAOS_API_BASE / ZIMATOOLS_FS_ROOTS / SSH if needed
 pnpm install
 pnpm --filter @zimatools/mcp build
 ```
@@ -300,8 +300,7 @@ Then reload MCP / restart Cursor. Tools `gpu.*` and ZimaOS file/Docker tools sho
       "command": "node",
       "args": ["<path>/apps/mcp/dist/index.js", "--stdio"],
       "env": {
-        "ZIMAOS_API_BASE": "http://zimacube.local",
-        "ZIMAOS_API_TOKEN": "..."
+        "ZIMATOOLS_FS_ROOTS": "/media:/DATA"
       }
     }
   }

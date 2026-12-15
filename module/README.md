@@ -104,6 +104,9 @@ démarre pas.
 
 - **Données** : `/DATA/AppData/zimatools/` (OAuth, watchdog images, `secrets.env` 0600 généré au 1er démarrage).
 - **Config** : `/DATA/AppData/zimatools/zimatools.env` (KEY=VALUE, optionnel, prioritaire sur les défauts).
+- **Outils fichiers** : accès direct au disque (root), racines `ZIMATOOLS_FS_ROOTS` (défaut `/media:/DATA`), écriture
+  coupée par défaut (activable uniquement depuis la session admin, verrou `ZIMATOOLS_FS_WRITE=off`). Plus de
+  `ZIMAOS_API_TOKEN`. Voir `docs/fs-tools.md`.
 - **Docker** : `/var/run/docker.sock` en direct (service root). `ZIMATOOLS_DOCKER_MODE=sock` par défaut ;
   `auto` ou `ssh` réactivent l'ancien chemin SSH (`ZIMAOS_SSH_PASSWORD`) — fallback optionnel.
 - **GPU** : `nvidia-smi` cherché dans `NVIDIA_SMI_PATH`, `/usr/bin`, `/usr/local/bin`, `/opt/nvidia/bin`,

@@ -163,7 +163,7 @@ Now ask your assistant things like:
 - *"Is the GPU free? Who is using it?"* → `gpu.status`
 - *"Reserve 4 GB of VRAM for a 30-minute image job, then release it."* → `gpu.acquire` / `gpu.release`
 - *"Ollama seems stuck — show me its last 100 log lines and restart it."* → `get_docker_container_logs_zimaos`, `restart_docker_container_zimaos`
-- *"Find the docker-compose files under /DATA/AppData that mention 'cuda'."* → `search_file_zimaos` (needs `ZIMAOS_API_TOKEN`)
+- *"Find the docker-compose files under /DATA/AppData that mention 'cuda'."* → `search_file_zimaos` (`search_content=true`; reads the disk directly, no token)
 
 Your agent becomes a good GPU citizen: it can check the queue before starting heavy work, and it is preempted cleanly when someone presses *Play*.
 
