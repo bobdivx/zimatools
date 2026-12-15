@@ -37,6 +37,7 @@ import { protectionList, saveProtectionList } from "./lib/appProtection.js";
 import { createBackup, listBackups, restoreBackup } from "./lib/configBackup.js";
 import { createSelfUpdateService, type SelfUpdateService } from "./lib/selfUpdateHttp.js";
 import * as sysExec from "./lib/systemExec.js";
+import * as fsTools from "./lib/fsTools.js";
 import { listStaleBackups, REASON_TEXT, removeStaleVolume, restoreStaleVolume, scanStaleVolumes, StaleRefused } from "./lib/staleVolumes.js";
 
 function requestHostname(c: { req: { header: (name: string) => string | undefined } }): string {
@@ -557,6 +558,38 @@ export function createHttpApp(deps: { selfUpdate?: SelfUpdateService } = {}) {
   app.get("/api/system/exec/jobs/:id", (c) => {
     const job = sysExec.getJob(c.req.param("id"));
     return job ? c.json(job) : c.json({ ok: false, error: "unknown job" }, 404);
+  });
+
+  // ── Outils fichiers (*_zimaos) : racines, interrupteur d'écriture (session admin UNIQUEMENT), journal ──
+  app.get("/api/fs/settings", (c) => {
+    c.header("cache-control", "no-store");
+    const s = fsTools.loadFsSettings();
+    return c.json({
+      ...s,
+      roots: fsTools.rootsInfo().map((r) => ({ path: r.path, exists: r.exists })),
+      canEdit: adminCookieValid(c.req.header("cookie")),
+      limits: { defaultReadBytes: fsTools.DEFAULT_READ_BYTES, maxReadBytes: fsTools.MAX_READ_BYTES, maxWriteBytes: fsTools.MAX_WRITE_BYTES },
+    });
+  });
+
+  app.put("/api/fs/settings", async (c) => {
+    c.header("cache-control", "no-store");
+    if (!adminCookieValid(c.req.header("cookie"))) {
+      return c.json({ ok: false, error: "admin_session_required", error_description: "Réservé à la session admin du dashboard (pas aux jetons MCP/API)." }, 403);
+    }
+    const body = (await c.req.json().catch(() => ({}))) as { writeEnabled?: unknown; confirm?: unknown };
+    if (typeof body.writeEnabled !== "boolean") return c.json({ ok: false, error: "writeEnabled must be a boolean" }, 400);
+    if (body.writeEnabled === true && body.confirm !== true) return c.json({ ok: false, error: "confirm_required" }, 400);
+    try {
+      return c.json({ ok: true, settings: fsTools.saveFsSettings({ writeEnabled: body.writeEnabled }, "admin (dashboard)") });
+    } catch (e: any) {
+      return c.json({ ok: false, error: e?.message || String(e) }, e instanceof fsTools.FsSettingsError ? 400 : 500);
+    }
+  });
+
+  app.get("/api/fs/audit", (c) => {
+    c.header("cache-control", "no-store");
+    return c.json({ entries: fsTools.readFsAudit(Number(c.req.query("limit")) || 200) });
   });
 
   // ── Mise à jour du module ZimaTools lui-même (même logique que zimatools.update_check / update_apply) ──

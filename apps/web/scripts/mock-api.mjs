@@ -98,7 +98,7 @@ const catalog = [
  {
   "id": "fichiers",
   "title": "Files",
-  "description": "Read and modify ZimaOS storage through the files API.",
+  "description": "Read NAS storage directly on disk (allowed roots, default /media and /DATA); writing is off until the admin enables it.",
   "tools": [
    {
     "name": "list_directory_zimaos",

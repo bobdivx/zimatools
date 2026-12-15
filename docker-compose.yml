@@ -22,7 +22,10 @@ services:
       API_PORT: "8766"
       API_CORS_ORIGIN: "*"
       ZIMAOS_API_BASE: ${ZIMAOS_API_BASE:-http://127.0.0.1}
-      ZIMAOS_API_TOKEN: ${ZIMAOS_API_TOKEN:-}
+      # Outils fichiers *_zimaos : accès direct au disque (plus de ZIMAOS_API_TOKEN). En Docker, montez les
+      # dossiers à exposer (voir volumes ci-dessous) ; l'écriture reste coupée tant que l'admin ne l'active pas.
+      ZIMATOOLS_FS_ROOTS: ${ZIMATOOLS_FS_ROOTS:-/media:/DATA}
+      ZIMATOOLS_FS_WRITE: ${ZIMATOOLS_FS_WRITE:-}
       ZIMAOS_SSH_PASSWORD: ${ZIMAOS_SSH_PASSWORD:-}
       IMAGE_WEBHOOK_SECRET: ${IMAGE_WEBHOOK_SECRET:-}
       ZIMATOOLS_DATA_DIR: /data
@@ -32,6 +35,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - zimatools-data:/data
+      # Optionnel : dossiers lisibles par les outils fichiers (docs/fs-tools.md). Retirez :ro pour permettre l'écriture.
+      # - /media:/media:ro
+      # - /DATA:/DATA:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8766/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s

@@ -66,7 +66,7 @@ export default function McpPanel() {
         zimatools: {
           command: "node",
           args: ["<path>/apps/mcp/dist/index.js", "--stdio"],
-          env: { ZIMAOS_API_BASE: origin || "http://<nas>", ZIMAOS_API_TOKEN: "..." },
+          env: { ZIMATOOLS_FS_ROOTS: "/media:/DATA" },
         },
       },
     },

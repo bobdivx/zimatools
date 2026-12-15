@@ -1,37 +1,35 @@
 import { MCPTool } from "mcp-framework";
 import { z } from "zod";
-import { StorageAPI } from "../lib/getAxios.js";
+import { loadFsSettings, rootsInfo } from "../lib/fsTools.js";
 
 interface ListAllowedDirectoriesInput {
-  message: string;
+  message?: string;
 }
 
 class ListAllowedDirectoriesTool extends MCPTool<ListAllowedDirectoriesInput> {
   name = "list_allowed_directories_zimaos";
   title = "List allowed directories";
   annotations = { readOnlyHint: true, openWorldHint: false };
-  description = "Returns the list of directories that this server is allowed to access in ZimaOS. " +
-  "Use this to understand which directories are available before trying to access files.";
+  description =
+    "Read-only. Directories the file tools can access on the NAS (default /media and /DATA, set by the admin with ZIMATOOLS_FS_ROOTS) " +
+    "and whether writing is enabled (off by default; only the admin can turn it on from the dashboard).";
 
-  // 这里有一个问题是，如果上面是空的，生成出来有问题
   schema = {
-    message: {
-      type: z.string(),
-      description: "anything",
-    },
+    message: { type: z.string().optional(), description: "Optional, ignored (compatibility)." },
   };
 
-  async execute(input: ListAllowedDirectoriesInput) {
-    try {
-      const storageList = await StorageAPI().getAllStorages()
-      return `Allowed directories:\n${storageList.data?.map(
-        (storage: any) => {
-        return storage.path
-      }
-    ).join("\n")}`
-    } catch (error) {
-      return `get allowed directories failed, error info: ${error}`;
-    }
+  async execute(_input: ListAllowedDirectoriesInput) {
+    const s = loadFsSettings();
+    return JSON.stringify(
+      {
+        roots: rootsInfo().map((r) => ({ path: r.path, exists: r.exists })),
+        read: true,
+        write: s.writeEnabled,
+        writeLockedByEnv: s.locked,
+      },
+      null,
+      2,
+    );
   }
 }
 

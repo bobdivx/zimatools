@@ -1,6 +1,6 @@
 import { MCPTool } from "mcp-framework";
 import { z } from "zod";
-import { FileAPI } from "../lib/getAxios.js";
+import { fileInfo, fsError } from "../lib/fsTools.js";
 
 interface GetFileInfoInput {
   path: string;
@@ -10,25 +10,19 @@ class GetFileInfoTool extends MCPTool<GetFileInfoInput> {
   name = "get_file_info_zimaos";
   title = "Get file info";
   annotations = { readOnlyHint: true, openWorldHint: false };
-  description = "Retrieve detailed metadata about a file or directory in ZimaOS. Returns comprehensive " +
-  "information including size(contains the size of the file or directory), is_dir, file item " +
-  "This tool is perfect for understanding file characteristics " +
-  "without reading the actual content. Only works within allowed directories.";
-
+  description =
+    "Read-only. Metadata of a file or directory on the NAS disk: type, size in bytes, permissions, owner uid/gid, modification time, " +
+    "number of entries for a directory, symlink target. Reads the disk directly (no ZimaOS token needed). Confined to the allowed roots (default /media and /DATA; list_allowed_directories_zimaos) after resolving symbolic links; ZimaTools' own data is never reachable.";
 
   schema = {
-    path: {
-      type: z.string(),
-      description: "Path to the file or directory",
-    },
+    path: { type: z.string(), description: "Absolute path, e.g. /media/Documents" },
   };
 
   async execute(input: GetFileInfoInput) {
     try {
-      const fileInfo = await FileAPI().getFileOrFolderStats([input.path])
-      return `File info: ${JSON.stringify(fileInfo.data.data)}`;
-    } catch (error) {
-      return `get file info failed, please check the path, error info: ${error}`;
+      return JSON.stringify(fileInfo(input.path), null, 2);
+    } catch (e) {
+      return fsError(e);
     }
   }
 }
